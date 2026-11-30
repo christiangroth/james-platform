@@ -293,10 +293,11 @@ class ImportService(
    * [triggerDefinitionRun] for a user-initiated one-off re-run): runs [runScheduledImport] with [trigger], then
    * stamps [ImportDefinition.lastRunAt] to now regardless of outcome, so the schedule poller does not re-trigger the
    * same due definition on its next poll either way.
+   * [onDrift] receives the missing source paths when the run aborts with [ImportError.SCHEMA_DRIFT_DETECTED].
    */
-  private fun runUnattendedImport(definition: ImportDefinition, trigger: ImportTrigger): Either<DomainError, ImportJob> {
+  private fun runUnattendedImport(definition: ImportDefinition, trigger: ImportTrigger, onDrift: (List<String>) -> Unit = {}): Either<DomainError, ImportJob> {
     var acceptedSchema = definition.lastKnownSchema
-    val result = runScheduledImport(definition, trigger) { acceptedSchema = it }
+    val result = runScheduledImport(definition, trigger, onDrift) { acceptedSchema = it }
     importDefinitionRepository.save(definition.copy(lastKnownSchema = acceptedSchema, lastRunAt = Instant.now(), lastChangedAt = Instant.now()))
     return result
   }
@@ -307,11 +308,17 @@ class ImportService(
    * of running the interactive Filter/Mapping steps. Only ever advances to [acceptDryRun] - invoking [onAccepted]
    * with the newly detected schema so the caller ([runUnattendedImport]) can update
    * [ImportDefinition.lastKnownSchema] in the single save it always performs afterwards regardless of outcome - when
-   * the freshly detected schema does not deviate from the definition's stored baseline and the mapping is still
+   * none of the source paths the definition uses went missing since its stored baseline (see [SchemaDrift]; the
+   * missing paths are passed to [onDrift] otherwise) and the mapping is still
    * blocking-issue-free; every other outcome returns without creating or accepting any [ImportJob], leaving prior
    * data untouched.
    */
-  private fun runScheduledImport(definition: ImportDefinition, trigger: ImportTrigger, onAccepted: (List<SchemaProperty>) -> Unit): Either<DomainError, ImportJob> {
+  private fun runScheduledImport(
+    definition: ImportDefinition,
+    trigger: ImportTrigger,
+    onDrift: (List<String>) -> Unit,
+    onAccepted: (List<SchemaProperty>) -> Unit,
+  ): Either<DomainError, ImportJob> {
     val mapping = definition.mapping ?: run {
       logger.warn { "Scheduled import skipped: import definition has no mapping configured: ${definition.id.value}" }
       return ImportError.DEFINITION_NOT_CONFIGURED.left()
@@ -353,8 +360,10 @@ class ImportService(
     }
 
     val detectedSchema = SchemaDetector.detect(parsed, resolved.path)
-    if (definition.lastKnownSchema.isNotEmpty() && SchemaDrift.detected(definition.lastKnownSchema, detectedSchema)) {
-      logger.warn { "Scheduled import aborted: detected schema differs from the last accepted run, no accept performed: definitionId=${definition.id.value}" }
+    val missingPaths = SchemaDrift.missingPaths(definition, detectedSchema)
+    if (missingPaths.isNotEmpty()) {
+      logger.warn { "Scheduled import aborted: source paths used by the definition are missing, no accept performed: definitionId=${definition.id.value} missing=$missingPaths" }
+      onDrift(missingPaths)
       return ImportError.SCHEMA_DRIFT_DETECTED.left()
     }
 
@@ -462,17 +471,18 @@ class ImportService(
       return Unit.right()
     }
 
-    triggerScheduledImport(definition.id.value).fold(
+    var missingPaths = emptyList<String>()
+    runUnattendedImport(definition, ImportTrigger.SYSTEM) { missingPaths = it }.fold(
       { error ->
         logger.warn { "Scheduled import failed: definitionId=${definition.id.value} error=${error.code}" }
         if (definition.notifyOnSlack) {
-          notificationPort.notify(scheduledImportFailureMessage(definition, error))
+          notificationPort.notify(scheduledImportFailureMessage(definition, error, missingPaths))
         }
       },
       { job -> logger.info { "Scheduled import triggered: definitionId=${definition.id.value} importJobId=${job.id.value}" } },
     )
 
-    // reload: triggerScheduledImport (via runUnattendedImport) just persisted lastRunAt/lastKnownSchema on this definition
+    // reload: runUnattendedImport just persisted lastRunAt/lastKnownSchema on this definition
     val refreshed = importDefinitionRepository.findById(definition.id) ?: return Unit.right()
     rescheduleNextRun(refreshed)
     return Unit.right()
@@ -482,11 +492,14 @@ class ImportService(
    * The run failed before an [de.chrgroth.james.platform.domain.model.imports.ImportJob] could even be queued for
    * accept (see `ImportPort.triggerScheduledImport`), so this is the only place able to report it - a later success
    * or failure of the actual accept is instead reported from `ImportService.handle` once known, since accept runs
-   * asynchronously via the outbox.
+   * asynchronously via the outbox. For a schema drift, names up to [MAX_REPORTED_MISSING_PATHS] of the
+   * [missingPaths] so the message stays short.
    */
-  private fun scheduledImportFailureMessage(definition: ImportDefinition, error: DomainError): String =
+  private fun scheduledImportFailureMessage(definition: ImportDefinition, error: DomainError, missingPaths: List<String>): String =
     if (error == ImportError.SCHEMA_DRIFT_DETECTED) {
-      "Scheduled import \"${definition.name}\" aborted: the detected schema no longer matches the last accepted run. Please review the definition's filter/mapping."
+      val shown = missingPaths.take(MAX_REPORTED_MISSING_PATHS).joinToString(", ")
+      val more = (missingPaths.size - MAX_REPORTED_MISSING_PATHS).takeIf { it > 0 }?.let { " (+$it more)" }.orEmpty()
+      "Scheduled import \"${definition.name}\" aborted: source fields used by the definition are missing: $shown$more. Please review the definition's filter/mapping."
     } else {
       "Scheduled import \"${definition.name}\" failed: ${error.code}."
     }
@@ -575,7 +588,8 @@ class ImportService(
     }
 
     val filteredRecords = FilterEvaluator.apply(rawRecordsAt(existing, definition), filterRules)
-    val updatedDefinition = definition.copy(filterRules = filterRules, lastChangedAt = Instant.now())
+    // the filter was just reviewed against this job's source structure: re-baseline drift detection on it
+    val updatedDefinition = definition.copy(filterRules = filterRules, lastKnownSchema = existing.detectedSchema, lastChangedAt = Instant.now())
     importDefinitionRepository.save(updatedDefinition)
     val updatedJob = existing.copy(
       filteredSchema = SchemaDetector.detect(filteredRecords),
@@ -679,7 +693,8 @@ class ImportService(
       fieldMappings = fieldMappings,
     )
     val validation = MappingValidator.validate(mapping, targetEntityDefinition, existing.filteredSchema, entityDefinitions, propertyConstraint)
-    val updatedDefinition = definition.copy(mapping = mapping, lastChangedAt = Instant.now())
+    // the mapping was just reviewed against this job's source structure: re-baseline drift detection on it
+    val updatedDefinition = definition.copy(mapping = mapping, lastKnownSchema = existing.detectedSchema, lastChangedAt = Instant.now())
     importDefinitionRepository.save(updatedDefinition)
     val updatedJob = existing.copy(
       status = if (validation.isReady) ImportStatus.READY else ImportStatus.DATA_IDENTIFIED,
@@ -956,5 +971,6 @@ class ImportService(
 
   companion object : KLogging() {
     private val objectMapper = jacksonObjectMapper()
+    private const val MAX_REPORTED_MISSING_PATHS = 5
   }
 }
