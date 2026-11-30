@@ -1,3 +1,13 @@
+# 0.140.5 (2026.11.30)
+
+## Bugfixes / Chore
+* Automatische Importe laufen weiter, wenn die Quelle neue Felder bekommt; angehalten wird nur noch, wenn ein genutztes Feld fehlt.
+* Die Slack-Meldung zu einem angehaltenen Import nennt die fehlenden Felder.
+
+
+
+---
+
 # 0.140.4 (2026.11.25)
 
 ## Bugfixes / Chore
