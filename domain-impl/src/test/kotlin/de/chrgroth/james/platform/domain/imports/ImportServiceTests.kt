@@ -720,7 +720,7 @@ class ImportServiceTests {
   }
 
   @Test
-  fun `update mapping succeeds and transitions to READY when mapping is complete and valid`() {
+  fun `update mapping succeeds, transitions to READY when mapping is complete and valid and re-baselines the drift schema`() {
     every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     val job = importJob(
@@ -732,7 +732,8 @@ class ImportServiceTests {
     every { importJobRepository.findById(job.id) } returns job
     val saved = slot<ImportJob>()
     justRun { importJobRepository.save(capture(saved)) }
-    justRun { importDefinitionRepository.save(any()) }
+    val savedDefinition = slot<ImportDefinition>()
+    justRun { importDefinitionRepository.save(capture(savedDefinition)) }
 
     val result = service.updateMapping(
       "user-1",
@@ -742,6 +743,7 @@ class ImportServiceTests {
 
     assertThat(result.isRight()).isTrue()
     assertThat(saved.captured.status).isEqualTo(ImportStatus.READY)
+    assertThat(savedDefinition.captured.lastKnownSchema).isEqualTo(job.detectedSchema)
     val view = result.getOrNull()!!
     assertThat(view.validation?.isReady).isTrue()
   }
@@ -990,7 +992,6 @@ class ImportServiceTests {
 
     assertThat(result.isRight()).isTrue()
     assertThat(savedDefinition.captured.lastKnownSchema).isEqualTo(newSchema)
-    assertThat(SchemaDrift.detected(savedDefinition.captured.lastKnownSchema, newSchema)).isFalse()
   }
 
   @Test
@@ -1392,16 +1393,24 @@ class ImportServiceTests {
     verify(exactly = 0) { importJobRepository.save(any()) }
   }
 
-  @Test
-  fun `trigger scheduled import aborts without accepting when the detected schema deviates from the last known baseline`() {
-    val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping)
-    val baseline = listOf(SchemaProperty("other", mapOf(SchemaPropertyType.STRING to 1), mandatory = true))
-    every { importDefinitionRepository.findById(definition.id) } returns definition.copy(lastKnownSchema = baseline)
+  private fun stubScheduledFetch(payload: String) {
     every { installedAppRepository.findAllByUserId("user-1") } returns listOf(installedApp)
+    every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     every { importConnectionRepository.findById(ImportConnectionId("conn-1")) } returns connection
     every { tokenEncryption.decrypt("encrypted-token") } returns "secret-token".right()
-    every { importFetch.fetch("https://example.com/data", "secret-token") } returns """{"items":[{"name":"Alice"}]}""".right()
+    every { importFetch.fetch("https://example.com/data", "secret-token") } returns payload.right()
+  }
+
+  @Test
+  fun `trigger scheduled import aborts without accepting when a source path used by the mapping is missing from the detected schema`() {
+    val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping)
+    val baseline = listOf(
+      SchemaProperty("name", mapOf(SchemaPropertyType.STRING to 1), mandatory = true),
+      SchemaProperty("other", mapOf(SchemaPropertyType.STRING to 1), mandatory = true),
+    )
+    every { importDefinitionRepository.findById(definition.id) } returns definition.copy(lastKnownSchema = baseline)
+    stubScheduledFetch("""{"items":[{"other":"x"}]}""")
     val savedDefinition = slot<ImportDefinition>()
     justRun { importDefinitionRepository.save(capture(savedDefinition)) }
 
@@ -1412,6 +1421,41 @@ class ImportServiceTests {
     assertThat(savedDefinition.captured.lastKnownSchema).isEqualTo(baseline)
     verify(exactly = 0) { importJobRepository.save(any()) }
     verify(exactly = 0) { outboxPort.enqueue(any()) }
+  }
+
+  @Test
+  fun `trigger scheduled import accepts and re-baselines when the source only gained an additional field`() {
+    val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping)
+    val baseline = listOf(SchemaProperty("name", mapOf(SchemaPropertyType.STRING to 1), mandatory = true))
+    every { importDefinitionRepository.findById(definition.id) } returns definition.copy(lastKnownSchema = baseline)
+    stubScheduledFetch("""{"items":[{"name":"Alice","values":{"habit_reading":true}},{"name":"Bob"}]}""")
+    val savedJobs = mutableListOf<ImportJob>()
+    justRun { importJobRepository.save(capture(savedJobs)) }
+    every { importJobRepository.findById(any()) } answers { savedJobs.lastOrNull() }
+    val savedDefinition = slot<ImportDefinition>()
+    justRun { importDefinitionRepository.save(capture(savedDefinition)) }
+    justRun { outboxPort.enqueue(any()) }
+
+    val result = service.triggerScheduledImport(definition.id.value)
+
+    assertThat(result.getOrNull()?.status).isEqualTo(ImportStatus.ACCEPTING)
+    assertThat(savedDefinition.captured.lastKnownSchema.map { it.path }).contains("name", "values.habit_reading")
+  }
+
+  @Test
+  fun `handle RunScheduledImport names the missing source paths in the Slack notification on schema drift`() {
+    val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping, notifyOnSlack = true).copy(schedule = "0 0 3 * * ?")
+    val baseline = listOf(SchemaProperty("name", mapOf(SchemaPropertyType.STRING to 1), mandatory = true))
+    every { importDefinitionRepository.findById(definition.id) } returns definition.copy(lastKnownSchema = baseline)
+    stubScheduledFetch("""{"items":[{"other":"x"}]}""")
+    justRun { importDefinitionRepository.save(any()) }
+    justRun { outboxPort.enqueue(any(), any()) }
+    justRun { outboxPort.cancelPending(DomainOutboxPartition.Domain, "RunScheduledImport:${definition.id.value}") }
+
+    val result = service.handle(DomainOutboxEvent.RunScheduledImport(definition.id.value))
+
+    assertThat(result.isRight()).isTrue()
+    verify(exactly = 1) { notificationPort.notify(match { it.contains("Test Definition") && it.contains("missing: name.") }) }
   }
 
   @Test
