@@ -17,9 +17,9 @@ value class ImportDefinitionId(val value: String)
  * ...)` elsewhere in this codebase, e.g. `ImportJobCleanupJob`) whose next due occurrence is enqueued as a delayed
  * `DomainOutboxEvent.RunScheduledImport` outbox event (see `ImportService.rescheduleNextRun`/`triggerScheduledImport`
  * and ADR 0019's delayed-dispatch section) rather than evaluated by a poller. [lastKnownSchema] is the raw schema
- * detected by the most recent run that was allowed to proceed to accept; a later run whose freshly detected schema
- * deviates from it aborts without accepting, to avoid silently importing data that no longer matches the configured
- * mapping. [notifyOnSlack], when set, sends a best-effort Slack summary (via `NotificationPort`) after every
+ * detected by the most recent run that was allowed to proceed to accept (or by the interactive job whose filter/mapping
+ * was last saved); a later unattended run aborts without accepting if a source path the definition uses went missing
+ * since (see `SchemaDrift`), to avoid silently importing data that no longer matches the configured mapping. [notifyOnSlack], when set, sends a best-effort Slack summary (via `NotificationPort`) after every
  * scheduled run of this definition that changed data or failed - see `ImportService.handle`. [replaceExistingOnRun], when set,
  * makes every unattended run (scheduled or "run now") replace all existing data of the target entity instead of appending to
  * it - meant for sources that are the system of record and whose records carry no usable unique key.

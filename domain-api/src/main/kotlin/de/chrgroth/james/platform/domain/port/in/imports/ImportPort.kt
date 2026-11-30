@@ -46,7 +46,8 @@ interface ImportPort {
    * Runs an unattended import from [definitionId]'s already-configured [ImportDefinition.selectedDataPath],
    * [ImportDefinition.filterRules] and [ImportDefinition.mapping] - no interactive steps. Aborts without creating or
    * accepting a job if the definition has no mapping/data path configured, if mapping validation is not blocking-issue-free,
-   * or if the freshly detected schema deviates from [ImportDefinition.lastKnownSchema] (see
+   * or if a source path the definition uses is missing from the freshly detected schema although present in
+   * [ImportDefinition.lastKnownSchema] (see `SchemaDrift`;
    * [de.chrgroth.james.platform.domain.model.imports.ImportTrigger.SYSTEM]). On every outcome
    * [ImportDefinition.lastRunAt] is set to now. Called by [handle] when a [DomainOutboxEvent.RunScheduledImport]
    * dispatches, not directly by inbound adapters.
