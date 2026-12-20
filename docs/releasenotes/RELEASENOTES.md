@@ -1,3 +1,12 @@
+# 0.140.8 (2026.12.20)
+
+## Bugfixes / Chore
+* The iOS home screen icon no longer shows black edges.
+
+
+
+---
+
 # 0.140.7 (2026.12.19)
 
 ## Bugfixes / Chore
