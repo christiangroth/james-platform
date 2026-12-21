@@ -41,10 +41,11 @@ class PushSubscriptionRepositoryAdapter(
     it.p256dh = p256dh
     it.auth = auth
     it.deviceLabel = deviceLabel
+    it.language = language
     it.createdAt = createdAt
   }
 
-  private fun PushSubscriptionDocument.toDomain() = PushSubscription(endpoint, UserId(userId), p256dh, auth, deviceLabel, createdAt)
+  private fun PushSubscriptionDocument.toDomain() = PushSubscription(endpoint, UserId(userId), p256dh, auth, deviceLabel, language, createdAt)
 
   companion object {
     internal const val ID_FIELD = "_id"

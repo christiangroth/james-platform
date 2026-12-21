@@ -3,9 +3,11 @@ package de.chrgroth.james.platform.domain.notification
 import de.chrgroth.james.platform.domain.error.NotificationError
 import de.chrgroth.james.platform.domain.model.notification.NotificationContent
 import de.chrgroth.james.platform.domain.model.notification.NotificationSettings
+import de.chrgroth.james.platform.domain.model.notification.NotificationText
 import de.chrgroth.james.platform.domain.model.notification.NotificationType
 import de.chrgroth.james.platform.domain.model.notification.PushDeliveryResult
 import de.chrgroth.james.platform.domain.model.notification.PushMessage
+import de.chrgroth.james.platform.domain.model.notification.PushResult
 import de.chrgroth.james.platform.domain.model.notification.PushSubscription
 import de.chrgroth.james.platform.domain.model.notification.StoredVapidKeys
 import de.chrgroth.james.platform.domain.model.notification.UserNotification
@@ -16,6 +18,7 @@ import de.chrgroth.james.platform.domain.model.user.UserId
 import de.chrgroth.james.platform.domain.model.user.UserRole
 import de.chrgroth.james.platform.domain.model.user.Username
 import de.chrgroth.james.platform.domain.port.out.notification.NotificationSettingsRepositoryPort
+import de.chrgroth.james.platform.domain.port.out.notification.NotificationTextPort
 import de.chrgroth.james.platform.domain.port.out.notification.PushSubscriptionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.notification.UserNotificationRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.notification.WebPushPort
@@ -50,15 +53,18 @@ class UserNotificationServiceTests {
     every { loadVapidKeys() } returns StoredVapidKeys("public", "encrypted-private")
   }
   private val webPush: WebPushPort = mockk()
+  private val texts: NotificationTextPort = mockk {
+    every { render(any(), any(), any()) } answers { NotificationText("title-${thirdArg<String>()}", "body-${secondArg<Map<String, String>>()["name"]}") }
+  }
   private val tokenEncryption: TokenEncryptionPort = mockk {
     every { decrypt("encrypted-private") } returns "private".right()
   }
 
-  private val service = UserNotificationService(userRepository, notificationRepository, subscriptionRepository, settingsRepository, webPush, tokenEncryption)
+  private val service = UserNotificationService(userRepository, notificationRepository, subscriptionRepository, settingsRepository, webPush, texts, tokenEncryption)
 
-  private val content = NotificationContent(NotificationType.PASSWORD_CHANGED_BY_ADMIN, "Password changed", "body", "/ui/profile")
+  private val content = NotificationContent(NotificationType.PASSWORD_CHANGED_BY_ADMIN, "/ui/profile", mapOf("name" to "alice"))
 
-  private fun subscription(endpoint: String) = PushSubscription(endpoint, user.id, "p256dh", "auth", "iPhone", Instant.now())
+  private fun subscription(endpoint: String, language: String = "en") = PushSubscription(endpoint, user.id, "p256dh", "auth", "iPhone", language, Instant.now())
 
   @Test
   fun `publish stores the notification for the user and pushes to the user's devices`() {
@@ -75,6 +81,32 @@ class UserNotificationServiceTests {
     assertThat(message.captured.notificationId).isEqualTo(stored.captured.id.value)
     assertThat(message.captured.unreadCount).isEqualTo(2)
     assertThat(result.delivered).isEqualTo(2)
+  }
+
+  @Test
+  fun `publish stores the params instead of texts and renders the push in the language of each device`() {
+    val stored = slot<UserNotification>()
+    every { notificationRepository.insert(capture(stored)) } just runs
+    every { subscriptionRepository.findByUser(user.id) } returns listOf(subscription("https://push/en", "en"), subscription("https://push/de", "de"))
+    val titles = mutableMapOf<String, String>()
+    every { webPush.send(any(), any(), any()) } answers {
+      titles[firstArg<PushSubscription>().endpoint] = secondArg<PushMessage>().title
+      PushDeliveryResult.DELIVERED
+    }
+
+    service.publish(user.id, content)
+
+    assertThat(stored.captured.params).isEqualTo(mapOf("name" to "alice"))
+    assertThat(titles).isEqualTo(mapOf("https://push/en" to "title-en", "https://push/de" to "title-de"))
+  }
+
+  @Test
+  fun `publish never propagates a failure to the caller`() {
+    every { notificationRepository.insert(any()) } throws IllegalStateException("database down")
+
+    val result = service.publish(user.id, content)
+
+    assertThat(result).isEqualTo(PushResult(devices = 0, delivered = 0))
   }
 
   @Test
@@ -123,15 +155,16 @@ class UserNotificationServiceTests {
 
   @Test
   fun `subscribe validates the subscription and the user`() {
-    assertThat(service.subscribe(Username("alice"), "http://push/1", "p", "a", "iPhone").leftOrNull()).isEqualTo(NotificationError.INVALID_SUBSCRIPTION)
-    assertThat(service.subscribe(Username("unknown"), "https://push/1", "p", "a", "iPhone").leftOrNull()).isEqualTo(NotificationError.USER_NOT_FOUND)
+    assertThat(service.subscribe(Username("alice"), "http://push/1", "p", "a", "iPhone", "de").leftOrNull()).isEqualTo(NotificationError.INVALID_SUBSCRIPTION)
+    assertThat(service.subscribe(Username("unknown"), "https://push/1", "p", "a", "iPhone", "de").leftOrNull()).isEqualTo(NotificationError.USER_NOT_FOUND)
     verify(exactly = 0) { subscriptionRepository.upsert(any()) }
 
     val stored = slot<PushSubscription>()
     every { subscriptionRepository.upsert(capture(stored)) } just runs
-    assertThat(service.subscribe(Username("alice"), "https://push/1", "p", "a", " ").isRight()).isTrue()
+    assertThat(service.subscribe(Username("alice"), "https://push/1", "p", "a", " ", "de").isRight()).isTrue()
     assertThat(stored.captured.userId).isEqualTo(user.id)
     assertThat(stored.captured.deviceLabel).isEqualTo("Unbekanntes Gerät")
+    assertThat(stored.captured.language).isEqualTo("de")
   }
 
   @Test

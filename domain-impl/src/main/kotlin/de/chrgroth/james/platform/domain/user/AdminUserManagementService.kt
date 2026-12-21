@@ -99,15 +99,7 @@ class AdminUserManagementService(
     val updatedUser = user.copy(passwordHash = LoginService.hashPassword(newPassword))
     userRepository.save(updatedUser)
     logger.info { "Password set for user: $username" }
-    notifications.publish(
-      user.id,
-      NotificationContent(
-        NotificationType.PASSWORD_CHANGED_BY_ADMIN,
-        "Passwort geändert",
-        "Ein Administrator hat ein neues Passwort für dein Konto gesetzt.",
-        "/ui/profile",
-      ),
-    )
+    notifications.publish(user.id, NotificationContent(NotificationType.PASSWORD_CHANGED_BY_ADMIN, "/ui/profile"))
     return updatedUser.right()
   }
 

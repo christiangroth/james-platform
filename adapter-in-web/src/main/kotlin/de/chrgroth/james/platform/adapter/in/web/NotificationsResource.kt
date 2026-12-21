@@ -9,6 +9,7 @@ import de.chrgroth.james.platform.domain.model.notification.UserNotificationId
 import de.chrgroth.james.platform.domain.model.user.Username
 import de.chrgroth.james.platform.domain.port.`in`.notification.PushSettingsPort
 import de.chrgroth.james.platform.domain.port.`in`.notification.UserNotificationPort
+import de.chrgroth.james.platform.domain.port.out.notification.NotificationTextPort
 import arrow.core.Either
 import io.quarkus.qute.TemplateInstance
 import io.quarkus.security.Authenticated
@@ -46,14 +47,21 @@ class NotificationsResource {
   @Inject
   private lateinit var messages: NotificationMessages
 
+  @Inject
+  private lateinit var texts: NotificationTextPort
+
+  @Inject
+  private lateinit var templateGlobals: AppTemplateGlobals
+
   @GET
   @Produces(MediaType.TEXT_HTML)
   fun page(): TemplateInstance {
     val username = currentUser()
     val settings = pushSettings.getSettings(username)
-    val rows = notifications.listRecent(username).map { it.toRow() }
+    val language = templateGlobals.currentLanguage().code
+    val rows = notifications.listRecent(username).map { it.toRow(language) }
     val types = NotificationType.entries.filter { it.configurable }.map { PushTypeRow(it.name, typeLabel(it), settings.isPushEnabled(it)) }
-    val devices = pushSettings.listSubscriptions(username).sortedBy { it.createdAt }.map { PushDeviceRow(it.endpoint, it.deviceLabel, it.createdAt) }
+    val devices = pushSettings.listSubscriptions(username).sortedBy { it.createdAt }.map { PushDeviceRow(it.endpoint, it.deviceLabel, it.language, it.createdAt) }
     return UiTemplates.notifications(rows, types, devices)
   }
 
@@ -96,7 +104,7 @@ class NotificationsResource {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
   fun subscribe(request: SubscribeRequest): Response =
-    pushSettings.subscribe(currentUser(), request.endpoint, request.p256dh, request.auth, request.deviceLabel).toResponse()
+    pushSettings.subscribe(currentUser(), request.endpoint, request.p256dh, request.auth, request.deviceLabel, templateGlobals.currentLanguage().code).toResponse()
 
   @POST
   @Path("/push/subscriptions/remove")
@@ -143,7 +151,10 @@ class NotificationsResource {
     NotificationType.TEST -> "bi-bell"
   }
 
-  private fun UserNotification.toRow() = NotificationRow(id.value, title, body, icon(type), createdAt, read)
+  private fun UserNotification.toRow(language: String): NotificationRow {
+    val text = texts.render(type, params, language)
+    return NotificationRow(id.value, text.title, text.body, icon(type), createdAt, read)
+  }
 
   private fun Either<DomainError, Unit>.toResponse(): Response = fold(ifLeft = { errorResponse(it) }, ifRight = { ok() })
 
@@ -166,7 +177,7 @@ class NotificationsResource {
 
   data class NotificationRow(val id: String, val title: String, val body: String, val icon: String, val createdAt: Instant, val read: Boolean)
   data class PushTypeRow(val name: String, val label: String, val enabled: Boolean)
-  data class PushDeviceRow(val endpoint: String, val label: String, val createdAt: Instant)
+  data class PushDeviceRow(val endpoint: String, val label: String, val language: String, val createdAt: Instant)
 
   companion object {
     private const val NOTIFICATIONS_PATH = "/ui/notifications"

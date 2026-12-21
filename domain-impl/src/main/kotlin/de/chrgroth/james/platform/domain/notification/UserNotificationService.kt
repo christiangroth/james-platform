@@ -19,6 +19,7 @@ import de.chrgroth.james.platform.domain.port.`in`.notification.NotificationClea
 import de.chrgroth.james.platform.domain.port.`in`.notification.PushSettingsPort
 import de.chrgroth.james.platform.domain.port.`in`.notification.UserNotificationPort
 import de.chrgroth.james.platform.domain.port.out.notification.NotificationSettingsRepositoryPort
+import de.chrgroth.james.platform.domain.port.out.notification.NotificationTextPort
 import de.chrgroth.james.platform.domain.port.out.notification.PushSubscriptionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.notification.UserNotificationRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.notification.WebPushPort
@@ -45,21 +46,27 @@ class UserNotificationService(
   private val subscriptionRepository: PushSubscriptionRepositoryPort,
   private val settingsRepository: NotificationSettingsRepositoryPort,
   private val webPush: WebPushPort,
+  private val texts: NotificationTextPort,
   private val tokenEncryption: TokenEncryptionPort,
 ) : UserNotificationPort, PushSettingsPort, NotificationCleanupPort {
 
   @Volatile
   private var cachedVapidKeys: VapidKeys? = null
 
-  /** Stores [content] in the inbox of [userId] and pushes it to the user's devices if enabled for its type. */
-  fun publish(userId: UserId, content: NotificationContent, tag: String = content.type.name.lowercase()): PushResult {
-    val now = Instant.now()
-    val id = UserNotificationId(UUID.randomUUID().toString())
-    notificationRepository.insert(UserNotification(id, userId, content.type, content.title, content.body, content.link, now, read = false))
-    if (!settingsRepository.load(userId).isPushEnabled(content.type)) return PushResult(devices = 0, delivered = 0)
-    val message = PushMessage(id.value, content.title, content.body, content.link, tag, notificationRepository.countUnread(userId))
-    return push(userId, message)
-  }
+  /**
+   * Stores [content] in the inbox of [userId] and pushes it to the user's devices if enabled for its type. Best effort:
+   * a failing inbox write or push is logged and never propagates, so publishing cannot break the calling use case.
+   */
+  @Suppress("TooGenericExceptionCaught")
+  fun publish(userId: UserId, content: NotificationContent, tag: String = content.type.name.lowercase()): PushResult =
+    try {
+      val id = UserNotificationId(UUID.randomUUID().toString())
+      notificationRepository.insert(UserNotification(id, userId, content.type, content.params, content.link, Instant.now(), read = false))
+      if (settingsRepository.load(userId).isPushEnabled(content.type)) push(userId, id, content, tag) else PushResult(devices = 0, delivered = 0)
+    } catch (e: Exception) {
+      logger.error(e) { "Publishing ${content.type} notification failed" }
+      PushResult(devices = 0, delivered = 0)
+    }
 
   override fun deleteExpired() {
     val now = Instant.now()
@@ -75,11 +82,16 @@ class UserNotificationService(
     settingsRepository.deleteAllOfUser(userId)
   }
 
-  private fun push(userId: UserId, message: PushMessage): PushResult {
+  /** Pushes to every device of [userId], with title and body rendered in the language of each device. */
+  private fun push(userId: UserId, id: UserNotificationId, content: NotificationContent, tag: String): PushResult {
     val subscriptions = subscriptionRepository.findByUser(userId)
     if (subscriptions.isEmpty()) return PushResult(devices = 0, delivered = 0)
     val keys = vapidKeys().getOrNull() ?: return PushResult(devices = subscriptions.size, delivered = 0)
+    val unreadCount = notificationRepository.countUnread(userId)
+    val textByLanguage = subscriptions.map { it.language }.distinct().associateWith { texts.render(content.type, content.params, it) }
     val delivered = subscriptions.count { subscription ->
+      val text = textByLanguage.getValue(subscription.language)
+      val message = PushMessage(id.value, text.title, text.body, content.link, tag, unreadCount)
       when (webPush.send(subscription, message, keys)) {
         PushDeliveryResult.DELIVERED -> true
         PushDeliveryResult.SUBSCRIPTION_GONE -> {
@@ -123,11 +135,11 @@ class UserNotificationService(
   override fun listSubscriptions(username: Username): List<PushSubscription> =
     userId(username)?.let { subscriptionRepository.findByUser(it) } ?: emptyList()
 
-  override fun subscribe(username: Username, endpoint: String, p256dh: String, auth: String, deviceLabel: String): Either<DomainError, Unit> {
+  override fun subscribe(username: Username, endpoint: String, p256dh: String, auth: String, deviceLabel: String, language: String): Either<DomainError, Unit> {
     if (!endpoint.startsWith("https://") || p256dh.isBlank() || auth.isBlank()) return NotificationError.INVALID_SUBSCRIPTION.left()
     val userId = userId(username) ?: return NotificationError.USER_NOT_FOUND.left()
     val label = deviceLabel.trim().take(MAX_DEVICE_LABEL_LENGTH).ifBlank { "Unbekanntes Gerät" }
-    subscriptionRepository.upsert(PushSubscription(endpoint, userId, p256dh, auth, label, Instant.now()))
+    subscriptionRepository.upsert(PushSubscription(endpoint, userId, p256dh, auth, label, language.trim(), Instant.now()))
     logger.info { "Registered push subscription for device '$label' of ${username.value}" }
     return Unit.right()
   }
@@ -140,7 +152,7 @@ class UserNotificationService(
 
   override fun sendTest(username: Username): Either<DomainError, PushResult> {
     val userId = userId(username) ?: return NotificationError.USER_NOT_FOUND.left()
-    val result = publish(userId, NotificationContent(NotificationType.TEST, "Test-Benachrichtigung", "Push-Benachrichtigungen funktionieren auf diesem Gerät.", NOTIFICATIONS_LINK))
+    val result = publish(userId, NotificationContent(NotificationType.TEST, NOTIFICATIONS_LINK))
     logger.info { "Sent test notification of ${username.value} to ${result.delivered}/${result.devices} device(s)" }
     return result.right()
   }

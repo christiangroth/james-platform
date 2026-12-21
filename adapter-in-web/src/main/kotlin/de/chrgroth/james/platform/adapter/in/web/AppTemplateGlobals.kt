@@ -56,7 +56,8 @@ class AppTemplateGlobals {
     }
   }
 
-  private fun currentLanguage(): Language {
+  /** UI language of the current request (cookie `lang`, default German). */
+  fun currentLanguage(): Language {
     val cookieValue = runCatching { routingContext.request().getCookie(Language.COOKIE_NAME)?.value }.getOrNull()
     return Language.fromCode(cookieValue)
   }

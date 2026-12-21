@@ -38,6 +38,7 @@ import de.chrgroth.james.platform.domain.model.imports.MappingView
 import de.chrgroth.james.platform.domain.model.imports.SchemaProperty
 import de.chrgroth.james.platform.domain.model.imports.resolveImportUrl
 import de.chrgroth.james.platform.domain.model.notification.NotificationContent
+import de.chrgroth.james.platform.domain.model.notification.NotificationParams
 import de.chrgroth.james.platform.domain.model.notification.NotificationType
 import de.chrgroth.james.platform.domain.model.user.UserId
 import de.chrgroth.james.platform.domain.notification.UserNotificationService
@@ -476,7 +477,7 @@ class ImportService(
     runUnattendedImport(definition, ImportTrigger.SYSTEM) { missingPaths = it }.fold(
       { error ->
         logger.warn { "Scheduled import failed: definitionId=${definition.id.value} error=${error.code}" }
-        notifyOwner(definition, NotificationType.IMPORT_FAILED, "Import fehlgeschlagen: ${definition.name}", scheduledImportFailureMessage(error, missingPaths))
+        notifyOwner(definition, NotificationType.IMPORT_FAILED, scheduledImportFailureParams(error, missingPaths))
       },
       { job -> logger.info { "Scheduled import triggered: definitionId=${definition.id.value} importJobId=${job.id.value}" } },
     )
@@ -494,23 +495,23 @@ class ImportService(
    * asynchronously via the outbox. For a schema drift, names up to [MAX_REPORTED_MISSING_PATHS] of the
    * [missingPaths] so the message stays short.
    */
-  private fun scheduledImportFailureMessage(error: DomainError, missingPaths: List<String>): String =
+  private fun scheduledImportFailureParams(error: DomainError, missingPaths: List<String>): Map<String, String> =
     if (error == ImportError.SCHEMA_DRIFT_DETECTED) {
-      val shown = missingPaths.take(MAX_REPORTED_MISSING_PATHS).joinToString(", ")
-      val more = (missingPaths.size - MAX_REPORTED_MISSING_PATHS).takeIf { it > 0 }?.let { " (+$it weitere)" }.orEmpty()
-      "Abgebrochen, in der Quelle fehlen verwendete Felder: $shown$more. Bitte Filter und Mapping der Definition prüfen."
+      mapOf(
+        NotificationParams.MISSING_PATHS to missingPaths.take(MAX_REPORTED_MISSING_PATHS).joinToString(", "),
+        NotificationParams.MORE_MISSING_PATHS to (missingPaths.size - MAX_REPORTED_MISSING_PATHS).coerceAtLeast(0).toString(),
+      )
     } else {
-      "Fehler: ${error.code}."
+      mapOf(NotificationParams.ERROR_CODE to error.code)
     }
 
   /**
-   * Sends [title]/[body] as user notification of [type] to the owner of [definition], linking to the definition on the
-   * imports page. Best effort: a failing inbox write or push must never fail the import itself.
+   * Sends a user notification of [type] to the owner of [definition], linking to the definition on the imports page;
+   * the definition's name is added to [params]. Publishing is best effort and never fails the import itself.
    */
-  private fun notifyOwner(definition: ImportDefinition, type: NotificationType, title: String, body: String) {
-    runCatching {
-      notifications.publish(UserId(definition.userId), NotificationContent(type, title, body, "/ui/user/imports#definition-${definition.id.value}"), tag = "import-${definition.id.value}")
-    }.onFailure { logger.error(it) { "Import notification failed: definitionId=${definition.id.value} type=$type" } }
+  private fun notifyOwner(definition: ImportDefinition, type: NotificationType, params: Map<String, String>) {
+    val content = NotificationContent(type, "/ui/user/imports#definition-${definition.id.value}", params + (NotificationParams.NAME to definition.name))
+    notifications.publish(UserId(definition.userId), content, tag = "import-${definition.id.value}")
   }
 
   /**
@@ -869,8 +870,9 @@ class ImportService(
     importJobRepository.save(existing.copy(status = ImportStatus.ACCEPTED, addedCount = savedCount, replacedCount = replacedCount, discardedCount = discardedCount, lastChangedAt = now))
     logger.info { "Dry run accepted: importJobId=${event.importJobId} saved=$savedCount discarded=$discardedCount" }
     if (existing.triggeredBy == ImportTrigger.SYSTEM && changedData(event.replaceExisting, savedCount, replacedCount)) {
-      val replacedPart = if (event.replaceExisting) ", $replacedCount ersetzt" else ""
-      notifyOwner(definition, NotificationType.IMPORT_COMPLETED, "Import abgeschlossen: ${definition.name}", "$savedCount gespeichert$replacedPart, $discardedCount verworfen.")
+      val counts = mapOf(NotificationParams.SAVED to savedCount.toString(), NotificationParams.DISCARDED to discardedCount.toString())
+      val replaced = if (event.replaceExisting) mapOf(NotificationParams.REPLACED to replacedCount.toString()) else emptyMap()
+      notifyOwner(definition, NotificationType.IMPORT_COMPLETED, counts + replaced)
     }
     return Unit.right()
   }

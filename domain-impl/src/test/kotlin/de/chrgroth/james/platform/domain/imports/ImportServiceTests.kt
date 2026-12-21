@@ -1070,7 +1070,7 @@ class ImportServiceTests {
     verify(exactly = 1) {
       notifications.publish(
         UserId("user-1"),
-        match { it.type == NotificationType.IMPORT_COMPLETED && it.title.contains("Test Definition") && it.body == "1 gespeichert, 1 verworfen." },
+        match { it.type == NotificationType.IMPORT_COMPLETED && it.params == mapOf("name" to "Test Definition", "saved" to "1", "discarded" to "1") },
         any(),
       )
     }
@@ -1145,7 +1145,7 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.AcceptDryRun(importJobId = job.id.value, userId = "user-1", replaceExisting = true))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 1) { notifications.publish(any(), match { it.type == NotificationType.IMPORT_COMPLETED && it.body == "2 gespeichert, 1 ersetzt, 0 verworfen." }, any()) }
+    verify(exactly = 1) { notifications.publish(any(), match { it.type == NotificationType.IMPORT_COMPLETED && it.params.filterKeys { k -> k != "name" } == mapOf("saved" to "2", "replaced" to "1", "discarded" to "0") }, any()) }
   }
 
   @Test
@@ -1460,7 +1460,7 @@ class ImportServiceTests {
     verify(exactly = 1) {
       notifications.publish(
         UserId("user-1"),
-        match { it.type == NotificationType.IMPORT_FAILED && it.title.contains("Test Definition") && it.body.contains("verwendete Felder: name.") },
+        match { it.type == NotificationType.IMPORT_FAILED && it.params == mapOf("name" to "Test Definition", "missingPaths" to "name", "moreMissingPaths" to "0") },
         any(),
       )
     }

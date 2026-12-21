@@ -74,7 +74,7 @@
                     <h2 class="fs-6 fw-semibold mb-3">{notification:notificationPushDevicesHeading()}</h2>
                     <div data-testid="push-devices">
                         {#for device in pushDevices}
-                        <div class="d-flex align-items-center gap-2 mb-2 push-device-row" data-endpoint="{device.endpoint}">
+                        <div class="d-flex align-items-center gap-2 mb-2 push-device-row" data-endpoint="{device.endpoint}" data-language="{device.language}">
                             <i class="bi bi-phone"></i>
                             <div class="flex-grow-1">
                                 <div>{device.label} <span class="badge text-bg-success d-none push-this-device">{notification:notificationPushThisDeviceBadge()}</span></div>
@@ -248,10 +248,11 @@
                         currentSubscription = subscription;
                         render();
                         // re-register a browser subscription the server no longer knows (e.g. removed after a delivery error or a user switch)
-                        var known = Array.prototype.some.call(document.querySelectorAll('.push-device-row'), function (row) {
-                            return subscription && row.dataset.endpoint === subscription.endpoint;
+                        // or knows with another language, so push texts follow a language switch of this device
+                        var upToDate = Array.prototype.some.call(document.querySelectorAll('.push-device-row'), function (row) {
+                            return subscription && row.dataset.endpoint === subscription.endpoint && row.dataset.language === '{currentLanguage}';
                         });
-                        if (subscription && !known) register(subscription).catch(function () {});
+                        if (subscription && !upToDate) register(subscription).catch(function () {});
                     })
                     .catch(function () { render(); });
             }

@@ -33,8 +33,7 @@ class UserNotificationRepositoryTests {
     id = UserNotificationId(UUID.randomUUID().toString()),
     userId = userId,
     type = NotificationType.TEST,
-    title = "title",
-    body = "body",
+    params = mapOf("name" to "Alice", "count" to "3"),
     link = "/ui/notifications",
     createdAt = Instant.now().minus(age).truncatedTo(ChronoUnit.MILLIS),
     read = read,
@@ -68,10 +67,19 @@ class UserNotificationRepositoryTests {
   }
 
   @Test
+  fun `a subscription keeps the language of its device`() {
+    val userId = UserId(UUID.randomUUID().toString())
+    val subscription = PushSubscription("https://push.example.org/${UUID.randomUUID()}", userId, "p", "a", "iPhone", "de", Instant.now().truncatedTo(ChronoUnit.MILLIS))
+    subscriptionRepository.upsert(subscription)
+
+    assertThat(subscriptionRepository.findByUser(userId)).containsExactly(subscription)
+  }
+
+  @Test
   fun `deleting a user removes notifications, subscriptions and settings`() {
     val userId = UserId(UUID.randomUUID().toString())
     notificationRepository.insert(notification(userId))
-    subscriptionRepository.upsert(PushSubscription("https://push.example.org/${UUID.randomUUID()}", userId, "p", "a", "iPhone", Instant.now()))
+    subscriptionRepository.upsert(PushSubscription("https://push.example.org/${UUID.randomUUID()}", userId, "p", "a", "iPhone", "de", Instant.now()))
     settingsRepository.setPushEnabled(userId, NotificationType.PASSWORD_CHANGED_BY_ADMIN, false)
     assertThat(settingsRepository.load(userId).isPushEnabled(NotificationType.PASSWORD_CHANGED_BY_ADMIN)).isFalse()
 
