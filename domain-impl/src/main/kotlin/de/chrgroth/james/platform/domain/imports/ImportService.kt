@@ -37,6 +37,10 @@ import de.chrgroth.james.platform.domain.model.imports.MappingSample
 import de.chrgroth.james.platform.domain.model.imports.MappingView
 import de.chrgroth.james.platform.domain.model.imports.SchemaProperty
 import de.chrgroth.james.platform.domain.model.imports.resolveImportUrl
+import de.chrgroth.james.platform.domain.model.notification.NotificationContent
+import de.chrgroth.james.platform.domain.model.notification.NotificationType
+import de.chrgroth.james.platform.domain.model.user.UserId
+import de.chrgroth.james.platform.domain.notification.UserNotificationService
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxPartition
 import de.chrgroth.james.platform.domain.port.`in`.app.PropertyConstraintPort
@@ -48,7 +52,6 @@ import de.chrgroth.james.platform.domain.port.out.imports.ImportConnectionReposi
 import de.chrgroth.james.platform.domain.port.out.imports.ImportDefinitionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.imports.ImportFetchPort
 import de.chrgroth.james.platform.domain.port.out.imports.ImportJobRepositoryPort
-import de.chrgroth.james.platform.domain.port.out.infra.NotificationPort
 import de.chrgroth.james.platform.domain.port.out.infra.OutboxPort
 import de.chrgroth.james.platform.domain.port.out.user.TokenEncryptionPort
 import jakarta.enterprise.context.ApplicationScoped
@@ -69,7 +72,7 @@ class ImportService(
   private val appDataRepository: AppDataRepositoryPort,
   private val propertyConstraint: PropertyConstraintPort,
   private val outbox: OutboxPort,
-  private val notificationPort: NotificationPort,
+  private val notifications: UserNotificationService,
 ) : ImportPort {
 
   override fun listAllImportJobs(userId: String): List<ImportJob> =
@@ -405,7 +408,6 @@ class ImportService(
     userId: String,
     definitionId: String,
     schedule: String?,
-    notifyOnSlack: Boolean,
     replaceExistingOnRun: Boolean,
   ): Either<DomainError, ImportDefinition> {
     val definition = importDefinitionRepository.findById(ImportDefinitionId(definitionId))?.takeIf { it.userId == userId } ?: run {
@@ -425,14 +427,13 @@ class ImportService(
     }
     val updated = definition.copy(
       schedule = trimmedSchedule,
-      notifyOnSlack = notifyOnSlack,
       replaceExistingOnRun = replaceExistingOnRun,
       lastChangedAt = Instant.now(),
     )
     importDefinitionRepository.save(updated)
     rescheduleNextRun(updated)
     logger.info {
-      "Schedule updated: definitionId=$definitionId schedule=${trimmedSchedule ?: "none"} notifyOnSlack=$notifyOnSlack replaceExistingOnRun=$replaceExistingOnRun"
+      "Schedule updated: definitionId=$definitionId schedule=${trimmedSchedule ?: "none"} replaceExistingOnRun=$replaceExistingOnRun"
     }
     return updated.right()
   }
@@ -454,7 +455,7 @@ class ImportService(
   }
 
   /**
-   * Whether an accepted run changed the target entity's data, i.e. is worth a Slack summary: an appending run that saved
+   * Whether an accepted run changed the target entity's data, i.e. is worth a notification: an appending run that saved
    * anything, or a replacing run whose saved count differs from the replaced one. A nightly replace of unchanged source data
    * (same count in and out) stays silent; failures are reported separately in [handle].
    */
@@ -475,9 +476,7 @@ class ImportService(
     runUnattendedImport(definition, ImportTrigger.SYSTEM) { missingPaths = it }.fold(
       { error ->
         logger.warn { "Scheduled import failed: definitionId=${definition.id.value} error=${error.code}" }
-        if (definition.notifyOnSlack) {
-          notificationPort.notify(scheduledImportFailureMessage(definition, error, missingPaths))
-        }
+        notifyOwner(definition, NotificationType.IMPORT_FAILED, "Import fehlgeschlagen: ${definition.name}", scheduledImportFailureMessage(error, missingPaths))
       },
       { job -> logger.info { "Scheduled import triggered: definitionId=${definition.id.value} importJobId=${job.id.value}" } },
     )
@@ -495,14 +494,24 @@ class ImportService(
    * asynchronously via the outbox. For a schema drift, names up to [MAX_REPORTED_MISSING_PATHS] of the
    * [missingPaths] so the message stays short.
    */
-  private fun scheduledImportFailureMessage(definition: ImportDefinition, error: DomainError, missingPaths: List<String>): String =
+  private fun scheduledImportFailureMessage(error: DomainError, missingPaths: List<String>): String =
     if (error == ImportError.SCHEMA_DRIFT_DETECTED) {
       val shown = missingPaths.take(MAX_REPORTED_MISSING_PATHS).joinToString(", ")
-      val more = (missingPaths.size - MAX_REPORTED_MISSING_PATHS).takeIf { it > 0 }?.let { " (+$it more)" }.orEmpty()
-      "Scheduled import \"${definition.name}\" aborted: source fields used by the definition are missing: $shown$more. Please review the definition's filter/mapping."
+      val more = (missingPaths.size - MAX_REPORTED_MISSING_PATHS).takeIf { it > 0 }?.let { " (+$it weitere)" }.orEmpty()
+      "Abgebrochen, in der Quelle fehlen verwendete Felder: $shown$more. Bitte Filter und Mapping der Definition prüfen."
     } else {
-      "Scheduled import \"${definition.name}\" failed: ${error.code}."
+      "Fehler: ${error.code}."
     }
+
+  /**
+   * Sends [title]/[body] as user notification of [type] to the owner of [definition], linking to the definition on the
+   * imports page. Best effort: a failing inbox write or push must never fail the import itself.
+   */
+  private fun notifyOwner(definition: ImportDefinition, type: NotificationType, title: String, body: String) {
+    runCatching {
+      notifications.publish(UserId(definition.userId), NotificationContent(type, title, body, "/ui/user/imports#definition-${definition.id.value}"), tag = "import-${definition.id.value}")
+    }.onFailure { logger.error(it) { "Import notification failed: definitionId=${definition.id.value} type=$type" } }
+  }
 
   /**
    * Cancels any previously enqueued [DomainOutboxEvent.RunScheduledImport] for [definition] (a no-op if nothing is
@@ -859,9 +868,9 @@ class ImportService(
 
     importJobRepository.save(existing.copy(status = ImportStatus.ACCEPTED, addedCount = savedCount, replacedCount = replacedCount, discardedCount = discardedCount, lastChangedAt = now))
     logger.info { "Dry run accepted: importJobId=${event.importJobId} saved=$savedCount discarded=$discardedCount" }
-    if (existing.triggeredBy == ImportTrigger.SYSTEM && definition.notifyOnSlack && changedData(event.replaceExisting, savedCount, replacedCount)) {
-      val replacedPart = if (event.replaceExisting) ", $replacedCount replaced" else ""
-      notificationPort.notify("Scheduled import \"${definition.name}\" completed: $savedCount saved$replacedPart, $discardedCount discarded.")
+    if (existing.triggeredBy == ImportTrigger.SYSTEM && changedData(event.replaceExisting, savedCount, replacedCount)) {
+      val replacedPart = if (event.replaceExisting) ", $replacedCount ersetzt" else ""
+      notifyOwner(definition, NotificationType.IMPORT_COMPLETED, "Import abgeschlossen: ${definition.name}", "$savedCount gespeichert$replacedPart, $discardedCount verworfen.")
     }
     return Unit.right()
   }

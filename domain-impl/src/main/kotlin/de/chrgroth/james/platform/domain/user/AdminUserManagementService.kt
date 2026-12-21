@@ -5,10 +5,13 @@ import arrow.core.left
 import arrow.core.right
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.error.UserAdminError
+import de.chrgroth.james.platform.domain.model.notification.NotificationContent
+import de.chrgroth.james.platform.domain.model.notification.NotificationType
 import de.chrgroth.james.platform.domain.model.user.User
 import de.chrgroth.james.platform.domain.model.user.UserId
 import de.chrgroth.james.platform.domain.model.user.UserRole
 import de.chrgroth.james.platform.domain.model.user.Username
+import de.chrgroth.james.platform.domain.notification.UserNotificationService
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 import de.chrgroth.james.platform.domain.port.`in`.user.AdminUserManagementPort
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
@@ -31,6 +34,7 @@ class AdminUserManagementService(
   private val aggregationRepository: AggregationRepositoryPort,
   private val outbox: OutboxPort,
   private val apiTokenRepository: ApiTokenRepositoryPort,
+  private val notifications: UserNotificationService,
 ) : AdminUserManagementPort {
 
   override fun listUsers(): List<User> = userRepository.findAll()
@@ -95,6 +99,15 @@ class AdminUserManagementService(
     val updatedUser = user.copy(passwordHash = LoginService.hashPassword(newPassword))
     userRepository.save(updatedUser)
     logger.info { "Password set for user: $username" }
+    notifications.publish(
+      user.id,
+      NotificationContent(
+        NotificationType.PASSWORD_CHANGED_BY_ADMIN,
+        "Passwort geändert",
+        "Ein Administrator hat ein neues Passwort für dein Konto gesetzt.",
+        "/ui/profile",
+      ),
+    )
     return updatedUser.right()
   }
 
@@ -123,6 +136,7 @@ class AdminUserManagementService(
       installedAppRepository.delete(installedApp.id)
     }
     apiTokenRepository.deleteAllByUserId(user.id)
+    notifications.deleteAllOfUser(user.id)
     userRepository.delete(user.id)
     logger.info { "User deleted: ${event.username}" }
     return Unit.right()

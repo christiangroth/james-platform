@@ -1,0 +1,262 @@
+{#include layout.html}
+    {#title}__PROJECT_NAME__ – {notification:notificationTitle()}{/title}
+    {#content}
+    <style>
+        .notification-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--bs-border-color); color: inherit; text-decoration: none; }
+        .notification-row:first-child { border-top: 0; }
+        .notification-row > i { font-size: 18px; opacity: .7; }
+        .notification-row.unread .notification-title { font-weight: 700; }
+        .notification-row.unread > i { opacity: 1; }
+        .notification-unread-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--bs-primary); flex: none; margin-top: 6px; }
+    </style>
+    <div class="app-page-container" data-testid="notifications-page">
+        <h1 class="mb-4 fs-4 fw-semibold">{notification:notificationTitle()}</h1>
+
+        <div id="notification-banner" class="alert d-none mb-4" role="alert"></div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <div class="card app-card p-4 h-100">
+                    <div class="d-flex align-items-center mb-3">
+                        <h2 class="fs-6 fw-semibold mb-0 me-auto">{notification:notificationInboxHeading()}</h2>
+                        {#if !notifications.isEmpty}
+                        <button type="button" id="mark-all-read-btn" class="btn btn-sm btn-app-secondary" data-testid="notifications-mark-all-read">{notification:notificationMarkAllRead()}</button>
+                        {/if}
+                    </div>
+                    {#if notifications.isEmpty}
+                    <p class="text-secondary small mb-0" data-testid="notifications-empty">{notification:notificationEmpty()}</p>
+                    {#else}
+                    <div data-testid="notifications-list">
+                        {#for item in notifications}
+                        <a href="/ui/notifications/{item.id}/open" class="notification-row{#if !item.read} unread{/if}" data-testid="notification-row">
+                            <i class="bi {item.icon}"></i>
+                            <div class="flex-grow-1">
+                                <div class="notification-title">{item.title}</div>
+                                <div class="small text-secondary">{item.body}</div>
+                                <div class="small text-secondary">{item.createdAt.formatted}</div>
+                            </div>
+                            {#if !item.read}<span class="notification-unread-dot" title="{notification:notificationUnreadLabel()}"></span>{/if}
+                        </a>
+                        {/for}
+                    </div>
+                    {/if}
+                    <p class="text-secondary small mt-3 mb-0">{notification:notificationRetentionHint()}</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="card app-card p-4 mb-4">
+                    <h2 class="fs-6 fw-semibold mb-2">{notification:notificationPushHeading()}</h2>
+                    <p class="small text-secondary mb-2">{notification:notificationPushDeviceDescription()}</p>
+                    <p class="small mb-3" id="push-device-status" data-testid="push-device-status"></p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="push-toggle-btn" class="btn btn-sm btn-primary d-none" data-testid="push-toggle-btn"></button>
+                        <button type="button" id="push-test-btn" class="btn btn-sm btn-app-secondary" data-testid="push-test-btn">{notification:notificationPushTestButton()}</button>
+                    </div>
+                </div>
+
+                {#if !pushTypes.isEmpty}
+                <div class="card app-card p-4 mb-4">
+                    <h2 class="fs-6 fw-semibold mb-2">{notification:notificationPushTypesHeading()}</h2>
+                    <p class="small text-secondary mb-3">{notification:notificationPushTypesDescription()}</p>
+                    <div data-testid="push-types">
+                        {#for type in pushTypes}
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input push-type-toggle" type="checkbox" role="switch" id="push-type-{type.name}" data-type="{type.name}"{#if type.enabled} checked{/if}>
+                            <label class="form-check-label" for="push-type-{type.name}">{type.label}</label>
+                        </div>
+                        {/for}
+                    </div>
+                </div>
+                {/if}
+
+                <div class="card app-card p-4">
+                    <h2 class="fs-6 fw-semibold mb-3">{notification:notificationPushDevicesHeading()}</h2>
+                    <div data-testid="push-devices">
+                        {#for device in pushDevices}
+                        <div class="d-flex align-items-center gap-2 mb-2 push-device-row" data-endpoint="{device.endpoint}">
+                            <i class="bi bi-phone"></i>
+                            <div class="flex-grow-1">
+                                <div>{device.label} <span class="badge text-bg-success d-none push-this-device">{notification:notificationPushThisDeviceBadge()}</span></div>
+                                <div class="small text-secondary">{device.createdAt.formatted}</div>
+                            </div>
+                        </div>
+                        {#else}
+                        <p class="small text-secondary mb-0">{notification:notificationPushDevicesEmpty()}</p>
+                        {/for}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {/content}
+    {#scripts}
+    <script>
+        (function () {
+            var MSG = {
+                requestFailed: '{notification:notificationRequestFailedPrefix()}',
+                unsupported: '{notification:notificationPushUnsupported()}',
+                denied: '{notification:notificationPushDenied()}',
+                enable: '{notification:notificationPushEnableButton()}',
+                disable: '{notification:notificationPushDisableButton()}',
+                enabledStatus: '{notification:notificationPushEnabledStatus()}',
+                disabledStatus: '{notification:notificationPushDisabledStatus()}',
+                enabledSuccess: '{notification:notificationPushEnabledSuccess()}',
+                disabledSuccess: '{notification:notificationPushDisabledSuccess()}',
+                settingSaved: '{notification:notificationPushSettingSaved()}'
+            };
+            var csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            var banner = document.getElementById('notification-banner');
+
+            function showMessage(message, type) {
+                banner.textContent = message;
+                banner.className = 'alert alert-' + type + ' mb-4';
+            }
+
+            function request(method, url, body) {
+                return fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                    body: body === undefined ? undefined : JSON.stringify(body)
+                }).then(function (response) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        if (!response.ok) throw new Error(data.error || response.status);
+                        return data;
+                    });
+                });
+            }
+
+            function fail(err) {
+                showMessage(MSG.requestFailed + ' ' + err.message, 'danger');
+            }
+
+            var markAllBtn = document.getElementById('mark-all-read-btn');
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', function () {
+                    markAllBtn.disabled = true;
+                    request('POST', '/ui/notifications/read-all').then(function () {
+                        document.querySelectorAll('.notification-row.unread').forEach(function (row) { row.classList.remove('unread'); });
+                        document.querySelectorAll('.notification-unread-dot').forEach(function (dot) { dot.remove(); });
+                        if (window.refreshNotificationBadge) window.refreshNotificationBadge();
+                    }).catch(fail).finally(function () { markAllBtn.disabled = false; });
+                });
+            }
+
+            document.querySelectorAll('.push-type-toggle').forEach(function (toggle) {
+                toggle.addEventListener('change', function () {
+                    request('PUT', '/ui/notifications/push/types/' + encodeURIComponent(toggle.dataset.type), { enabled: toggle.checked })
+                        .then(function () { showMessage(MSG.settingSaved, 'success'); })
+                        .catch(function (err) { toggle.checked = !toggle.checked; fail(err); });
+                });
+            });
+
+            var testBtn = document.getElementById('push-test-btn');
+            testBtn.addEventListener('click', function () {
+                testBtn.disabled = true;
+                request('POST', '/ui/notifications/push/test')
+                    .then(function (data) { showMessage(data.message, data.delivered > 0 ? 'success' : 'warning'); })
+                    .catch(fail)
+                    .finally(function () { testBtn.disabled = false; });
+            });
+
+            // --- push subscription of this device ---
+            var toggleBtn = document.getElementById('push-toggle-btn');
+            var statusEl = document.getElementById('push-device-status');
+            var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+            var publicKey = null;
+            var currentSubscription = null;
+
+            function base64UrlToUint8Array(value) {
+                var padding = '='.repeat((4 - value.length % 4) % 4);
+                var raw = atob((value + padding).replace(/-/g, '+').replace(/_/g, '/'));
+                var bytes = new Uint8Array(raw.length);
+                for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+                return bytes;
+            }
+
+            function deviceLabel() {
+                var ua = navigator.userAgent;
+                var device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+                    : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Device';
+                var browser = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Home Screen App'
+                    : /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+                return device + ' (' + browser + ')';
+            }
+
+            function register(subscription) {
+                var json = subscription.toJSON();
+                return request('POST', '/ui/notifications/push/subscriptions', {
+                    endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth, deviceLabel: deviceLabel()
+                });
+            }
+
+            function render() {
+                document.querySelectorAll('.push-device-row').forEach(function (row) {
+                    var isThis = currentSubscription && row.dataset.endpoint === currentSubscription.endpoint;
+                    row.querySelector('.push-this-device').classList.toggle('d-none', !isThis);
+                });
+                if (!supported || Notification.permission === 'denied') {
+                    statusEl.textContent = supported ? MSG.denied : MSG.unsupported;
+                    toggleBtn.classList.add('d-none');
+                    return;
+                }
+                statusEl.textContent = currentSubscription ? MSG.enabledStatus : MSG.disabledStatus;
+                toggleBtn.textContent = currentSubscription ? MSG.disable : MSG.enable;
+                toggleBtn.classList.toggle('btn-primary', !currentSubscription);
+                toggleBtn.classList.toggle('btn-app-secondary', !!currentSubscription);
+                toggleBtn.classList.remove('d-none');
+            }
+
+            function enable() {
+                // iOS only shows the permission prompt when it is requested directly from the tap, so it comes first
+                return Notification.requestPermission().then(function (permission) {
+                    if (permission !== 'granted') return;
+                    var keyPromise = publicKey ? Promise.resolve(publicKey) : request('GET', '/ui/notifications/push/public-key').then(function (data) { return data.publicKey; });
+                    return Promise.all([navigator.serviceWorker.ready, keyPromise]).then(function (results) {
+                        return results[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(results[1]) });
+                    }).then(function (subscription) {
+                        return register(subscription).then(function () {
+                            currentSubscription = subscription;
+                            showMessage(MSG.enabledSuccess, 'success');
+                            setTimeout(function () { window.location.reload(); }, 800);
+                        });
+                    });
+                });
+            }
+
+            function disable() {
+                var endpoint = currentSubscription.endpoint;
+                return currentSubscription.unsubscribe().then(function () {
+                    return request('POST', '/ui/notifications/push/subscriptions/remove', { endpoint: endpoint });
+                }).then(function () {
+                    currentSubscription = null;
+                    showMessage(MSG.disabledSuccess, 'success');
+                    setTimeout(function () { window.location.reload(); }, 800);
+                });
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                toggleBtn.disabled = true;
+                (currentSubscription ? disable() : enable()).catch(fail).finally(function () { toggleBtn.disabled = false; render(); });
+            });
+
+            if (supported) {
+                request('GET', '/ui/notifications/push/public-key').then(function (data) { publicKey = data.publicKey; }).catch(function () {});
+                navigator.serviceWorker.ready
+                    .then(function (registration) { return registration.pushManager.getSubscription(); })
+                    .then(function (subscription) {
+                        currentSubscription = subscription;
+                        render();
+                        // re-register a browser subscription the server no longer knows (e.g. removed after a delivery error or a user switch)
+                        var known = Array.prototype.some.call(document.querySelectorAll('.push-device-row'), function (row) {
+                            return subscription && row.dataset.endpoint === subscription.endpoint;
+                        });
+                        if (subscription && !known) register(subscription).catch(function () {});
+                    })
+                    .catch(function () { render(); });
+            }
+            render();
+        })();
+    </script>
+    {/scripts}
+{/include}

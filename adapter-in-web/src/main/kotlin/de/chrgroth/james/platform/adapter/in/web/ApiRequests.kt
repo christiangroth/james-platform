@@ -162,7 +162,8 @@ data class ApiImportScheduleRequest @JsonCreator constructor(
   @param:JsonProperty("mode") val mode: String?,
   @param:JsonProperty("time") val time: String?,
   @param:JsonProperty("intervalMinutes") val intervalMinutes: Int?,
-  @param:JsonProperty("notifyOnSlack") val notifyOnSlack: Boolean?,
+  /** Deprecated and ignored: scheduled runs always notify the owner, push delivery is configured on `/ui/notifications`. Still accepted for older clients. */
+  @param:JsonProperty("notifyOnSlack") val notifyOnSlack: Boolean? = null,
   @param:JsonProperty("replaceExistingOnRun") val replaceExistingOnRun: Boolean?,
 )
 

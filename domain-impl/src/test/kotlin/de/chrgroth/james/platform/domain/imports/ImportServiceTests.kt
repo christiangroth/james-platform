@@ -44,6 +44,9 @@ import de.chrgroth.james.platform.domain.model.imports.MappingSample
 import de.chrgroth.james.platform.domain.model.imports.NumericRange
 import de.chrgroth.james.platform.domain.model.imports.SchemaProperty
 import de.chrgroth.james.platform.domain.model.imports.SchemaPropertyType
+import de.chrgroth.james.platform.domain.model.notification.NotificationType
+import de.chrgroth.james.platform.domain.model.user.UserId
+import de.chrgroth.james.platform.domain.notification.UserNotificationService
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxPartition
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
@@ -53,7 +56,6 @@ import de.chrgroth.james.platform.domain.port.out.imports.ImportConnectionReposi
 import de.chrgroth.james.platform.domain.port.out.imports.ImportDefinitionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.imports.ImportFetchPort
 import de.chrgroth.james.platform.domain.port.out.imports.ImportJobRepositoryPort
-import de.chrgroth.james.platform.domain.port.out.infra.NotificationPort
 import de.chrgroth.james.platform.domain.port.out.infra.OutboxPort
 import de.chrgroth.james.platform.domain.port.out.user.TokenEncryptionPort
 import io.mockk.every
@@ -77,7 +79,7 @@ class ImportServiceTests {
   private val appDataRepository = mockk<AppDataRepositoryPort>()
   private val propertyConstraint = PropertyConstraintService()
   private val outboxPort = mockk<OutboxPort>()
-  private val notificationPort = mockk<NotificationPort>(relaxed = true)
+  private val notifications = mockk<UserNotificationService>(relaxed = true)
 
   private val service = ImportService(
     installedAppRepository,
@@ -90,7 +92,7 @@ class ImportServiceTests {
     appDataRepository,
     propertyConstraint,
     outboxPort,
-    notificationPort,
+    notifications,
   )
 
   private val installedApp = InstalledApp(
@@ -1042,11 +1044,11 @@ class ImportServiceTests {
     assertThat(savedJob.captured.replacedCount).isEqualTo(0)
     assertThat(savedJob.captured.discardedCount).isEqualTo(1)
     verify(exactly = 0) { appDataRepository.deleteAllByInstalledAppIdAndEntityType(any(), any()) }
-    verify(exactly = 0) { notificationPort.notify(any()) }
+    verify(exactly = 0) { notifications.publish(any(), any(), any()) }
   }
 
   @Test
-  fun `handle accept dry run notifies via Slack when the job was system-triggered and the definition opted in`() {
+  fun `handle accept dry run notifies the owner when the job was system-triggered and changed data`() {
     every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     every { appDataRepository.findAllByInstalledAppIdAndEntityType(InstalledAppId("installed-1"), EntityDefinitionId("entity-1")) } returns emptyList()
@@ -1057,7 +1059,6 @@ class ImportServiceTests {
       selectedDataPath = "items",
       mapping = readyMapping,
       triggeredBy = ImportTrigger.SYSTEM,
-      notifyOnSlack = true,
     )
     every { importJobRepository.findById(job.id) } returns job
     justRun { appDataRepository.save(any()) }
@@ -1066,11 +1067,17 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.AcceptDryRun(importJobId = job.id.value, userId = "user-1", replaceExisting = false))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 1) { notificationPort.notify(match { it.contains("Test Definition") && it.contains("1 saved") && it.contains("1 discarded") }) }
+    verify(exactly = 1) {
+      notifications.publish(
+        UserId("user-1"),
+        match { it.type == NotificationType.IMPORT_COMPLETED && it.title.contains("Test Definition") && it.body == "1 gespeichert, 1 verworfen." },
+        any(),
+      )
+    }
   }
 
   @Test
-  fun `handle accept dry run does not notify via Slack when a system-triggered appending run saved nothing`() {
+  fun `handle accept dry run does not notify when a system-triggered appending run saved nothing`() {
     every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     every { appDataRepository.findAllByInstalledAppIdAndEntityType(InstalledAppId("installed-1"), EntityDefinitionId("entity-1")) } returns emptyList()
@@ -1081,7 +1088,6 @@ class ImportServiceTests {
       selectedDataPath = "items",
       mapping = readyMapping,
       triggeredBy = ImportTrigger.SYSTEM,
-      notifyOnSlack = true,
     )
     every { importJobRepository.findById(job.id) } returns job
     justRun { importJobRepository.save(any()) }
@@ -1089,11 +1095,11 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.AcceptDryRun(importJobId = job.id.value, userId = "user-1", replaceExisting = false))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 0) { notificationPort.notify(any()) }
+    verify(exactly = 0) { notifications.publish(any(), any(), any()) }
   }
 
   @Test
-  fun `handle accept dry run does not notify via Slack when a system-triggered replacing run saved as many objects as it replaced`() {
+  fun `handle accept dry run does not notify when a system-triggered replacing run saved as many objects as it replaced`() {
     every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     every { appDataRepository.findAllByInstalledAppIdAndEntityType(InstalledAppId("installed-1"), EntityDefinitionId("entity-1")) } returnsMany
@@ -1106,7 +1112,6 @@ class ImportServiceTests {
       selectedDataPath = "items",
       mapping = readyMapping,
       triggeredBy = ImportTrigger.SYSTEM,
-      notifyOnSlack = true,
     )
     every { importJobRepository.findById(job.id) } returns job
     justRun { appDataRepository.save(any()) }
@@ -1115,11 +1120,11 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.AcceptDryRun(importJobId = job.id.value, userId = "user-1", replaceExisting = true))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 0) { notificationPort.notify(any()) }
+    verify(exactly = 0) { notifications.publish(any(), any(), any()) }
   }
 
   @Test
-  fun `handle accept dry run notifies via Slack with the replaced count when a system-triggered replacing run changed the amount of data`() {
+  fun `handle accept dry run notifies the owner with the replaced count when a system-triggered replacing run changed the amount of data`() {
     every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     every { appDataRepository.findAllByInstalledAppIdAndEntityType(InstalledAppId("installed-1"), EntityDefinitionId("entity-1")) } returnsMany
@@ -1132,7 +1137,6 @@ class ImportServiceTests {
       selectedDataPath = "items",
       mapping = readyMapping,
       triggeredBy = ImportTrigger.SYSTEM,
-      notifyOnSlack = true,
     )
     every { importJobRepository.findById(job.id) } returns job
     justRun { appDataRepository.save(any()) }
@@ -1141,7 +1145,7 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.AcceptDryRun(importJobId = job.id.value, userId = "user-1", replaceExisting = true))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 1) { notificationPort.notify(match { it.contains("2 saved, 1 replaced, 0 discarded") }) }
+    verify(exactly = 1) { notifications.publish(any(), match { it.type == NotificationType.IMPORT_COMPLETED && it.body == "2 gespeichert, 1 ersetzt, 0 verworfen." }, any()) }
   }
 
   @Test
@@ -1174,11 +1178,10 @@ class ImportServiceTests {
     justRun { outboxPort.cancelPending(any(), any()) }
     justRun { outboxPort.enqueue(any(), any()) }
 
-    val result = service.updateSchedule("user-1", definition.id.value, "0 0 2 * * ?", notifyOnSlack = true, replaceExistingOnRun = true)
+    val result = service.updateSchedule("user-1", definition.id.value, "0 0 2 * * ?", replaceExistingOnRun = true)
 
     assertThat(result.isRight()).isTrue()
     assertThat(saved.captured.replaceExistingOnRun).isTrue()
-    assertThat(saved.captured.notifyOnSlack).isTrue()
   }
 
   private fun existingAppData(name: String) = AppData(
@@ -1195,7 +1198,7 @@ class ImportServiceTests {
   )
 
   @Test
-  fun `handle accept dry run does not notify for a manually-triggered accept even when notifyOnSlack is set`() {
+  fun `handle accept dry run does not notify for a manually-triggered accept`() {
     every { installedAppRepository.findById(InstalledAppId("installed-1")) } returns installedApp
     every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns appVersion
     every { appDataRepository.findAllByInstalledAppIdAndEntityType(InstalledAppId("installed-1"), EntityDefinitionId("entity-1")) } returns emptyList()
@@ -1206,7 +1209,6 @@ class ImportServiceTests {
       selectedDataPath = "items",
       mapping = readyMapping,
       triggeredBy = ImportTrigger.USER,
-      notifyOnSlack = true,
     )
     every { importJobRepository.findById(job.id) } returns job
     justRun { appDataRepository.save(any()) }
@@ -1214,7 +1216,7 @@ class ImportServiceTests {
 
     service.handle(DomainOutboxEvent.AcceptDryRun(importJobId = job.id.value, userId = "user-1", replaceExisting = false))
 
-    verify(exactly = 0) { notificationPort.notify(any()) }
+    verify(exactly = 0) { notifications.publish(any(), any(), any()) }
   }
 
   @Test
@@ -1443,8 +1445,8 @@ class ImportServiceTests {
   }
 
   @Test
-  fun `handle RunScheduledImport names the missing source paths in the Slack notification on schema drift`() {
-    val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping, notifyOnSlack = true).copy(schedule = "0 0 3 * * ?")
+  fun `handle RunScheduledImport names the missing source paths in the failure notification on schema drift`() {
+    val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping).copy(schedule = "0 0 3 * * ?")
     val baseline = listOf(SchemaProperty("name", mapOf(SchemaPropertyType.STRING to 1), mandatory = true))
     every { importDefinitionRepository.findById(definition.id) } returns definition.copy(lastKnownSchema = baseline)
     stubScheduledFetch("""{"items":[{"other":"x"}]}""")
@@ -1455,7 +1457,13 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.RunScheduledImport(definition.id.value))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 1) { notificationPort.notify(match { it.contains("Test Definition") && it.contains("missing: name.") }) }
+    verify(exactly = 1) {
+      notifications.publish(
+        UserId("user-1"),
+        match { it.type == NotificationType.IMPORT_FAILED && it.title.contains("Test Definition") && it.body.contains("verwendete Felder: name.") },
+        any(),
+      )
+    }
   }
 
   @Test
@@ -1506,8 +1514,8 @@ class ImportServiceTests {
   }
 
   @Test
-  fun `handle RunScheduledImport notifies on Slack when the run fails and notifyOnSlack is set, and still reschedules the next occurrence`() {
-    val definition = importDefinition(selectedDataPath = "items", mapping = null, notifyOnSlack = true).copy(schedule = "0 0 3 * * ?")
+  fun `handle RunScheduledImport notifies the owner when the run fails and still reschedules the next occurrence`() {
+    val definition = importDefinition(selectedDataPath = "items", mapping = null).copy(schedule = "0 0 3 * * ?")
     every { importDefinitionRepository.findById(definition.id) } returns definition
     justRun { importDefinitionRepository.save(any()) }
     justRun { outboxPort.enqueue(any(), any()) }
@@ -1516,7 +1524,7 @@ class ImportServiceTests {
     val result = service.handle(DomainOutboxEvent.RunScheduledImport(definition.id.value))
 
     assertThat(result.isRight()).isTrue()
-    verify(exactly = 1) { notificationPort.notify(any()) }
+    verify(exactly = 1) { notifications.publish(any(), match { it.type == NotificationType.IMPORT_FAILED }, any()) }
     verify(exactly = 1) { outboxPort.enqueue(match { it is DomainOutboxEvent.RunScheduledImport && it.importDefinitionId == definition.id.value && it.dueAt != null }, any()) }
   }
 
@@ -1530,11 +1538,10 @@ class ImportServiceTests {
     val notBefore = slot<Instant>()
     justRun { outboxPort.enqueue(capture(enqueued), capture(notBefore)) }
 
-    val result = service.updateSchedule("user-1", definition.id.value, "0 0 3 * * ?", notifyOnSlack = true, replaceExistingOnRun = false)
+    val result = service.updateSchedule("user-1", definition.id.value, "0 0 3 * * ?", replaceExistingOnRun = false)
 
     assertThat(result.isRight()).isTrue()
     assertThat(saved.captured.schedule).isEqualTo("0 0 3 * * ?")
-    assertThat(saved.captured.notifyOnSlack).isTrue()
     assertThat(enqueued.captured.importDefinitionId).isEqualTo(definition.id.value)
     assertThat(enqueued.captured.dueAt).isEqualTo(notBefore.captured)
     assertThat(enqueued.captured.deduplicationKey).isEqualTo("RunScheduledImport:${definition.id.value}:${notBefore.captured.epochSecond}")
@@ -1549,7 +1556,7 @@ class ImportServiceTests {
     justRun { importDefinitionRepository.save(capture(saved)) }
     justRun { outboxPort.cancelPending(DomainOutboxPartition.Domain, "RunScheduledImport:${definition.id.value}") }
 
-    val result = service.updateSchedule("user-1", definition.id.value, " ", notifyOnSlack = false, replaceExistingOnRun = false)
+    val result = service.updateSchedule("user-1", definition.id.value, " ", replaceExistingOnRun = false)
 
     assertThat(result.isRight()).isTrue()
     assertThat(saved.captured.schedule).isNull()
@@ -1561,7 +1568,7 @@ class ImportServiceTests {
   fun `update schedule rejects an invalid cron expression`() {
     val definition = importDefinition(selectedDataPath = "items", mapping = readyMapping)
 
-    val result = service.updateSchedule("user-1", definition.id.value, "not a cron", notifyOnSlack = false, replaceExistingOnRun = false)
+    val result = service.updateSchedule("user-1", definition.id.value, "not a cron", replaceExistingOnRun = false)
 
     assertThat(result).isEqualTo(ImportError.INVALID_CRON_SCHEDULE.left())
     verify(exactly = 0) { importDefinitionRepository.save(any()) }
@@ -1571,7 +1578,7 @@ class ImportServiceTests {
   fun `update schedule rejects setting a schedule before the definition has a mapping configured`() {
     val definition = importDefinition(selectedDataPath = "items", mapping = null)
 
-    val result = service.updateSchedule("user-1", definition.id.value, "0 0 3 * * ?", notifyOnSlack = false, replaceExistingOnRun = false)
+    val result = service.updateSchedule("user-1", definition.id.value, "0 0 3 * * ?", replaceExistingOnRun = false)
 
     assertThat(result).isEqualTo(ImportError.DEFINITION_NOT_CONFIGURED.left())
   }
@@ -1613,7 +1620,7 @@ class ImportServiceTests {
   fun `update schedule fails when the definition belongs to another user`() {
     val definition = importDefinition(userId = "someone-else", selectedDataPath = "items", mapping = readyMapping)
 
-    val result = service.updateSchedule("user-1", definition.id.value, "0 0 3 * * ?", notifyOnSlack = false, replaceExistingOnRun = false)
+    val result = service.updateSchedule("user-1", definition.id.value, "0 0 3 * * ?", replaceExistingOnRun = false)
 
     assertThat(result).isEqualTo(ImportError.DEFINITION_NOT_FOUND.left())
   }
@@ -1900,7 +1907,6 @@ class ImportServiceTests {
     targetEntityDefinitionId: EntityDefinitionId = EntityDefinitionId("entity-1"),
     connectionId: ImportConnectionId = ImportConnectionId("conn-1"),
     urlPostfix: String? = null,
-    notifyOnSlack: Boolean = false,
     replaceExistingOnRun: Boolean = false,
   ): ImportDefinition {
     val definition = ImportDefinition(
@@ -1913,7 +1919,6 @@ class ImportServiceTests {
       selectedDataPath = selectedDataPath,
       filterRules = filterRules,
       mapping = mapping,
-      notifyOnSlack = notifyOnSlack,
       replaceExistingOnRun = replaceExistingOnRun,
       createdAt = createdAt,
       lastChangedAt = createdAt,
@@ -1935,7 +1940,6 @@ class ImportServiceTests {
     mapping: Mapping? = null,
     targetEntityDefinitionId: EntityDefinitionId = EntityDefinitionId("entity-1"),
     triggeredBy: ImportTrigger = ImportTrigger.USER,
-    notifyOnSlack: Boolean = false,
   ): ImportJob {
     val definition = importDefinition(
       userId = userId,
@@ -1944,7 +1948,6 @@ class ImportServiceTests {
       filterRules = filterRules,
       mapping = mapping,
       targetEntityDefinitionId = targetEntityDefinitionId,
-      notifyOnSlack = notifyOnSlack,
     )
     return ImportJob(
       id = ImportJobId("job-${System.nanoTime()}"),

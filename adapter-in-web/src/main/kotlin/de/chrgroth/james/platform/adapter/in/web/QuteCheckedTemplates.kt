@@ -169,6 +169,13 @@ object DeveloperTemplates {
 object UiTemplates {
 
   @JvmStatic
+  external fun notifications(
+    notifications: List<NotificationsResource.NotificationRow>,
+    pushTypes: List<NotificationsResource.PushTypeRow>,
+    pushDevices: List<NotificationsResource.PushDeviceRow>,
+  ): TemplateInstance
+
+  @JvmStatic
   @Suppress("LongParameterList")
   external fun profile(
     username: String,

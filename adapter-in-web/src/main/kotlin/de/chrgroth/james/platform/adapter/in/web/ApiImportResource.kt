@@ -206,7 +206,7 @@ class ApiImportResource(
     }
 
   /**
-   * Sets or clears the schedule of a fully configured definition (UI presets only, see [ApiImportScheduleRequest]) together with its Slack and replace
+   * Sets or clears the schedule of a fully configured definition (UI presets only, see [ApiImportScheduleRequest]) together with its replace
    * flags. A schedule makes the definition accept data unattended, so like [runDefinition] this requires `USER_IMPORT` and `USER_WRITE`.
    */
   @PUT
@@ -226,7 +226,7 @@ class ApiImportResource(
         else -> return@timed ApiResponses.badRequest("mode must be NONE, DAILY or INTERVAL")
       }
       withDefinition(definitionId) {
-        imports.updateSchedule(apiRequest.username(), definitionId, cron, body.notifyOnSlack == true, body.replaceExistingOnRun == true).fold(
+        imports.updateSchedule(apiRequest.username(), definitionId, cron, body.replaceExistingOnRun == true).fold(
           ifLeft = { ApiResponses.domainError(it) },
           ifRight = { Response.ok(mapper.definition(it)).type(MediaType.APPLICATION_JSON).build() },
         )

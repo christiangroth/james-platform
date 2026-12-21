@@ -18,9 +18,31 @@ class MongoIndexInitializer(
   private val importJobDocumentRepository: ImportJobDocumentRepository,
   private val importConnectionDocumentRepository: ImportConnectionDocumentRepository,
   private val apiTokenDocumentRepository: ApiTokenDocumentRepository,
+  private val userNotificationDocumentRepository: UserNotificationDocumentRepository,
+  private val pushSubscriptionDocumentRepository: PushSubscriptionDocumentRepository,
 ) {
 
   fun onStartup(@Observes event: StartupEvent) {
+    // app_user_notification: inbox of a user (newest first), unread badge and cleanup by age
+    userNotificationDocumentRepository.mongoCollection().createIndex(
+      Indexes.compoundIndex(
+        Indexes.ascending(UserNotificationRepositoryAdapter.USER_ID_FIELD),
+        Indexes.descending(UserNotificationRepositoryAdapter.CREATED_AT_FIELD),
+      ),
+    )
+    userNotificationDocumentRepository.mongoCollection().createIndex(
+      Indexes.compoundIndex(
+        Indexes.ascending(UserNotificationRepositoryAdapter.USER_ID_FIELD),
+        Indexes.ascending(UserNotificationRepositoryAdapter.READ_FIELD),
+      ),
+    )
+    userNotificationDocumentRepository.mongoCollection().createIndex(
+      Indexes.ascending(UserNotificationRepositoryAdapter.CREATED_AT_FIELD),
+    )
+    // app_push_subscription: devices of a user
+    pushSubscriptionDocumentRepository.mongoCollection().createIndex(
+      Indexes.ascending(PushSubscriptionRepositoryAdapter.USER_ID_FIELD),
+    )
     // app: speed up findAllByDeveloperId
     appDocumentRepository.mongoCollection().createIndex(
       Indexes.ascending(AppRepositoryAdapter.DEVELOPER_ID_FIELD),

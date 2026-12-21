@@ -46,6 +46,15 @@ enum class UserAdminError(override val code: String) : DomainError {
   ;
 }
 
+enum class NotificationError(override val code: String) : DomainError {
+  USER_NOT_FOUND("NOTIFICATION-001"),
+  NOTIFICATION_NOT_FOUND("NOTIFICATION-002"),
+  INVALID_SUBSCRIPTION("NOTIFICATION-003"),
+  NOT_CONFIGURABLE("NOTIFICATION-004"),
+  VAPID_KEYS_UNAVAILABLE("NOTIFICATION-005"),
+  ;
+}
+
 enum class AppError(override val code: String) : DomainError {
   APP_NOT_FOUND("APP-001"),
   APP_NAME_ALREADY_EXISTS("APP-002"),

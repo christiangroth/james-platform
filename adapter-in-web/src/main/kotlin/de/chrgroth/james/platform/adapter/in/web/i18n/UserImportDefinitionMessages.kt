@@ -78,7 +78,7 @@ interface UserImportDefinitionMessages {
   fun userImportDefinitionScheduleDescCustom(expression: String): String
 
   @Message
-  fun userImportDefinitionNotifyOnSlackLabel(): String
+  fun userImportDefinitionNotificationsHint(): String
 
   @Message
   fun userImportDefinitionReplaceExistingOnRunLabel(): String

@@ -55,8 +55,7 @@ interface ImportPort {
   fun triggerScheduledImport(definitionId: String): Either<DomainError, ImportJob>
 
   /**
-   * Sets or clears (with `null`) [ImportDefinition.schedule], and sets [ImportDefinition.notifyOnSlack] and
-   * [ImportDefinition.replaceExistingOnRun]; requires
+   * Sets or clears (with `null`) [ImportDefinition.schedule], and sets [ImportDefinition.replaceExistingOnRun]; requires
    * the definition to already have a [ImportDefinition.selectedDataPath] and [ImportDefinition.mapping]. Cancels any
    * previously enqueued [DomainOutboxEvent.RunScheduledImport] for this definition and, when a schedule remains set,
    * enqueues a fresh one delayed until the new schedule's next due occurrence (see ADR 0019's delayed-dispatch
@@ -66,7 +65,6 @@ interface ImportPort {
     userId: String,
     definitionId: String,
     schedule: String?,
-    notifyOnSlack: Boolean,
     replaceExistingOnRun: Boolean,
   ): Either<DomainError, ImportDefinition>
 
@@ -163,7 +161,7 @@ interface ImportPort {
 
   /**
    * Runs [event.importDefinitionId]'s due scheduled import (same fetch-to-accept pipeline as [triggerScheduledImport]),
-   * notifying on Slack on failure when [ImportDefinition.notifyOnSlack] is set, then enqueues its own successor for
+   * notifying the definition's owner (user notification `IMPORT_FAILED`) on failure, then enqueues its own successor for
    * the schedule's next due occurrence - replacing the previous cron-poll loop (`ImportDefinitionScheduleJob`,
    * removed) with delayed dispatch, per ADR 0019. A no-longer-existing definition, or one whose schedule was cleared
    * since this event was enqueued, is a no-op success with no successor enqueued. Called by the outbox dispatcher,
