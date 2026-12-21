@@ -13,6 +13,8 @@ data class PushSubscription(
   val p256dh: String,
   val auth: String,
   val deviceLabel: String,
+  /** Language code of the device's UI when push was enabled; push texts are rendered in it (blank: default language). */
+  val language: String,
   val createdAt: Instant,
 )
 

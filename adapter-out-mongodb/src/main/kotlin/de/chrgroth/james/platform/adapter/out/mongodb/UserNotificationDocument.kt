@@ -11,8 +11,7 @@ class UserNotificationDocument {
   lateinit var id: String
   lateinit var userId: String
   lateinit var type: String
-  lateinit var title: String
-  lateinit var body: String
+  var params: Map<String, String> = emptyMap()
   lateinit var link: String
   lateinit var createdAt: Instant
   var read: Boolean = false

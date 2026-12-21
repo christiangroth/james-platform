@@ -15,7 +15,6 @@ import io.restassured.RestAssured.given
 import jakarta.inject.Inject
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.CoreMatchers.containsString
-import org.hamcrest.CoreMatchers.endsWith
 import org.hamcrest.CoreMatchers.equalTo
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -45,21 +44,22 @@ class NotificationsPageTests {
     }
   }
 
-  private fun publish(title: String): String {
+  /** Publishes a notification whose link is unique, so the test can find it again; returns its id. */
+  private fun publish(): String {
     val userId = userRepository.findByUsername(username)!!.id
-    notificationService.publish(userId, NotificationContent(NotificationType.PASSWORD_CHANGED_BY_ADMIN, title, "body", "/ui/profile"))
-    return notifications.listRecent(username).first { it.title == title }.id.value
+    val link = "/ui/profile?n=${UUID.randomUUID()}"
+    notificationService.publish(userId, NotificationContent(NotificationType.PASSWORD_CHANGED_BY_ADMIN, link))
+    return notifications.listRecent(username).first { it.link == link }.id.value
   }
 
   @Test
-  fun `published notification is listed and counted as unread`() {
-    val title = "notification ${UUID.randomUUID()}"
-    publish(title)
+  fun `published notification is listed with its localized text and counted as unread`() {
+    publish()
 
     given().`when`().get("/ui/notifications")
       .then().statusCode(200)
       .body(containsString("""data-testid="notifications-list""""))
-      .body(containsString(title))
+      .body(containsString("Ein Administrator hat ein neues Passwort für Ihr Konto gesetzt."))
       .body(containsString("""data-testid="push-types""""))
 
     val count: Int = given().`when`().get("/ui/notifications/unread-count").then().statusCode(200).extract().path("count")
@@ -68,19 +68,19 @@ class NotificationsPageTests {
 
   @Test
   fun `opening a notification marks it read and redirects to its link`() {
-    val id = publish("open me ${UUID.randomUUID()}")
+    val id = publish()
 
     given().redirects().follow(false)
       .`when`().get("/ui/notifications/$id/open")
       .then().statusCode(303)
-      .header("Location", endsWith("/ui/profile"))
+      .header("Location", containsString("/ui/profile?n="))
 
     assertThat(notifications.listRecent(username).first { it.id.value == id }.read).isTrue()
   }
 
   @Test
   fun `mark all read clears the unread count`() {
-    publish("unread ${UUID.randomUUID()}")
+    publish()
 
     given().`when`().post("/ui/notifications/read-all").then().statusCode(200)
 
@@ -101,10 +101,10 @@ class NotificationsPageTests {
       .then().statusCode(400)
 
     val endpoint = "https://push.example.org/${UUID.randomUUID()}"
-    given().contentType("application/json").body("""{"endpoint":"$endpoint","p256dh":"x","auth":"y","deviceLabel":"Test Device"}""")
+    given().cookie("lang", "xx").contentType("application/json").body("""{"endpoint":"$endpoint","p256dh":"x","auth":"y","deviceLabel":"Test Device"}""")
       .`when`().post("/ui/notifications/push/subscriptions")
       .then().statusCode(200)
-    given().`when`().get("/ui/notifications").then().statusCode(200).body(containsString(endpoint))
+    given().`when`().get("/ui/notifications").then().statusCode(200).body(containsString("""data-endpoint="$endpoint" data-language="xx""""))
 
     given().contentType("application/json").body("""{"endpoint":"$endpoint"}""")
       .`when`().post("/ui/notifications/push/subscriptions/remove")

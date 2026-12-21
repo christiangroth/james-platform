@@ -14,5 +14,6 @@ class PushSubscriptionDocument {
   lateinit var p256dh: String
   lateinit var auth: String
   lateinit var deviceLabel: String
+  var language: String = ""
   lateinit var createdAt: Instant
 }

@@ -116,4 +116,40 @@ interface NotificationMessages {
 
   @Message
   fun notificationBellLabel(): String
+
+  // Title and body per NotificationType, rendered by NotificationTextAdapter. Placeholders come from the notification's
+  // params (see NotificationParams), e.g. `notificationImportFailedTitle=Import fehlgeschlagen: {name}`.
+
+  @Message
+  fun notificationPasswordChangedByAdminTitle(): String
+
+  @Message
+  fun notificationPasswordChangedByAdminBody(): String
+
+  @Message
+  fun notificationImportFailedTitle(name: String): String
+
+  @Message
+  fun notificationImportFailedBody(errorCode: String): String
+
+  @Message
+  fun notificationImportSchemaDriftBody(missingPaths: String): String
+
+  @Message
+  fun notificationImportSchemaDriftMoreBody(missingPaths: String, more: String): String
+
+  @Message
+  fun notificationImportCompletedTitle(name: String): String
+
+  @Message
+  fun notificationImportCompletedBody(saved: String, discarded: String): String
+
+  @Message
+  fun notificationImportCompletedReplaceBody(saved: String, replaced: String, discarded: String): String
+
+  @Message
+  fun notificationTestTitle(): String
+
+  @Message
+  fun notificationTestBody(): String
 }

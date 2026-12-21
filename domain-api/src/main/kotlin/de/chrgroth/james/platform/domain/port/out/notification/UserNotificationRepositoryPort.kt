@@ -14,4 +14,7 @@ interface UserNotificationRepositoryPort {
   /** Deletes notifications created before [threshold], only read ones if [readOnly]; returns the number of deleted notifications. */
   fun deleteCreatedBefore(threshold: Instant, readOnly: Boolean): Long
   fun deleteAllOfUser(userId: UserId)
+
+  /** Deletes notifications stored with fixed texts (`title` field) before texts were localized; returns the number deleted. */
+  fun deleteWithStoredTexts(): Long
 }

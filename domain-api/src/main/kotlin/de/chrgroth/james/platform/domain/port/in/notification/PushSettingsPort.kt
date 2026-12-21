@@ -15,7 +15,7 @@ interface PushSettingsPort {
   fun getSettings(username: Username): NotificationSettings
   fun setPushEnabled(username: Username, type: NotificationType, enabled: Boolean): Either<DomainError, Unit>
   fun listSubscriptions(username: Username): List<PushSubscription>
-  fun subscribe(username: Username, endpoint: String, p256dh: String, auth: String, deviceLabel: String): Either<DomainError, Unit>
+  fun subscribe(username: Username, endpoint: String, p256dh: String, auth: String, deviceLabel: String, language: String): Either<DomainError, Unit>
   fun unsubscribe(username: Username, endpoint: String)
 
   /** Creates a test notification and pushes it to all devices of the user, regardless of the per-type settings. */

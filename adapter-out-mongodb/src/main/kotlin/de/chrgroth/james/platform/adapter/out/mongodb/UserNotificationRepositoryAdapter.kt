@@ -59,6 +59,11 @@ class UserNotificationRepositoryAdapter(
         .deletedCount
     }
 
+  override fun deleteWithStoredTexts(): Long =
+    mongoQueryMetrics.timed("app_user_notification.deleteWithStoredTexts") {
+      documentRepository.mongoCollection().deleteMany(Filters.exists(LEGACY_TITLE_FIELD)).deletedCount
+    }
+
   override fun deleteAllOfUser(userId: UserId) {
     mongoQueryMetrics.timed("app_user_notification.deleteAllOfUser") {
       documentRepository.mongoCollection().deleteMany(Filters.eq(USER_ID_FIELD, userId.value))
@@ -69,8 +74,7 @@ class UserNotificationRepositoryAdapter(
     it.id = id.value
     it.userId = userId.value
     it.type = type.name
-    it.title = title
-    it.body = body
+    it.params = params
     it.link = link
     it.createdAt = createdAt
     it.read = read
@@ -79,7 +83,7 @@ class UserNotificationRepositoryAdapter(
   // notifications of a removed type are skipped instead of failing the whole list
   private fun UserNotificationDocument.toDomain(): UserNotification? {
     val notificationType = NotificationType.entries.firstOrNull { it.name == type } ?: return null
-    return UserNotification(UserNotificationId(id), UserId(userId), notificationType, title, body, link, createdAt, read)
+    return UserNotification(UserNotificationId(id), UserId(userId), notificationType, params, link, createdAt, read)
   }
 
   companion object {
@@ -87,5 +91,6 @@ class UserNotificationRepositoryAdapter(
     internal const val USER_ID_FIELD = "userId"
     internal const val READ_FIELD = "read"
     internal const val CREATED_AT_FIELD = "createdAt"
+    private const val LEGACY_TITLE_FIELD = "title"
   }
 }
