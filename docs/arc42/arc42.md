@@ -1143,7 +1143,14 @@ screen app, desktop browsers). Tapping a notification marks it as read and opens
   app-wide VAPID keys). Subscriptions that the push service reports as gone (HTTP 404/410) are removed automatically.
 - A nightly job (`NotificationCleanupJob`, daily 03:30) deletes read notifications older than 7 days and unread ones older
   than 90 days. Deleting a user removes the user's inbox, devices and push settings.
-- New notification types are added to `NotificationType` (with a push default) plus label and icon in `NotificationsResource`.
+- Texts are localized like any other UI text: a notification stores only its type, placeholder `params` (keys in
+  `NotificationParams`, e.g. the import definition's name and object counts) and link, and `NotificationTextPort`
+  (implemented next to the message bundles by `NotificationTextAdapter` in `adapter-in-web`) renders title and body from
+  `notification_de.properties` - in the request language for the inbox, and for a push in the language the device had when
+  push was enabled (stored on the subscription, updated when the notifications page is opened in another language).
+- `UserNotificationService.publish` is best effort: a failing inbox write or push is logged and never fails the caller.
+- New notification types are added to `NotificationType` (with a push default), title/body messages with their placeholders
+  in `NotificationMessages` and `NotificationTextAdapter`, plus label and icon in `NotificationsResource`.
 
 ## Server-Sent Events (SSE) and Live Updates
 
