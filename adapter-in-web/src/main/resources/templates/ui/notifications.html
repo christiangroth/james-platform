@@ -105,7 +105,10 @@
                 disabledSuccess: '{notification:notificationPushDisabledSuccess()}',
                 settingSaved: '{notification:notificationPushSettingSaved()}'
             };
-            var csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            // the CSRF meta tag is optional: without it (no CSRF protection configured) the header is simply not sent
+            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            var headers = { 'Content-Type': 'application/json' };
+            if (csrfMeta) headers['X-CSRF-Token'] = csrfMeta.content;
             var banner = document.getElementById('notification-banner');
 
             function showMessage(message, type) {
@@ -116,7 +119,7 @@
             function request(method, url, body) {
                 return fetch(url, {
                     method: method,
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                    headers: headers,
                     body: body === undefined ? undefined : JSON.stringify(body)
                 }).then(function (response) {
                     return response.json().catch(function () { return {}; }).then(function (data) {

@@ -28,7 +28,7 @@ import jakarta.ws.rs.core.Response
 import java.net.URI
 import java.time.Instant
 
-/** Notification inbox and push settings of the logged-in user. Mutating AJAX calls send the `X-CSRF-Token` header. */
+/** Notification inbox and push settings of the logged-in user. Mutating AJAX calls send the `X-CSRF-Token` header if the layout provides a `csrf-token` meta tag. */
 @Path("/ui/notifications")
 @ApplicationScoped
 @Authenticated
