@@ -1,3 +1,12 @@
+# 0.141.1 (2026.12.21)
+
+## Bugfixes / Chore
+* Benachrichtigungstexte kommen jetzt aus den Übersetzungen der Oberfläche, Push-Nachrichten in der Sprache des jeweiligen Geräts.
+
+
+
+---
+
 # 0.141.0 (2026.12.21)
 
 ## New Features
