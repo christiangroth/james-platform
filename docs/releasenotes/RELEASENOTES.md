@@ -1,3 +1,12 @@
+# 0.141.2 (2026.12.21)
+
+## Bugfixes / Chore
+* Push-Benachrichtigungen lassen sich auf der Benachrichtigungsseite wieder aktivieren, und der Test-Button funktioniert.
+
+
+
+---
+
 # 0.141.1 (2026.12.21)
 
 ## Bugfixes / Chore
