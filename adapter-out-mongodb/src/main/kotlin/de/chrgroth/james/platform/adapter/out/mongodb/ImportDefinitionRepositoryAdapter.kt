@@ -2,6 +2,7 @@ package de.chrgroth.james.platform.adapter.out.mongodb
 
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.ReplaceOptions
+import com.mongodb.client.model.Updates
 import de.chrgroth.james.platform.domain.model.app.EntityDefinitionId
 import de.chrgroth.james.platform.domain.model.app.PropertyId
 import de.chrgroth.james.platform.domain.model.imports.FieldMapping
@@ -26,6 +27,13 @@ class ImportDefinitionRepositoryAdapter(
   private val importDefinitionDocumentRepository: ImportDefinitionDocumentRepository,
   private val mongoQueryMetrics: MongoQueryMetrics,
 ) : ImportDefinitionRepositoryPort {
+
+  override fun removeNotifyOnSlackField(): Long =
+    mongoQueryMetrics.timed("import_definition.removeNotifyOnSlackField") {
+      importDefinitionDocumentRepository.mongoCollection()
+        .updateMany(Filters.exists(NOTIFY_ON_SLACK_FIELD), Updates.unset(NOTIFY_ON_SLACK_FIELD))
+        .modifiedCount
+    }
 
   override fun findAllByUserId(userId: String): List<ImportDefinition> =
     mongoQueryMetrics.timed("import_definition.findAllByUserId") {
@@ -67,7 +75,6 @@ class ImportDefinitionRepositoryAdapter(
     schedule = schedule,
     lastRunAt = lastRunAt,
     lastKnownSchema = lastKnownSchema.map { it.toDomain() },
-    notifyOnSlack = notifyOnSlack,
     replaceExistingOnRun = replaceExistingOnRun,
     createdAt = createdAt,
     lastChangedAt = lastChangedAt,
@@ -130,7 +137,6 @@ class ImportDefinitionRepositoryAdapter(
     doc.schedule = schedule
     doc.lastRunAt = lastRunAt
     doc.lastKnownSchema = lastKnownSchema.map { it.toDocument() }
-    doc.notifyOnSlack = notifyOnSlack
     doc.replaceExistingOnRun = replaceExistingOnRun
     doc.createdAt = createdAt
     doc.lastChangedAt = lastChangedAt
@@ -183,5 +189,6 @@ class ImportDefinitionRepositoryAdapter(
   companion object {
     internal const val ID_FIELD = "_id"
     internal const val USER_ID_FIELD = "userId"
+    private const val NOTIFY_ON_SLACK_FIELD = "notifyOnSlack"
   }
 }

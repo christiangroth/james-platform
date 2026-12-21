@@ -352,14 +352,13 @@ class UserImportDefinitionResourceTests {
   }
 
   @Test
-  fun `schedule endpoint sets a daily schedule and the notify-on-slack flag and the card shows a readable description`() {
+  fun `schedule endpoint sets a daily schedule and the card shows a readable description`() {
     val (definitionId, connectionName, _) = createConfiguredDefinition()
 
     given()
       .contentType("application/x-www-form-urlencoded")
       .formParam("mode", "DAILY")
       .formParam("time", "06:30")
-      .formParam("notifyOnSlack", "on")
       .`when`()
       .post("/ui/user/imports/definitions/$definitionId/schedule")
       .then()
@@ -371,7 +370,6 @@ class UserImportDefinitionResourceTests {
     assertTrue(!row.contains("0 30 6 * * ?"), "Expected the raw cron expression not to be rendered")
     assertTrue(row.contains("""data-definition-schedule-mode="DAILY""""), "Expected the parsed mode on the card for modal prefill")
     assertTrue(row.contains("""data-definition-schedule-time="06:30""""), "Expected the parsed time on the card for modal prefill")
-    assertTrue(row.contains("""data-definition-notify-on-slack="true""""), "Expected notifyOnSlack to be persisted")
   }
 
   @Test

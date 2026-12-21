@@ -19,8 +19,9 @@ value class ImportDefinitionId(val value: String)
  * and ADR 0019's delayed-dispatch section) rather than evaluated by a poller. [lastKnownSchema] is the raw schema
  * detected by the most recent run that was allowed to proceed to accept (or by the interactive job whose filter/mapping
  * was last saved); a later unattended run aborts without accepting if a source path the definition uses went missing
- * since (see `SchemaDrift`), to avoid silently importing data that no longer matches the configured mapping. [notifyOnSlack], when set, sends a best-effort Slack summary (via `NotificationPort`) after every
- * scheduled run of this definition that changed data or failed - see `ImportService.handle`. [replaceExistingOnRun], when set,
+ * since (see `SchemaDrift`), to avoid silently importing data that no longer matches the configured mapping. Every
+ * scheduled run of this definition that changed data or failed notifies the owner via a user notification (`IMPORT_COMPLETED`/
+ * `IMPORT_FAILED`, see `ImportService.handle`); push delivery is configured per type by the user. [replaceExistingOnRun], when set,
  * makes every unattended run (scheduled or "run now") replace all existing data of the target entity instead of appending to
  * it - meant for sources that are the system of record and whose records carry no usable unique key.
  */
@@ -37,7 +38,6 @@ data class ImportDefinition(
   val schedule: String? = null,
   val lastRunAt: Instant? = null,
   val lastKnownSchema: List<SchemaProperty> = emptyList(),
-  val notifyOnSlack: Boolean = false,
   val replaceExistingOnRun: Boolean = false,
   val createdAt: Instant,
   val lastChangedAt: Instant,

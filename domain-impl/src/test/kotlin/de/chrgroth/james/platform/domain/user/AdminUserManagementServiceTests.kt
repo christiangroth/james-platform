@@ -5,10 +5,13 @@ import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.InstalledApp
 import de.chrgroth.james.platform.domain.model.app.InstalledAppId
 import de.chrgroth.james.platform.domain.model.app.VersionNumber
+import de.chrgroth.james.platform.domain.model.notification.NotificationType
+import de.chrgroth.james.platform.domain.model.notification.PushResult
 import de.chrgroth.james.platform.domain.model.user.User
 import de.chrgroth.james.platform.domain.model.user.UserId
 import de.chrgroth.james.platform.domain.model.user.UserRole
 import de.chrgroth.james.platform.domain.model.user.Username
+import de.chrgroth.james.platform.domain.notification.UserNotificationService
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.InstalledAppRepositoryPort
@@ -33,7 +36,11 @@ class AdminUserManagementServiceTests {
   private val aggregationRepository: AggregationRepositoryPort = mockk()
   private val outbox: OutboxPort = mockk()
   private val apiTokenRepository: ApiTokenRepositoryPort = mockk(relaxUnitFun = true)
-  private val service = AdminUserManagementService(userRepository, installedAppRepository, appDataRepository, aggregationRepository, outbox, apiTokenRepository)
+  private val notifications: UserNotificationService = mockk(relaxUnitFun = true) {
+    every { publish(any(), any(), any()) } returns PushResult(0, 0)
+  }
+  private val service =
+    AdminUserManagementService(userRepository, installedAppRepository, appDataRepository, aggregationRepository, outbox, apiTokenRepository, notifications)
 
   private val adminUser = User(
     id = UserId(UUID.randomUUID().toString()),
@@ -153,6 +160,7 @@ class AdminUserManagementServiceTests {
     verify { installedAppRepository.delete(InstalledAppId("installed-1")) }
     verify { installedAppRepository.delete(InstalledAppId("installed-2")) }
     verify { apiTokenRepository.deleteAllByUserId(regularUser.id) }
+    verify { notifications.deleteAllOfUser(regularUser.id) }
     verify { userRepository.delete(regularUser.id) }
   }
 
@@ -176,6 +184,20 @@ class AdminUserManagementServiceTests {
 
     assertThat(result.isRight()).isTrue()
     verify(exactly = 0) { userRepository.delete(any()) }
+  }
+
+  // endregion
+
+  // region setPassword
+
+  @Test
+  fun `setPassword notifies the affected user`() {
+    every { userRepository.findByUsername(Username("user")) } returns regularUser
+    justRun { userRepository.save(any()) }
+
+    assertThat(service.setPassword("user", "new-password").isRight()).isTrue()
+
+    verify { notifications.publish(regularUser.id, match { it.type == NotificationType.PASSWORD_CHANGED_BY_ADMIN }, any()) }
   }
 
   // endregion

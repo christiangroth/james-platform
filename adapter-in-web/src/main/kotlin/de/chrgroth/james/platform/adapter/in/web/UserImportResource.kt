@@ -106,7 +106,7 @@ data class ImportJobRow(
  */
 data class ImportDefinitionGroupRow(
   val id: String,
-  /** The definition's own (renamable) name, also used in Slack run summaries. */
+  /** The definition's own (renamable) name, also used in import notifications. */
   val name: String,
   val connectionName: String,
   val urlPostfix: String,
@@ -124,7 +124,6 @@ data class ImportDefinitionGroupRow(
   val scheduleTime: String,
   /** Minutes for `INTERVAL`, otherwise empty. */
   val scheduleIntervalMinutes: String,
-  val notifyOnSlack: Boolean,
   val replaceExistingOnRun: Boolean,
   val lastRunAt: Instant?,
   val nextRunAt: Instant?,
@@ -816,7 +815,6 @@ class UserImportResource {
         },
         scheduleTime = (SchedulePreset.fromCron(definition.schedule) as? SchedulePreset.Daily)?.timeLabel().orEmpty(),
         scheduleIntervalMinutes = (SchedulePreset.fromCron(definition.schedule) as? SchedulePreset.Interval)?.minutes?.toString().orEmpty(),
-        notifyOnSlack = definition.notifyOnSlack,
         replaceExistingOnRun = definition.replaceExistingOnRun,
         lastRunAt = definition.lastRunAt,
         nextRunAt = if (inProgressJobs.isEmpty()) {

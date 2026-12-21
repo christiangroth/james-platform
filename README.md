@@ -56,6 +56,9 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   assigned per account.
 - **Authentication** – Cookie-based login with bcrypt password hashing and persistent sessions (14-day lifetime with automatic renewal).
 - **Profile** – Authenticated users can view and update their username, password, and account metadata.
+- **Notifications & Web Push** – Every user has a notification inbox behind a bell with unread badge. Failed scheduled imports, scheduled imports that
+  changed data and passwords set by an admin end up there and, per notification type, also as push notification on the phone (home screen app) or in
+  the browser, including a test button.
 - **Personal Access Tokens & JSON API** – Users create deactivatable, scoped tokens on their profile for scripts and AI agents: read/write the data of all or
   selected installed Apps, install Apps, prepare and dry-run imports, and (as Developer) create Apps, read all Apps, Versions and drafts, edit drafts, or
   release them via the `/api/v1` JSON API.

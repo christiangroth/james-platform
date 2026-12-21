@@ -118,7 +118,6 @@ class UserImportDefinitionResource {
     @FormParam("mode") mode: String?,
     @FormParam("time") time: String?,
     @FormParam("intervalMinutes") intervalMinutes: String?,
-    @FormParam("notifyOnSlack") notifyOnSlack: String?,
     @FormParam("replaceExistingOnRun") replaceExistingOnRun: String?,
   ): Response = httpResponseMetrics.timed("rest.user-import-definition.schedule") {
     val userId = securityIdentity.principal.name
@@ -130,7 +129,7 @@ class UserImportDefinitionResource {
       "INTERVAL" -> SchedulePreset.interval(intervalMinutes?.trim()?.toIntOrNull())?.toCron() ?: return@timed invalidScheduleResponse()
       else -> return@timed invalidScheduleResponse()
     }
-    importPort.updateSchedule(userId, definitionId, cron, !notifyOnSlack.isNullOrBlank(), !replaceExistingOnRun.isNullOrBlank()).fold(
+    importPort.updateSchedule(userId, definitionId, cron, !replaceExistingOnRun.isNullOrBlank()).fold(
       ifLeft = { error -> Response.ok(DeveloperApiResult(false, definitionErrorMessage(error.code))).build() },
       ifRight = { Response.ok(DeveloperApiResult(true, userImportDefinitionMsg.userImportDefinitionScheduleSavedMessage())).build() },
     )
