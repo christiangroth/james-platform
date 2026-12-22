@@ -13,7 +13,10 @@ interface NotificationMessages {
   fun notificationTitle(): String
 
   @Message
-  fun notificationInboxHeading(): String
+  fun notificationTabInbox(): String
+
+  @Message
+  fun notificationTabPush(): String
 
   @Message
   fun notificationMarkAllRead(): String
