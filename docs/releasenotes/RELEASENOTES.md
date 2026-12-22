@@ -1,3 +1,12 @@
+# 0.142.0 (2026.12.22)
+
+## New Features
+* Die Benachrichtigungsseite ist in die Tabs Posteingang und Push aufgeteilt.
+
+
+
+---
+
 # 0.141.2 (2026.12.21)
 
 ## Bugfixes / Chore
