@@ -58,6 +58,8 @@ class NotificationsPageTests {
 
     given().`when`().get("/ui/notifications")
       .then().statusCode(200)
+      .body(containsString("""data-testid="notifications-tabs""""))
+      .body(containsString("""data-testid="notifications-push-tab""""))
       .body(containsString("""data-testid="notifications-list""""))
       .body(containsString("Ein Administrator hat ein neues Passwort für Ihr Konto gesetzt."))
       .body(containsString("""data-testid="push-types""""))
