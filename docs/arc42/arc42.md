@@ -1130,6 +1130,8 @@ Each user has a notification inbox (`/ui/notifications`, bell with unread badge 
 notifications via `UserNotificationService.publish(userId, content)`; every notification is stored in the inbox and, if
 the user enabled push for its `NotificationType`, sent as Web Push message to all devices the user registered (iPhone home
 screen app, desktop browsers). Tapping a notification marks it as read and opens its link.
+The page is split into an inbox tab and a push tab for this device, push types, and registered devices;
+`/ui/notifications#push` opens the push tab directly.
 
 - Notification types: `IMPORT_FAILED` (push on by default) and `IMPORT_COMPLETED` (push off by default) for scheduled imports
   (see [Data Import (ETL)](#data-import-etl)), `PASSWORD_CHANGED_BY_ADMIN`, and the not configurable `TEST` sent from the

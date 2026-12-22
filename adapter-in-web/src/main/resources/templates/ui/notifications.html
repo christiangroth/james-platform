@@ -3,6 +3,7 @@
     {#content}
     <style>
         .notification-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--bs-border-color); color: inherit; text-decoration: none; }
+        .notifications-push { max-width: 720px; }
         .notification-row:first-child { border-top: 0; }
         .notification-row > i { font-size: 18px; opacity: .7; }
         .notification-row.unread .notification-title { font-weight: 700; }
@@ -21,12 +22,12 @@
 
         <div class="tab-content">
             <div class="tab-pane fade show active" id="notifications-inbox" role="tabpanel" aria-labelledby="tab-inbox-btn">
-                <div class="card app-card p-4 h-100">
+                <div class="card app-card p-4">
+                    {#if !notifications.isEmpty}
                     <div class="d-flex justify-content-end mb-3">
-                        {#if !notifications.isEmpty}
                         <button type="button" id="mark-all-read-btn" class="btn btn-sm btn-app-secondary" data-testid="notifications-mark-all-read">{notification:notificationMarkAllRead()}</button>
-                        {/if}
                     </div>
+                    {/if}
                     {#if notifications.isEmpty}
                     <p class="text-secondary small mb-0" data-testid="notifications-empty">{notification:notificationEmpty()}</p>
                     {#else}
@@ -49,48 +50,48 @@
             </div>
 
             <div class="tab-pane fade" id="notifications-push" role="tabpanel" aria-labelledby="tab-push-btn">
-                <div class="col-12 col-xl-8">
-                <div class="card app-card p-4 mb-4">
-                    <h2 class="fs-6 fw-semibold mb-2">{notification:notificationPushHeading()}</h2>
-                    <p class="small text-secondary mb-2">{notification:notificationPushDeviceDescription()}</p>
-                    <p class="small mb-3" id="push-device-status" data-testid="push-device-status"></p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" id="push-toggle-btn" class="btn btn-sm btn-primary d-none" data-testid="push-toggle-btn"></button>
-                        <button type="button" id="push-test-btn" class="btn btn-sm btn-app-secondary" data-testid="push-test-btn">{notification:notificationPushTestButton()}</button>
-                    </div>
-                </div>
-
-                {#if !pushTypes.isEmpty}
-                <div class="card app-card p-4 mb-4">
-                    <h2 class="fs-6 fw-semibold mb-2">{notification:notificationPushTypesHeading()}</h2>
-                    <p class="small text-secondary mb-3">{notification:notificationPushTypesDescription()}</p>
-                    <div data-testid="push-types">
-                        {#for type in pushTypes}
-                        <div class="form-check form-switch mb-2">
-                            <input class="form-check-input push-type-toggle" type="checkbox" role="switch" id="push-type-{type.name}" data-type="{type.name}"{#if type.enabled} checked{/if}>
-                            <label class="form-check-label" for="push-type-{type.name}">{type.label}</label>
+                <div class="notifications-push">
+                    <div class="card app-card p-4 mb-4">
+                        <h2 class="fs-6 fw-semibold mb-2">{notification:notificationPushHeading()}</h2>
+                        <p class="small text-secondary mb-2">{notification:notificationPushDeviceDescription()}</p>
+                        <p class="small mb-3" id="push-device-status" data-testid="push-device-status"></p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" id="push-toggle-btn" class="btn btn-sm btn-primary d-none" data-testid="push-toggle-btn"></button>
+                            <button type="button" id="push-test-btn" class="btn btn-sm btn-app-secondary" data-testid="push-test-btn">{notification:notificationPushTestButton()}</button>
                         </div>
-                        {/for}
                     </div>
-                </div>
-                {/if}
 
-                <div class="card app-card p-4">
-                    <h2 class="fs-6 fw-semibold mb-3">{notification:notificationPushDevicesHeading()}</h2>
-                    <div data-testid="push-devices">
-                        {#for device in pushDevices}
-                        <div class="d-flex align-items-center gap-2 mb-2 push-device-row" data-endpoint="{device.endpoint}" data-language="{device.language}">
-                            <i class="bi bi-phone"></i>
-                            <div class="flex-grow-1">
-                                <div>{device.label} <span class="badge text-bg-success d-none push-this-device">{notification:notificationPushThisDeviceBadge()}</span></div>
-                                <div class="small text-secondary">{device.createdAt.formatted}</div>
+                    {#if !pushTypes.isEmpty}
+                    <div class="card app-card p-4 mb-4">
+                        <h2 class="fs-6 fw-semibold mb-2">{notification:notificationPushTypesHeading()}</h2>
+                        <p class="small text-secondary mb-3">{notification:notificationPushTypesDescription()}</p>
+                        <div data-testid="push-types">
+                            {#for type in pushTypes}
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input push-type-toggle" type="checkbox" role="switch" id="push-type-{type.name}" data-type="{type.name}"{#if type.enabled} checked{/if}>
+                                <label class="form-check-label" for="push-type-{type.name}">{type.label}</label>
                             </div>
+                            {/for}
                         </div>
-                        {#else}
-                        <p class="small text-secondary mb-0">{notification:notificationPushDevicesEmpty()}</p>
-                        {/for}
                     </div>
-                </div>
+                    {/if}
+
+                    <div class="card app-card p-4">
+                        <h2 class="fs-6 fw-semibold mb-3">{notification:notificationPushDevicesHeading()}</h2>
+                        <div data-testid="push-devices">
+                            {#for device in pushDevices}
+                            <div class="d-flex align-items-center gap-2 mb-2 push-device-row" data-endpoint="{device.endpoint}" data-language="{device.language}">
+                                <i class="bi bi-phone"></i>
+                                <div class="flex-grow-1">
+                                    <div>{device.label} <span class="badge text-bg-success d-none push-this-device">{notification:notificationPushThisDeviceBadge()}</span></div>
+                                    <div class="small text-secondary">{device.createdAt.formatted}</div>
+                                </div>
+                            </div>
+                            {#else}
+                            <p class="small text-secondary mb-0">{notification:notificationPushDevicesEmpty()}</p>
+                            {/for}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
