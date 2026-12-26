@@ -101,13 +101,13 @@ class DashboardPageTests {
   }
 
   @Test
-  fun `dashboard pages display grafana links with new base url`() {
+  fun `dashboard pages show no grafana links`() {
     given()
       .`when`()
       .get("/ui/admin/dashboard")
       .then()
       .statusCode(200)
-      .body(containsString("test.grafana.net"))
+      .body(not(containsString("test.grafana.net")))
   }
 
   @Test
