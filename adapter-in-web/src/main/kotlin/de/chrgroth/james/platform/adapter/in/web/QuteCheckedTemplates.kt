@@ -27,7 +27,7 @@ import java.time.Instant
 // to the whole class/object.
 //
 // requireTypeSafeExpressions = false on objects whose page templates directly reference the navbar/layout globals
-// (isAdmin, isDeveloper, isMonitoring, isDataImport, appBuildVersion, grafanaCloudStackUrl, currentLanguage, ...)
+// (isAdmin, isDeveloper, isMonitoring, isDataImport, appBuildVersion, currentLanguage, ...)
 // set for every TemplateInstance by AppTemplateGlobals.onEngineBuilder's addTemplateInstanceInitializer - those are
 // deliberately request-scoped ambient data applied after instance creation, not values a resource method passes in,
 // so Qute's build-time checker cannot see them as checked parameters. Relaxing type-safety here only affects those
@@ -77,7 +77,7 @@ object Templates {
 }
 
 // requireTypeSafeExpressions = false: see the comment on Templates above - ui/admin/dashboard.html and
-// ui/admin/users.html directly reference the ambient navbar globals (isAdmin, isMonitoring, grafanaCloudStackUrl).
+// ui/admin/users.html directly reference the ambient navbar globals (isAdmin, isMonitoring).
 @CheckedTemplate(basePath = "ui/admin", requireTypeSafeExpressions = false)
 object AdminTemplates {
 
