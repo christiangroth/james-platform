@@ -1,3 +1,12 @@
+# 0.142.1 (2026.12.26)
+
+## Bugfixes / Chore
+* Das Technik-Menü enthält keine Grafana-Links mehr.
+
+
+
+---
+
 # 0.142.0 (2026.12.22)
 
 ## New Features
