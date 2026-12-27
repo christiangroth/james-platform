@@ -372,7 +372,7 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 #report-view [data-panel-type="stat"] > h3 { font-size: 14px; font-weight: 500; margin-bottom: 0; }
 #report-view [data-testid="report-stat-value"] { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 @media (min-width: 1024px) { #report-view [data-testid="report-stat-value"] { font-size: 56px; } }
-#report-view .row:has(> [class*="col-"] + [class*="col-"]) [data-testid="report-stat-value"] { font-size: 26px; }
+#report-view .row:has(> [class*="col-"]:first-child > [data-panel-type="stat"]):has(> [class*="col-"]:nth-child(2) > [data-panel-type="stat"]) [data-testid="report-stat-value"] { font-size: 26px; }
 #report-view [data-testid="report-stat-comparison"], #report-view [data-testid="report-stat-goal"] + div { font-size: 14px; color: var(--muted); margin-top: 6px; }
 #report-view [data-testid="report-stat-comparison"] .fw-semibold { color: var(--text); }
 #report-view .progress { height: 6px !important; border-radius: 3px; background: var(--sunk); overflow: hidden; margin-top: 10px; max-width: 420px; }

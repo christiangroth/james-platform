@@ -315,6 +315,13 @@ var JamesReports = (function (global) {
             });
         });
         if (option.legend) [].concat(option.legend).forEach(function (legend) { legend.textStyle = { color: text }; });
+        [].concat(option.dataZoom || []).forEach(function (zoom) {
+            zoom.borderColor = line;
+            zoom.fillerColor = style.getPropertyValue('--accent-soft').trim();
+            zoom.handleStyle = { color: accent, borderColor: accent };
+            zoom.dataBackground = { lineStyle: { color: muted }, areaStyle: { color: line } };
+            zoom.textStyle = { color: muted };
+        });
         return option;
     }
 

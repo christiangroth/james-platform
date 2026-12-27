@@ -209,6 +209,12 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 - **Capture sheet** – "+" opens a picker of all data Entities of the installed Apps (grouped by App, searchable; loaded only when opened). Creating and editing an
   object open the regular form page with `embed=1` in a sheet (dialog from tablet width on); the form keeps its endpoints and validation and reports back to the page
   instead of navigating. Deleting from the sheet is deferred for a few seconds so it can be undone.
+- **Prefill "like last time"** – a new object starts with the values of the latest object of its Entity (one indexed query on
+  `installedAppId, entityType, createdAt`) for LONG, DOUBLE, BOOLEAN, STRING and REF properties without default or smart default and not unique; the
+  input hint `prefill` switches it off per property. Hints `step`, `quick` and `hero` render -/+ buttons, one-tap chips and a large field first.
+- **Report page** – the report renderer styles the panels for the user layout (first stat large, charts in the page colors). Table panels carry
+  `rowIds` (object ids of the shown rows, also in the token API report response); on the user's report page such rows open the object in the edit
+  sheet. The ids only address objects of the report's own installation.
 - **Create / Edit form** – generated automatically from the Entity definition. Three create modes are supported: single-object creation, **Focus** mode (carries values from the previous object forward as defaults for the next one), and **Snapshot** mode (captures the current form state as a reusable template that can be replaced or deleted).
 
 ### Data Sharing
