@@ -424,6 +424,7 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 .pinbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; }
 
 /* app appearance: color swatches and icon grid (user override, developer default) */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .swatches, .icons { display: grid; gap: 8px; }
 .swatches { grid-template-columns: repeat(5, 1fr); }
 .icons { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }

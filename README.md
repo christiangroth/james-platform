@@ -13,7 +13,8 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   Lists of dates, times and numbers are kept in ascending order.
 - **Mobile-first user UI** – A light layout without Bootstrap for all user pages: tab bar with "+" on phones, a rail on tablets, a sidebar with the installed
   Apps in their colors on desktops. "+" opens a picker (grouped by App, with search); capturing and editing happen in a sheet, deletions can be undone.
-  A reports overview lists the reports of all installed Apps. Apps carry an accent color from a fixed palette. New objects start "like last time"
+  A reports overview lists the reports of all installed Apps. Apps carry an accent color and an icon from fixed sets; the developer picks the
+  App's default, every user can pick their own per installation (or reset it). New objects start "like last time"
   (values of the latest object), properties can carry input hints (stepper increment, one-tap values, prominent field); report pages show a big
   number, charts in the page colors, and table rows that open the shown object for editing.
 - **Mein Tag** – The start page is the user's personal dashboard: regular captures with a rhythm (daily, weekdays, weekly, n times per week) and

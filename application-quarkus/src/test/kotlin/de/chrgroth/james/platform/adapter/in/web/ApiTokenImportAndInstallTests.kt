@@ -333,10 +333,12 @@ class ApiTokenImportAndInstallTests {
     json(writeToken).body("""{"name":"$name"}""").`when`().post("/api/v1/developer/apps").then().statusCode(400).body("code", equalTo("APP-002"))
     json(writeToken).body("""{"name":" "}""").`when`().post("/api/v1/developer/apps").then().statusCode(400).body("code", equalTo("APP-003"))
 
-    json(writeToken).body("""{"name":"$name renamed"}""").`when`().put("/api/v1/developer/apps/$appId")
+    json(writeToken).body("""{"name":"$name renamed","color":"teal","icon":"swim"}""").`when`().put("/api/v1/developer/apps/$appId")
       .then().statusCode(200)
       .body("name", equalTo("$name renamed"))
       .body("description", nullValue())
+      .body("color", equalTo("TEAL"))
+      .body("icon", equalTo("SWIM"))
     bearer(writeToken).`when`().post("/api/v1/developer/apps/$appId/versions").then().statusCode(201)
 
     val otherDeveloper = createUser(UserRole.DEVELOPER)

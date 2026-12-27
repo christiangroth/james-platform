@@ -12,18 +12,18 @@
         <h2 class="sec">{ui:uiAppColorLabel()}</h2>
         <div class="swatches" role="radiogroup" aria-label="{ui:uiAppColorLabel()}">
             {#for color in appColors}
-            <label class="c-{color.name}" title="{#app-color-name color=color /}">
-                <input type="radio" name="color" value="{color.name}" aria-label="{#app-color-name color=color /}"{#if color == info.appColor} checked{/if} data-testid="appearance-color">
-                <i class="sw" aria-hidden="true"></i>
+            <label class="c-{color.name}">
+                <input type="radio" name="color" value="{color.name}"{#if color == info.appColor} checked{/if} data-testid="appearance-color">
+                <i class="sw" aria-hidden="true"></i><span class="vh">{#app-color-name color=color /}</span>
             </label>
             {/for}
         </div>
         <h2 class="sec">{ui:uiAppIconLabel()}</h2>
         <div class="icons c-{info.appColor.name}" id="appearance-icons" role="radiogroup" aria-label="{ui:uiAppIconLabel()}">
             {#for icon in appIcons}
-            <label title="{#app-icon-name icon=icon.name /}">
-                <input type="radio" name="icon" value="{icon.name}" aria-label="{#app-icon-name icon=icon.name /}"{#if icon == info.appIcon} checked{/if} data-testid="appearance-icon">
-                {#app-icon icon=icon.name /}
+            <label>
+                <input type="radio" name="icon" value="{icon.name}"{#if icon == info.appIcon} checked{/if} data-testid="appearance-icon">
+                {#app-icon icon=icon.name /}<span class="vh">{#app-icon-name icon=icon.name /}</span>
             </label>
             {/for}
         </div>

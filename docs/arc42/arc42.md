@@ -203,9 +203,12 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 
 - **List view** – shows all objects of an Entity; supports deletion, sorting by any column, and user-defined sort parameters. A Developer may configure default sort parameters; the User may override them at runtime.
 - **Navigation (user pages)** – all user pages use the light layout `shell.html`: on phones (< 700 px) a tab bar with *Mein Tag*, *+* (capture), *Reports* and *Mehr*;
-  on tablets the same items as a rail; on desktops (>= 1024 px) a sidebar that also lists the installed Apps with their accent color. The color is an App property from
-  a fixed palette (`AppColor`), picked by the developer; without a pick it is derived deterministically from the App id. The App list of the navigation is cached per
-  user (invalidated on install/uninstall), so a page view costs no extra queries.
+  on tablets the same items as a rail (with the installed Apps as icons); on desktops (>= 1024 px) a sidebar that also lists the installed Apps with icon and accent
+  color. Color (`AppColor`, fixed palette) and icon (`AppIcon`, fixed set of inline SVG line icons, symbols `ai-<NAME>` in `tags/app-icon-sprite.html`) are picked by
+  the developer as the App's default and can be overridden by every user per installation (page "Farbe und Icon" of the App, stored at the installation, "Auf
+  App-Standard zurücksetzen" clears it). `AppAppearance` resolves the effective values: user override, else developer pick, else default (color derived
+  deterministically from the App id, the neutral icon `GRID`). The values come with the existing batch loads of the installed Apps; the App list of the navigation
+  is cached per user (invalidated on install/uninstall and on the user's own change), so a page view costs no extra queries.
 - **Capture sheet** – "+" opens a picker of all data Entities of the installed Apps (grouped by App, searchable; loaded only when opened). Creating and editing an
   object open the regular form page with `embed=1` in a sheet (dialog from tablet width on); the form keeps its endpoints and validation and reports back to the page
   instead of navigating. Deleting from the sheet is deferred for a few seconds so it can be undone.
