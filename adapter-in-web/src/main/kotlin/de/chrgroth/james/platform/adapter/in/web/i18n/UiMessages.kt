@@ -34,6 +34,9 @@ interface UiMessages {
   @Message
   fun uiNavContext(): String
 
+  @Message
+  fun uiStepOf(step: Int, count: Int): String
+
   // capture picker, capture sheet and toasts
 
   @Message

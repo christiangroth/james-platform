@@ -61,6 +61,8 @@ main { padding: 0 16px 28px; }
 .ctx a, .ctx span:not(.pill) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctx a { color: inherit; pointer-events: none; }
 .ctx .ai { width: 18px; height: 18px; }
+.ctx .stepof { display: none; }
+@media (max-width: 699px) { .ctx .stepof { display: inline-flex; } }
 .head h1 .ai { width: 26px; height: 26px; margin-right: 8px; vertical-align: -3px; }
 @media (min-width: 700px) { .ctx a { color: var(--text); pointer-events: auto; } .ctx a:hover { color: var(--accent); } }
 .sec { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }

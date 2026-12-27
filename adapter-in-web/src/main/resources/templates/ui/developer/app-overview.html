@@ -3,12 +3,7 @@
     {#title}{msg:commonAppName()} – {app.name}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <a href="/ui/developer/dashboard" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{developer:developerBreadcrumbDevelopment()}</a>
-        <div class="head c-{app.effectiveColor.name}">
-            <div class="t">
-                <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}<span class="pill {#if app.status.name == 'ACTIVE'}app-badge-processing{/if}" data-testid="app-status-badge">{#if app.status.name == 'ACTIVE'}{developer:developerAppStatusActiveLabel()}{#else}{developer:developerAppStatusInactiveLabel()}{/if}</span></small>
-                <h1 data-testid="app-name">{app.name}</h1>
-            </div>
+        {#page-head nav=nav title=app.name titleTestid="app-name" titleIcon=app.effectiveIcon.name appColor=app.effectiveColor.name actions=true}
             <div class="dropdown">
                 <button type="button" class="x" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{ui:uiAppMore()}" title="{ui:uiAppMore()}" data-testid="app-actions-button"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
                 <ul class="dropdown-menu">
@@ -27,7 +22,8 @@
                             data-testid="delete-app-button">{developer:developerDeleteAppAriaLabel()}</button></li>
                 </ul>
             </div>
-        </div>
+        {/page-head}
+        <div class="mt-1"><span class="pill {#if app.status.name == 'ACTIVE'}app-badge-processing{/if}" data-testid="app-status-badge">{#if app.status.name == 'ACTIVE'}{developer:developerAppStatusActiveLabel()}{#else}{developer:developerAppStatusInactiveLabel()}{/if}</span></div>
         {#if app.description}
         <p class="lede muted" data-testid="app-description">{app.description}</p>
         {/if}

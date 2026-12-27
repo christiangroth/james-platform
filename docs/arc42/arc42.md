@@ -205,7 +205,8 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 - **Navigation (user pages)** – all user pages use the light layout `shell.html`: on phones (< 700 px) a tab bar with *Mein Tag*, *+* (capture), *Reports* and *Mehr*;
   for users with the import role *Import* and for developers *Entwicklung* are own entries of the rail and the sidebar (on phones as tiles on top of *Mehr*,
   which stays marked on these pages); pages below these entries show a back link to their parent page with a small context line above the title instead of a
-  breadcrumb trail (record forms always lead back to their entity list); admins have *Technik* (`/ui/technical`, their start page) instead of *Mein Tag*, *+*, *Reports* and the App list,
+  breadcrumb trail (record forms always lead back to their entity list; the steps of an import job are siblings that all lead back to *Import*, with
+  the job as title and the step bar below it); admins have *Technik* (`/ui/technical`, their start page) instead of *Mein Tag*, *+*, *Reports* and the App list,
   monitoring users reach *Technik* via a row in *Mehr*, release notes are reached via *Mehr* by everybody (user management and release notes use the page head);
   on tablets the same items as a rail (with the installed Apps as icons); on desktops (>= 1024 px) a sidebar that also lists the installed Apps with icon and accent
   color. Color (`AppColor`, fixed palette) and icon (`AppIcon`, fixed set of inline SVG line icons, symbols `ai-<NAME>` in `tags/app-icon-sprite.html`) are picked by
@@ -1217,7 +1218,7 @@ class reference.
 
 **Navigation concept:** Pages below the entry level show a page head (`{#page-head}` tag): a back link to the logical parent page (never the browser history),
 a context line with the levels above the parent (plain text on phones, links from tablet width on, at most three members) and the title. The page hierarchy is built
-per area by small builders (`PageNav.kt`, e.g. `UserNav`; `TechnicalNav.kt` for the technical area) from the models a page loads anyway, so the navigation costs no extra queries. Pages still on `layout.html`
+per area by small builders (`UserNav`, `ImportNav`, `DeveloperNav` for App › Version › Entity › nested objects › Property, `TechnicalNav`) from the models a page loads anyway, so the navigation costs no extra queries. Pages still on `layout.html`
 keep the older breadcrumb trail (`{#breadcrumb-home ...}`) until they are moved.
 
 ## Documentation and Release Notes Serving

@@ -3,32 +3,7 @@
     {#title}{msg:commonAppName()} – {app.name} {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}{#if selectedEntity != null} – {selectedEntity.name}{#else if selectedReport != null} – {selectedReport.name}{/if}{/title}
     {#content}
     <div class="app-page-container workbench">
-        {#if selectedEntity != null}
-        {#if isNestedLevel && breadcrumb.size > 1}
-        {#for segment in breadcrumb}{#if segment_count.plus(1) == breadcrumb.size}<a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}?path={segment.path}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{segment.name}</a>{/if}{/for}
-        {#else if isNestedLevel}
-        <a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{selectedEntity.name}</a>
-        {#else}
-        <a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a>
-        {/if}
-        {#else if selectedReport != null}
-        <a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a>
-        {#else}
-        <a href="/ui/developer/apps/{app.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{app.name}</a>
-        {/if}
-        <div class="head c-{app.effectiveColor.name}">
-            <div class="t">
-                <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name}{#if selectedEntity != null || selectedReport != null} · {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}{#else if !isDraft} · <span data-testid="version-created-at">{version.createdAt.formatted}</span>{/if}</small>
-                {#if selectedEntity != null}
-                <h1 data-testid="entity-title">{#if isNestedLevel}{#for segment in breadcrumb}{#if !segment_hasNext}{segment.name}{/if}{/for}{#else}{selectedEntity.name}{/if}</h1>
-                {#else if selectedReport != null}
-                <h1 data-testid="report-title">{selectedReport.name}</h1>
-                {#else if isDraft}
-                <h1 data-testid="version-title">{developer:developerDraftLabel()}</h1>
-                {#else}
-                <h1 data-testid="version-number">{version.versionNumber}</h1>
-                {/if}
-            </div>
+        {#page-head nav=nav title=pageTitle titleTestid=pageTitleTestid appColor=app.effectiveColor.name appIcon=app.effectiveIcon.name actions=true}
             {#if isDraft}
             {#if selectedEntity == null && selectedReport == null}
             <a class="act" href="/ui/developer/apps/{app.id}/versions/{version.id}/publish" aria-label="{developer:developerPublishVersionAriaLabel()}" data-testid="publish-version-button"><i class="bi bi-upload" aria-hidden="true"></i>{developer:developerPublishButton()}</a>
@@ -49,7 +24,8 @@
                 </ul>
             </div>
             {/if}
-        </div>
+        {/page-head}
+        {#if !isDraft && selectedEntity == null && selectedReport == null}<p class="muted" data-testid="version-created-at">{version.createdAt.formatted}</p>{/if}
         {#if selectedEntity != null}
         <div class="d-flex gap-2 flex-wrap">
             {#if selectedEntity.configuration}<span class="pill" data-testid="entity-heading-configuration-badge">{appConfig:appConfigEntityBadge()}</span>{/if}

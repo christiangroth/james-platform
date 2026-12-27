@@ -76,8 +76,13 @@
 .nav-item { list-style: none; }
 
 /* import step wizard */
-.app-wizard { display: flex; width: 100%; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sunk); }
+.app-wizard { display: flex; width: 100%; margin-top: 12px; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sunk); }
 .app-wizard-step { flex: 1 1 0; min-width: 0; }
+/* phones: only the current step shows its name, the others shrink to their number or check mark */
+.app-wizard-label { display: none; }
+.app-wizard-step.active .app-wizard-label { display: inline; }
+@media (max-width: 699px) { .app-wizard-step:not(.active) { flex: 0 0 48px; } }
+@media (min-width: 700px) { .app-wizard-label { display: inline; } }
 .app-wizard-link, .app-wizard-step-disabled { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 8px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 14px; }
 .app-wizard-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.app-wizard-link:hover { color: var(--text); }

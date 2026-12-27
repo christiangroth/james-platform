@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.Language
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.UiMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.UserMessages
@@ -55,6 +56,17 @@ object UserNav {
     }
 }
 
+/** Page hierarchy of the import area: Importe › Verbindungen / job; the steps of a job are siblings, each goes back to Importe. */
+object ImportNav {
+  const val IMPORTS_URL = "/ui/user/imports"
+
+  fun toImports(importsLabel: String): PageNav = PageNav.of(NavLink(importsLabel, IMPORTS_URL))
+
+  /** The context of a job step names its connection (plain text, it has no page of its own). */
+  fun toJob(importsLabel: String, connectionName: String): PageNav =
+    PageNav.of(NavLink(importsLabel, IMPORTS_URL), listOfNotNull(connectionName.takeIf { it.isNotBlank() }?.let { NavLink(it) }))
+}
+
 /** Static labels of the page heads in the language of the current request (bundles injected into beans would always be German). */
 @ApplicationScoped
 class NavLabels {
@@ -65,6 +77,8 @@ class NavLabels {
   fun ui(): UiMessages = bundle(UiMessages::class.java)
 
   fun user(): UserMessages = bundle(UserMessages::class.java)
+
+  fun developer(): DeveloperMessages = bundle(DeveloperMessages::class.java)
 
   private fun <T> bundle(type: Class<T>): T {
     val code = runCatching { templateGlobals.currentLanguage() }.getOrDefault(Language.GERMAN).code

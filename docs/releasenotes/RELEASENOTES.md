@@ -1,3 +1,21 @@
+# 0.152.0 (2026.12.27)
+
+## New Features
+* Developer pages show the context of a page (App, version, entity and nested objects) in a short line above the title; deep object paths are shortened.
+
+
+
+---
+
+# 0.151.0 (2026.12.27)
+
+## New Features
+* Import steps keep the job as title with the step bar below it; on phones only the current step shows its name.
+
+
+
+---
+
 # 0.150.0 (2026.12.27)
 
 ## New Features
