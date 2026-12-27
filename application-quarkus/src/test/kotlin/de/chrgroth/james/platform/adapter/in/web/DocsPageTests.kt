@@ -102,16 +102,24 @@ class DocsPageTests {
   }
 
   @Test
-  fun `docs arc42 page contains breadcrumb with user home and active doc title`() {
+  fun `docs arc42 page shows a back link to Technik`() {
     given()
       .`when`()
       .get("/docs/arc42/arc42.md")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/user/dashboard""""))
-      .body(containsString("""data-testid="breadcrumb-docs""""))
+      .body(containsString("""<a href="/ui/technical" class="back" data-testid="back-link""""))
       .body(containsString("james-platform"))
+  }
+
+  @Test
+  fun `other docs go back to the arc42 doc`() {
+    given()
+      .`when`()
+      .get("/docs/coding-guidelines/role-architect.md")
+      .then()
+      .statusCode(200)
+      .body(containsString("""<a href="/docs/arc42/arc42.md" class="back" data-testid="back-link""""))
   }
 
   private fun assertMarkdownRenderingPipeline(body: String, expectedMarkdownContent: String) {

@@ -402,7 +402,7 @@ class DeveloperAppResource {
           .sortedByDescending { it.installedAt }
         Response.ok(
           DeveloperTemplates.`app-overview`(app, versions, hasDraft, versionIdsWithPredecessor, installationCount, testInstallations)
-            .data("nav", DeveloperNav.toDashboard(navLabels.developer().developerBreadcrumbDevelopment())),
+            .data("nav", DeveloperNav.toDashboard(navLabels.developer().developerDevelopmentLabel())),
         ).build()
       },
     )

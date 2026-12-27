@@ -1,20 +1,15 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {title}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#if isAdmin}
-                {#breadcrumb-home homeUrl="/ui/technical" homeLabel=msg:layoutNavTechnicalTitle() /}
-                {#else}
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                {/if}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-docs">{title}</li>
-            </ol>
-        </nav>
+    <div class="app-page-container">
+        {#page-head nav=nav title=title /}
+
         <div id="docs-rendered" class="docs-content"></div>
         <textarea id="docs-raw" class="d-none">{markdownContent}</textarea>
     </div>
+    {/content}
+    {#scripts}
+    <script src="/webjars/marked/lib/marked.umd.js"></script>
     <script>
         document.getElementById('docs-rendered').innerHTML =
             marked.parse(document.getElementById('docs-raw').value);
@@ -45,9 +40,9 @@
 
         renderMermaidDiagrams();
 
-        var themeToggle = document.getElementById('theme-toggle');
+        var themeToggle = document.getElementById('theme-switch');
         if (themeToggle) {
-            themeToggle.addEventListener('click', function () {
+            themeToggle.addEventListener('change', function () {
                 // Re-parse from the raw source rather than re-running mermaid against the already-
                 // rendered SVGs, so each diagram starts from a clean, unprocessed .mermaid node.
                 document.getElementById('docs-rendered').innerHTML =
@@ -56,5 +51,5 @@
             });
         }
     </script>
-    {/content}
+    {/scripts}
 {/include}

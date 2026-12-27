@@ -178,7 +178,6 @@ class DeveloperAppPageTests {
       .body(containsString("""data-testid="delete-draft-version-button""""))
       .body(containsString("""data-testid="publish-version-button""""))
       .body(containsString("""<a href="/ui/developer/apps/$appId" class="back" data-testid="back-link""""))
-      .body(not(containsString("breadcrumb")))
 
     given()
       .`when`()
@@ -186,7 +185,6 @@ class DeveloperAppPageTests {
       .then()
       .statusCode(200)
       .body(containsString("""<a href="/ui/developer/dashboard" class="back" data-testid="back-link""""))
-      .body(not(containsString("breadcrumb")))
   }
 
   @Test

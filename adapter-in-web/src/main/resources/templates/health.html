@@ -1,19 +1,9 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {monitoring:monitoringHealthTitle()}{/title}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#if isAdmin}
-                {#breadcrumb-home homeUrl="/ui/technical" homeLabel=msg:layoutNavTechnicalTitle() /}
-                {#else}
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                {/if}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-health">{msg:layoutNavHealthLabel()}</li>
-            </ol>
-        </nav>
-
-        <h1 class="mb-4 fs-4 fw-semibold">{monitoring:monitoringHealthTitle()}</h1>
+    <div class="app-page-container workbench">
+        {#page-head nav=nav title=monitoring:monitoringHealthTitle() /}
 
         <div id="health-section">
             <h2 class="mb-3 fs-6 fw-semibold text-uppercase" style="color:var(--color-text-muted);letter-spacing:.05em;">{monitoring:monitoringCronjobsStateHeading()}</h2>
@@ -218,6 +208,9 @@
             animation: cronjob-pulse-green 5s ease-in-out forwards;
         }
     </style>
+    {/content}
+    {#scripts}
+    <script src="/sse-utils.js?v={assetVersion}"></script>
     <script>
         (function () {
             var nowLabel = '{monitoring:monitoringNowLabel()}';
@@ -277,5 +270,5 @@
             });
         })();
     </script>
-    {/content}
+    {/scripts}
 {/include}

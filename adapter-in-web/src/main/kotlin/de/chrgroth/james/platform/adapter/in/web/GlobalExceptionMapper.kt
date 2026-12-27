@@ -1,6 +1,9 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.domain.model.user.UserRole
+import io.quarkus.security.identity.SecurityIdentity
 import jakarta.enterprise.context.ApplicationScoped
+import jakarta.inject.Inject
 import jakarta.ws.rs.WebApplicationException
 import jakarta.ws.rs.core.MediaType
 import jakarta.ws.rs.core.Response
@@ -15,6 +18,12 @@ class GlobalExceptionMapper {
   @field:ConfigProperty(name = "app.error.show-details", defaultValue = "false")
   private var showDetails: Boolean = false
 
+  @Inject
+  private lateinit var securityIdentity: SecurityIdentity
+
+  @Inject
+  private lateinit var navLabels: NavLabels
+
   @ServerExceptionMapper
   fun mapThrowable(e: Throwable, uriInfo: UriInfo): Response {
     val statusCode = if (e is WebApplicationException) e.response.status else INTERNAL_SERVER_ERROR
@@ -26,9 +35,19 @@ class GlobalExceptionMapper {
         .build()
     }
     return Response.status(statusCode)
-      .entity(Templates.error(statusCode, e.javaClass.name, e.message, if (showDetails) e.stackTraceToString() else null))
+      .entity(Templates.error(statusCode, e.javaClass.name, e.message, if (showDetails) e.stackTraceToString() else null).data("nav", errorNav()))
       .type(MediaType.TEXT_HTML)
       .build()
+  }
+
+  /** Back to the start page of the signed-in user: Technik for admins, Mein Tag otherwise; nowhere for anonymous requests. */
+  private fun errorNav(): PageNav {
+    val roles = runCatching { if (securityIdentity.isAnonymous) null else securityIdentity.roles }.getOrNull() ?: return PageNav(null)
+    return if (roles.contains(UserRole.ADMIN.name)) {
+      TechnicalNav.toTechnical(navLabels.msg().layoutNavTechnicalTitle())
+    } else {
+      UserNav.toHome(navLabels.ui().uiNavHome())
+    }
   }
 
   companion object {

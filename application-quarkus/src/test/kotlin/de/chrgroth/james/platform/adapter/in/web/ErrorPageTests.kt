@@ -11,6 +11,16 @@ import org.junit.jupiter.api.Test
 class ErrorPageTests {
 
   @Test
+  fun `error page shows a back link to Mein Tag`() {
+    given()
+      .`when`()
+      .get("/docs/invalid-subdir/some-file.md")
+      .then()
+      .statusCode(404)
+      .body(containsString("""<a href="/ui/user/dashboard" class="back" data-testid="back-link""""))
+  }
+
+  @Test
   fun `not found exception renders html error page`() {
     given()
       .`when`()

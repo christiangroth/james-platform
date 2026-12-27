@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.AppMessages
 import io.quarkus.qute.TemplateInstance
 import io.quarkus.security.Authenticated
 import jakarta.enterprise.context.ApplicationScoped
@@ -19,6 +20,9 @@ import java.nio.charset.StandardCharsets
 class DocsFileResource {
 
   @Inject
+  private lateinit var msg: AppMessages
+
+  @Inject
   private lateinit var httpResponseMetrics: HttpResponseMetrics
 
   private val allowedSubdirs = setOf("arc42", "adr", "coding-guidelines", "releasenotes")
@@ -36,9 +40,20 @@ class DocsFileResource {
     }
     val content = DocsUtils.readMarkdown("docs/$subdir/$decodedFilename")
       ?: throw NotFoundException("Doc not found: $subdir/$filename")
-    Templates.docs(DocsUtils.extractTitle(content, decodedFilename), content)
+    // the arc42 document is the entry of the documentation (below Technik), every other document goes back to it
+    val nav = if (subdir == ARC42_DIR && decodedFilename == ARC42_FILE) {
+      TechnicalNav.toTechnical(msg.layoutNavTechnicalTitle())
+    } else {
+      PageNav.of(NavLink(msg.layoutNavDocsLabel(), "/docs/$ARC42_DIR/$ARC42_FILE"))
+    }
+    Templates.docs(DocsUtils.extractTitle(content, decodedFilename), content).data("nav", nav)
   }
 
   private fun isInvalidFilename(filename: String): Boolean =
     !filename.endsWith(".md") || filename.contains("/") || filename.contains("..")
+
+  companion object {
+    private const val ARC42_DIR = "arc42"
+    private const val ARC42_FILE = "arc42.md"
+  }
 }

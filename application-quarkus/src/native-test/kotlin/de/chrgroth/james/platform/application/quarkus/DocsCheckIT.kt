@@ -21,7 +21,7 @@ class DocsCheckIT {
       .then()
       .statusCode(200)
       .contentType(containsString("text/html"))
-      .body(containsString("""data-testid="breadcrumb-docs""""))
+      .body(containsString("""data-testid="back-link""""))
   }
 
   @Test
@@ -33,6 +33,6 @@ class DocsCheckIT {
       .then()
       .statusCode(200)
       .contentType(containsString("text/html"))
-      .body(containsString("""data-testid="breadcrumb-docs""""))
+      .body(containsString("""data-testid="back-link""""))
   }
 }

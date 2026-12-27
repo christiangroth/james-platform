@@ -120,16 +120,6 @@ class HealthPageTests {
   }
 
   @Test
-  fun `health page contains health link in navbar`() {
-    given()
-      .`when`()
-      .get("/health")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="health-link""""))
-  }
-
-  @Test
   fun `health page has no grafana links in navbar`() {
     given()
       .`when`()
@@ -138,17 +128,6 @@ class HealthPageTests {
       .statusCode(200)
       .body(not(containsString("grafana-logs-link")))
       .body(not(containsString("test.grafana.net/d/")))
-  }
-
-  @Test
-  fun `health page contains mongodb atlas link in navbar`() {
-    given()
-      .`when`()
-      .get("/health")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="mongodb-atlas-link""""))
-      .body(containsString("https://cloud.mongodb.com/v2/69d66ace6a6c9a904f96cdd5#/explorer"))
   }
 
   @Test
@@ -271,26 +250,6 @@ class HealthPageTests {
   }
 
   @Test
-  fun `health page contains config link in navbar`() {
-    given()
-      .`when`()
-      .get("/health")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="config-link""""))
-  }
-
-  @Test
-  fun `health page contains logs ui link in navbar`() {
-    given()
-      .`when`()
-      .get("/health")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="logs-ui-link""""))
-  }
-
-  @Test
   fun `health page navbar sse connection refreshes widgets on open`() {
     given()
       .`when`()
@@ -301,15 +260,13 @@ class HealthPageTests {
   }
 
   @Test
-  fun `health page contains breadcrumb with admin home and active health item`() {
+  fun `health page shows a back link to Technik`() {
     given()
       .`when`()
       .get("/health")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/technical""""))
-      .body(containsString("""data-testid="breadcrumb-health""""))
+      .body(containsString("""<a href="/ui/technical" class="back" data-testid="back-link""""))
       .body(containsString("Systemstatus"))
   }
 }

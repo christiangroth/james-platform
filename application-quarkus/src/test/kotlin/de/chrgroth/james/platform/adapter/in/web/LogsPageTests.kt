@@ -34,26 +34,13 @@ class LogsPageTests {
   }
 
   @Test
-  fun `logs page contains logs ui link in navbar`() {
+  fun `logs page shows a back link to Technik for the monitoring role`() {
     given()
       .`when`()
       .get("/logs")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="logs-ui-link""""))
-  }
-
-  @Test
-  fun `logs page contains breadcrumb with user home for non-admin monitoring role and active logs item`() {
-    given()
-      .`when`()
-      .get("/logs")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/user/dashboard""""))
-      .body(containsString("""data-testid="breadcrumb-logs""""))
-      .body(containsString("Log-Viewer"))
+      .body(containsString("""<a href="/ui/technical" class="back" data-testid="back-link""""))
   }
 
   @Test

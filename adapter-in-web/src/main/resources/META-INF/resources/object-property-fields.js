@@ -3,7 +3,7 @@
  * top-level properties in app-data-new.html / app-data-edit.html. Shared by both templates since
  * OBJECT properties may contain nested OBJECT properties to arbitrary depth.
  *
- * Nested OBJECT properties are navigated breadcrumb-style: every nesting level is rendered into its own
+ * Nested OBJECT properties are navigated via a path line: every nesting level is rendered into its own
  * "object-level" div up front (so the underlying inputs keep their values across navigation) and only the
  * active level is shown. Switching levels is pure DOM show/hide - no server requests - and the
  * surrounding entity form is still submitted/saved as a single whole, only from the top level.
@@ -227,26 +227,24 @@ function buildObjectLevel(container, field, namePrefix, value, path) {
     container._levelsWrapper.appendChild(level);
 }
 
-function buildObjectBreadcrumbNav() {
+function buildObjectPathNav() {
     var nav = document.createElement('nav');
-    nav.className = 'object-breadcrumb mb-2 d-none';
-    nav.setAttribute('aria-label', objectFieldMessages.breadcrumbAriaLabel);
+    nav.className = 'object-path d-none';
+    nav.setAttribute('aria-label', objectFieldMessages.pathAriaLabel);
     var ol = document.createElement('ol');
-    ol.className = 'breadcrumb mb-0';
+    ol.className = 'ctx';
     nav.appendChild(ol);
     return nav;
 }
 
-function appendObjectBreadcrumbItem(ol, label, path, isActive) {
+function appendObjectPathItem(ol, label, path, isActive) {
     var li = document.createElement('li');
-    li.className = 'breadcrumb-item' + (isActive ? ' active' : '');
     if (isActive) {
         li.setAttribute('aria-current', 'page');
         li.textContent = label;
     } else {
         var a = document.createElement('a');
         a.href = '#';
-        a.className = 'breadcrumb-link';
         a.textContent = label;
         a.setAttribute('data-target-path', path);
         li.appendChild(a);
@@ -254,8 +252,8 @@ function appendObjectBreadcrumbItem(ol, label, path, isActive) {
     ol.appendChild(li);
 }
 
-function renderObjectBreadcrumb(container, path) {
-    var nav = container.querySelector('.object-breadcrumb');
+function renderObjectPath(container, path) {
+    var nav = container.querySelector('.object-path');
     var ol = nav.querySelector('ol');
     ol.innerHTML = '';
     if (path === '') {
@@ -264,14 +262,13 @@ function renderObjectBreadcrumb(container, path) {
     }
     nav.classList.remove('d-none');
     var names = container._pathNames;
-    appendObjectBreadcrumbItem(ol, names[''], '', false);
+    appendObjectPathItem(ol, names[''], '', false);
     var cumulative = '';
     var segments = path.split('.');
     segments.forEach(function (segmentId, index) {
         cumulative = cumulative === '' ? segmentId : cumulative + '.' + segmentId;
-        appendObjectBreadcrumbItem(ol, names[cumulative], cumulative, index === segments.length - 1);
+        appendObjectPathItem(ol, names[cumulative], cumulative, index === segments.length - 1);
     });
-    if (typeof truncateBreadcrumb === 'function') truncateBreadcrumb(ol);
 }
 
 /** Switches the visible nesting level of an OBJECT property container, purely client-side (no requests). */
@@ -279,7 +276,7 @@ function activateObjectLevel(container, path) {
     container.querySelectorAll(':scope > .object-levels > .object-level').forEach(function (level) {
         level.classList.toggle('d-none', level.dataset.path !== path);
     });
-    renderObjectBreadcrumb(container, path);
+    renderObjectPath(container, path);
 }
 
 /**
@@ -361,7 +358,7 @@ function renderObjectPropertyFields(objectFields, objectValues, referenceOptions
         container._pathNames = {};
         container._levelsWrapper = document.createElement('div');
         container._levelsWrapper.className = 'object-levels';
-        container.appendChild(buildObjectBreadcrumbNav());
+        container.appendChild(buildObjectPathNav());
         container.appendChild(container._levelsWrapper);
 
         buildObjectLevel(container, field, container.getAttribute('data-name-prefix'), value, '');
@@ -384,11 +381,11 @@ document.addEventListener('click', function (e) {
         return;
     }
 
-    var breadcrumbLink = target.closest('.object-breadcrumb a[data-target-path]');
-    if (breadcrumbLink) {
+    var pathLink = target.closest('.object-path a[data-target-path]');
+    if (pathLink) {
         e.preventDefault();
-        var breadcrumbContainer = breadcrumbLink.closest('.object-property-fields');
-        if (breadcrumbContainer) activateObjectLevel(breadcrumbContainer, breadcrumbLink.getAttribute('data-target-path'));
+        var pathContainer = pathLink.closest('.object-property-fields');
+        if (pathContainer) activateObjectLevel(pathContainer, pathLink.getAttribute('data-target-path'));
     }
 });
 

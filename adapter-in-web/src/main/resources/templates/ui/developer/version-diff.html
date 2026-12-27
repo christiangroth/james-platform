@@ -1,6 +1,6 @@
 {#include shell.html}
     {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
-    {#title}{msg:commonAppName()} – {app.name} {#if diff.version.versionNumber}{diff.version.versionNumber}{#else}{developer:developerDraftLabel()}{/if} – {developer:developerDiffBreadcrumb()}{/title}
+    {#title}{msg:commonAppName()} – {app.name} {#if diff.version.versionNumber}{diff.version.versionNumber}{#else}{developer:developerDraftLabel()}{/if} – {developer:developerDiffLabel()}{/title}
     {#content}
     <div class="app-page-container workbench">
         {#page-head nav=nav title=pageTitle titleTestid="diff-title" appColor=app.effectiveColor.name appIcon=app.effectiveIcon.name /}

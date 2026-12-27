@@ -6,9 +6,9 @@ import io.quarkus.qute.i18n.MessageBundle
 @MessageBundle("developer")
 interface DeveloperMessages {
 
-  // shared developer breadcrumb / labels
+  // shared developer labels
   @Message
-  fun developerBreadcrumbDevelopment(): String
+  fun developerDevelopmentLabel(): String
 
   @Message
   fun developerDraftLabel(): String
@@ -569,7 +569,7 @@ interface DeveloperMessages {
 
   // developer version-diff page
   @Message
-  fun developerDiffBreadcrumb(): String
+  fun developerDiffLabel(): String
 
   @Message
   fun developerDiffSubtitlePrefix(): String

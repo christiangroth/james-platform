@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.AppMessages
 import de.chrgroth.james.platform.domain.model.viewer.MongoViewerFilter
 import de.chrgroth.james.platform.domain.model.viewer.MongoViewerFilterOperator
 import de.chrgroth.james.platform.domain.port.`in`.infra.MongoViewerPort
@@ -22,6 +23,9 @@ class MongoViewerResource {
 
   @Inject
   private lateinit var mongoViewer: MongoViewerPort
+
+  @Inject
+  private lateinit var msg: AppMessages
 
   @Inject
   private lateinit var httpResponseMetrics: HttpResponseMetrics
@@ -74,7 +78,7 @@ class MongoViewerResource {
       pageSize = effectivePageSize,
     )
 
-    Templates.`mongodb-viewer`(result, PAGE_SIZES)
+    Templates.`mongodb-viewer`(result, PAGE_SIZES).data("nav", TechnicalNav.toTechnical(msg.layoutNavTechnicalTitle()))
   }
 
   companion object {

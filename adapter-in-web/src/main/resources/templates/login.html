@@ -1,17 +1,4 @@
 {#include layout.html}
-    {#leftNavLinks}
-    <button type="button" id="language-toggle" class="nav-link text-white me-3 bg-transparent border-0 p-0 fw-bold" data-testid="language-toggle-button" title="{msg:layoutLanguageToggleLabel()}" aria-label="{msg:layoutLanguageToggleLabel()}"{#if !isMonitoring} disabled{/if}>
-        <span class="language-toggle-label-de" aria-hidden="true">DE</span>
-        <span class="language-toggle-label-xx" aria-hidden="true">_</span>
-    </button>
-    <button type="button" id="theme-toggle" class="nav-link text-white me-3 bg-transparent border-0 p-0" data-testid="theme-toggle-button" title="{msg:layoutThemeToggleLabel()}" aria-label="{msg:layoutThemeToggleLabel()}">
-        <i class="bi bi-sun theme-toggle-icon-sun" style="font-size:18px;" aria-hidden="true"></i>
-        <i class="bi bi-moon theme-toggle-icon-moon" style="font-size:18px;" aria-hidden="true"></i>
-    </button>
-    {/leftNavLinks}
-    {#appVersion}<span class="app-version me-auto">{appBuildVersion}</span>{/appVersion}
-    {#navLinks}{/navLinks}
-    {#navbarSse}{/navbarSse}
     {#content}
     <div class="login-shell d-flex flex-column flex-md-row">
         <div class="login-hero d-flex flex-column justify-content-center flex-fill px-4 px-md-5 py-4 py-md-0">

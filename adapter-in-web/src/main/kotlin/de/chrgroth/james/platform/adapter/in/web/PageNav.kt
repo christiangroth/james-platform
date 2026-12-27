@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.AppMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.Language
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.UiMessages
@@ -73,6 +74,8 @@ class NavLabels {
 
   @Inject
   private lateinit var templateGlobals: AppTemplateGlobals
+
+  fun msg(): AppMessages = bundle(AppMessages::class.java)
 
   fun ui(): UiMessages = bundle(UiMessages::class.java)
 

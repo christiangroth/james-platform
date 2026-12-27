@@ -335,4 +335,7 @@ interface UiMessages {
 
   @Message
   fun uiPinned(): String
+
+  @Message
+  fun uiObjectPathAriaLabel(): String
 }
