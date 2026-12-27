@@ -7,6 +7,7 @@ import de.chrgroth.james.platform.domain.error.AppError
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.App
 import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppName
 import de.chrgroth.james.platform.domain.model.app.AppStatus
@@ -73,7 +74,7 @@ class AppManagementService(
     return app.right()
   }
 
-  override fun updateApp(appId: String, name: String, description: String?, developerId: String, color: AppColor?): Either<DomainError, App> {
+  override fun updateApp(appId: String, name: String, description: String?, developerId: String, color: AppColor?, icon: AppIcon?): Either<DomainError, App> {
     if (name.isBlank()) {
       logger.warn { "Update app failed: blank name" }
       return AppError.BLANK_INPUT.left()
@@ -99,6 +100,7 @@ class AppManagementService(
       name = AppName(name),
       description = description?.takeIf { it.isNotBlank() },
       color = color ?: app.color,
+      icon = icon ?: app.icon,
       updatedAt = Instant.now(),
     )
     appRepository.save(updatedApp)

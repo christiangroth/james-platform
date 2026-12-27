@@ -145,6 +145,118 @@ interface UiMessages {
   @Message
   fun uiAppColorPink(): String
 
+  // app icons (picked by the developer, overridable by the user per installation)
+
+  @Message
+  fun uiAppIconLabel(): String
+
+  @Message
+  fun uiAppIconGrid(): String
+
+  @Message
+  fun uiAppIconActivity(): String
+
+  @Message
+  fun uiAppIconSwim(): String
+
+  @Message
+  fun uiAppIconBike(): String
+
+  @Message
+  fun uiAppIconDumbbell(): String
+
+  @Message
+  fun uiAppIconScale(): String
+
+  @Message
+  fun uiAppIconHeart(): String
+
+  @Message
+  fun uiAppIconHealth(): String
+
+  @Message
+  fun uiAppIconJournal(): String
+
+  @Message
+  fun uiAppIconBook(): String
+
+  @Message
+  fun uiAppIconClock(): String
+
+  @Message
+  fun uiAppIconBriefcase(): String
+
+  @Message
+  fun uiAppIconCalendar(): String
+
+  @Message
+  fun uiAppIconCheck(): String
+
+  @Message
+  fun uiAppIconWallet(): String
+
+  @Message
+  fun uiAppIconTrend(): String
+
+  @Message
+  fun uiAppIconMoon(): String
+
+  @Message
+  fun uiAppIconSun(): String
+
+  @Message
+  fun uiAppIconFood(): String
+
+  @Message
+  fun uiAppIconCoffee(): String
+
+  @Message
+  fun uiAppIconWater(): String
+
+  @Message
+  fun uiAppIconHome(): String
+
+  @Message
+  fun uiAppIconCar(): String
+
+  @Message
+  fun uiAppIconPlant(): String
+
+  @Message
+  fun uiAppIconPaw(): String
+
+  @Message
+  fun uiAppIconMusic(): String
+
+  @Message
+  fun uiAppIconStar(): String
+
+  @Message
+  fun uiAppIconSmile(): String
+
+  @Message
+  fun uiAppIconPin(): String
+
+  @Message
+  fun uiAppIconBolt(): String
+
+  @Message
+  fun uiAppIconPeople(): String
+
+  @Message
+  fun uiAppIconCart(): String
+
+  // app appearance (user override per installation)
+
+  @Message
+  fun uiAppAppearance(): String
+
+  @Message
+  fun uiAppAppearanceSave(): String
+
+  @Message
+  fun uiAppAppearanceReset(): String
+
   // my day (personal dashboard)
 
   @Message

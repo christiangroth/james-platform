@@ -10,7 +10,7 @@
             <div class="group mb-3" data-testid="customize-captures">
                 {#for row in captures}
                 <div class="li c-{row.color}" data-testid="customize-capture">
-                    <i class="dot" aria-hidden="true"></i>
+                    {#app-icon icon=row.icon /}
                     <div class="t"><b>{row.entityName}</b><span>{row.appName}</span></div>
                     <form method="post" action="/ui/user/dashboard/captures/{row.id}">
                         <select name="rhythm" class="rhythm" aria-label="{ui:uiCustomizeRhythm()}" onchange="this.form.submit()" data-testid="customize-rhythm">
@@ -44,7 +44,7 @@
             <div class="group" data-testid="customize-pins">
                 {#for pin in pins}
                 <div class="li c-{pin.color}" data-testid="customize-pin">
-                    <i class="dot" aria-hidden="true"></i>
+                    {#app-icon icon=pin.icon /}
                     <a href="{pin.reportUrl}" class="t"><b>{pin.title}</b><span>{pin.source}</span></a>
                     <form method="post" action="/ui/user/dashboard/pins/{pin.id}/delete">
                         <button type="submit" class="rm" aria-label="{ui:uiCustomizeRemove()}" title="{ui:uiCustomizeRemove()}" data-testid="customize-pin-remove"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>

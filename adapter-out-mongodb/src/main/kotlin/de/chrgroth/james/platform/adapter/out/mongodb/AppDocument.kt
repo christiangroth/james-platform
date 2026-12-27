@@ -12,6 +12,7 @@ class AppDocument {
   lateinit var name: String
   var description: String? = null
   var color: String? = null
+  var icon: String? = null
   lateinit var developerId: String
   lateinit var status: String
   lateinit var createdAt: Instant

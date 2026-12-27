@@ -1,0 +1,55 @@
+{#include shell.html}
+    {#title}{msg:commonAppName()} – {info.appName}{/title}
+    {#content}
+    <a href="/ui/user/apps/{info.installedAppId}" class="back" data-testid="appearance-back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{info.appName}</a>
+    <div class="head">
+        <div class="t"><h1 data-testid="appearance-title">{ui:uiAppAppearance()}</h1></div>
+    </div>
+    <form method="post" action="/ui/user/apps/{info.installedAppId}/appearance" data-testid="appearance-form">
+        <div class="group appearance-preview c-{info.appColor.name}" id="appearance-preview" data-testid="appearance-preview">
+            {#app-icon icon=info.appIcon.name /}<span>{info.appName}</span>
+        </div>
+        <h2 class="sec">{ui:uiAppColorLabel()}</h2>
+        <div class="swatches" role="radiogroup" aria-label="{ui:uiAppColorLabel()}">
+            {#for color in appColors}
+            <label class="c-{color.name}" title="{#app-color-name color=color /}">
+                <input type="radio" name="color" value="{color.name}" aria-label="{#app-color-name color=color /}"{#if color == info.appColor} checked{/if} data-testid="appearance-color">
+                <i class="sw" aria-hidden="true"></i>
+            </label>
+            {/for}
+        </div>
+        <h2 class="sec">{ui:uiAppIconLabel()}</h2>
+        <div class="icons c-{info.appColor.name}" id="appearance-icons" role="radiogroup" aria-label="{ui:uiAppIconLabel()}">
+            {#for icon in appIcons}
+            <label title="{#app-icon-name icon=icon.name /}">
+                <input type="radio" name="icon" value="{icon.name}" aria-label="{#app-icon-name icon=icon.name /}"{#if icon == info.appIcon} checked{/if} data-testid="appearance-icon">
+                {#app-icon icon=icon.name /}
+            </label>
+            {/for}
+        </div>
+        <div class="appearance-actions">
+            <button type="submit" class="btn btn-app-primary" data-testid="appearance-save">{ui:uiAppAppearanceSave()}</button>
+            {#if info.appearanceCustomized}
+            <button type="submit" class="btn btn-app-secondary" formaction="/ui/user/apps/{info.installedAppId}/appearance/reset" data-testid="appearance-reset">{ui:uiAppAppearanceReset()}</button>
+            {/if}
+        </div>
+    </form>
+    {/content}
+    {#scripts}
+    <script>
+        (function () {
+            var form = document.querySelector('[data-testid="appearance-form"]');
+            var preview = document.getElementById('appearance-preview');
+            var icons = document.getElementById('appearance-icons');
+            form.addEventListener('change', function (event) {
+                var input = event.target;
+                if (input.name === 'color') {
+                    [preview, icons].forEach(function (node) { node.className = node.className.replace(/\bc-[A-Z]+\b/, 'c-' + input.value); });
+                } else if (input.name === 'icon') {
+                    preview.querySelector('use').setAttribute('href', '#ai-' + input.value);
+                }
+            });
+        })();
+    </script>
+    {/scripts}
+{/include}

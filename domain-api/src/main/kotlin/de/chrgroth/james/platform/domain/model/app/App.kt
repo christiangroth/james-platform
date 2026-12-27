@@ -18,8 +18,11 @@ data class App(
   val updatedAt: Instant,
   /** Picked accent color, `null` when the developer has not picked one (see [effectiveColor]). */
   val color: AppColor? = null,
+  /** Picked icon, `null` when the developer has not picked one (see [effectiveIcon]). */
+  val icon: AppIcon? = null,
 ) {
   val effectiveColor: AppColor get() = color ?: AppColor.defaultFor(id)
+  val effectiveIcon: AppIcon get() = icon ?: AppIcon.DEFAULT
 }
 
 enum class AppStatus {

@@ -32,6 +32,7 @@ data class TodayCaptureRow(
   val entityId: String,
   val appName: String,
   val color: String,
+  val icon: String,
   val entityName: String,
   val state: String,
   val rhythm: String,
@@ -52,6 +53,7 @@ data class TodayPinRow(
   val source: String,
   val color: String,
   val reportUrl: String,
+  val icon: String = "GRID",
 )
 
 data class TodayNoticeRow(val level: String, val message: String, val source: String, val color: String, val reportUrl: String)
@@ -103,13 +105,13 @@ class UserPersonalDashboardResource(
     val captures = dashboard.captures.mapNotNull { capture ->
       val info = appsById[capture.installedAppId] ?: return@mapNotNull null
       val entity = info.installedVersion.dataEntities.find { it.id.value == capture.entityId } ?: return@mapNotNull null
-      TodayCaptureRow(capture.id, info.installedAppId, entity.id.value, info.appName, info.appColor.name, entity.name, "", rhythmValue(capture.rhythm, capture.timesPerWeek),
+      TodayCaptureRow(capture.id, info.installedAppId, entity.id.value, info.appName, info.appColor.name, info.appIcon.name, entity.name, "", rhythmValue(capture.rhythm, capture.timesPerWeek),
         capture.timesPerWeek, 0, "", "", "")
     }
     val pins = dashboard.pins.mapNotNull { pin ->
       val info = appsById[pin.installedAppId] ?: return@mapNotNull null
       val report = info.installedVersion.reports.find { it.id.value == pin.reportId } ?: return@mapNotNull null
-      TodayPinRow(pin.id, pin.panelTitle, "", "", "", false, "${info.appName} · ${report.name}", info.appColor.name, reportUrl(info.installedAppId, pin.reportId))
+      TodayPinRow(pin.id, pin.panelTitle, "", "", "", false, "${info.appName} · ${report.name}", info.appColor.name, reportUrl(info.installedAppId, pin.reportId), info.appIcon.name)
     }
     val options = apps.flatMap { info -> info.installedVersion.dataEntities.map { CaptureOption(info.installedAppId, it.id.value, "${info.appName} · ${it.name}") } }
     Response.ok(UserTemplates.`dashboard-customize`(captures, pins, options)).build()
@@ -190,6 +192,7 @@ class UserPersonalDashboardResource(
         entityId = status.capture.entityId,
         appName = status.app.name,
         color = status.app.color,
+        icon = status.app.icon,
         entityName = status.entityName,
         state = status.state.name,
         rhythm = status.capture.rhythm.name,
@@ -202,7 +205,7 @@ class UserPersonalDashboardResource(
     }
     val pins = view.pins.map { pin ->
       TodayPinRow(pin.pin.id, pin.pin.panelTitle, pin.stat.text, statDetail(pin.stat), pin.stat.comparison?.trend.orEmpty(), pin.stat.comparison == null && pin.stat.goal != null, "${pin.app.name} · ${pin.reportName}", pin.app.color,
-        reportUrl(pin.app.installedAppId, pin.pin.reportId))
+        reportUrl(pin.app.installedAppId, pin.pin.reportId), pin.app.icon)
     }
     val notices = view.notices.map {
       TodayNoticeRow(it.notice.level, it.notice.message, "${it.app.name} · ${it.reportName}", it.app.color, reportUrl(it.app.installedAppId, it.reportId))

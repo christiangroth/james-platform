@@ -202,6 +202,9 @@ object UserTemplates {
   external fun `app-store-detail`(detail: PublishedAppDetail, installedApp: InstalledAppInfo?): TemplateInstance
 
   @JvmStatic
+  external fun `app-appearance`(info: InstalledAppInfo): TemplateInstance
+
+  @JvmStatic
   external fun `app-detail`(info: InstalledAppInfo, entityTabs: List<EntityTab>, pageSize: Int): TemplateInstance
 
   @JvmStatic

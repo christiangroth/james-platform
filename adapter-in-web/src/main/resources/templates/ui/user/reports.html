@@ -10,7 +10,7 @@
     <div class="cols">
         {#for info in apps}
         <section class="c-{info.appColor.name}" data-testid="reports-app">
-            <h2 class="sec"><a href="/ui/user/apps/{info.installedAppId}" class="d-flex align-items-center gap-2" style="color:var(--text)"><i class="dot" aria-hidden="true"></i>{info.appName}</a></h2>
+            <h2 class="sec"><a href="/ui/user/apps/{info.installedAppId}" class="d-flex align-items-center gap-2" style="color:var(--text)">{#app-icon icon=info.appIcon.name /}{info.appName}</a></h2>
             <div class="group">
                 {#for rep in info.installedVersion.sortedReports}
                 <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}" class="li" data-testid="reports-report-link">
