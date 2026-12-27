@@ -22,6 +22,7 @@ data class ApiNameRequest @JsonCreator constructor(
 data class ApiAppRequest @JsonCreator constructor(
   @param:JsonProperty("name") val name: String?,
   @param:JsonProperty("description") val description: String?,
+  @param:JsonProperty("color") val color: String? = null,
 )
 
 data class ApiIdsRequest @JsonCreator constructor(

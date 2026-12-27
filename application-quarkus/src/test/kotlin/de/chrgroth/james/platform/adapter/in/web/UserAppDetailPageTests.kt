@@ -149,7 +149,7 @@ class UserAppDetailPageTests {
 
     assertTrue(html.contains("data-testid=\"entity-heading\""), "Expected the single entity's table to be rendered directly")
     assertTrue(html.contains("data/new?entityId=$entityId"), "Expected the add button to link to the new-data form for the single entity")
-    assertTrue(!html.contains("data-testid=\"entity-tiles\""), "Expected no tile overview when there is only one entity")
+    assertTrue(html.contains("data-testid=\"entity-tile-add-button\""), "Expected the capture row of the single entity")
     assertTrue(!html.contains("data-testid=\"entity-tabs\""), "Expected no tab navigation to be rendered")
   }
 

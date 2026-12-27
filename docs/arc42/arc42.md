@@ -197,6 +197,13 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 ### Generic User Interface
 
 - **List view** – shows all objects of an Entity; supports deletion, sorting by any column, and user-defined sort parameters. A Developer may configure default sort parameters; the User may override them at runtime.
+- **Navigation (user pages)** – all user pages use the light layout `shell.html`: on phones (< 700 px) a tab bar with *Mein Tag*, *+* (capture), *Reports* and *Mehr*;
+  on tablets the same items as a rail; on desktops (>= 1024 px) a sidebar that also lists the installed Apps with their accent color. The color is an App property from
+  a fixed palette (`AppColor`), picked by the developer; without a pick it is derived deterministically from the App id. The App list of the navigation is cached per
+  user (invalidated on install/uninstall), so a page view costs no extra queries.
+- **Capture sheet** – "+" opens a picker of all data Entities of the installed Apps (grouped by App, searchable; loaded only when opened). Creating and editing an
+  object open the regular form page with `embed=1` in a sheet (dialog from tablet width on); the form keeps its endpoints and validation and reports back to the page
+  instead of navigating. Deleting from the sheet is deferred for a few seconds so it can be undone.
 - **Create / Edit form** – generated automatically from the Entity definition. Three create modes are supported: single-object creation, **Focus** mode (carries values from the previous object forward as defaults for the next one), and **Snapshot** mode (captures the current form state as a reusable template that can be replaced or deleted).
 
 ### Data Sharing
@@ -1172,7 +1179,9 @@ Node.js, or build steps are required.
 **Technology stack:**
 
 - Templates: Qute (Quarkus SSR)
-- CSS: Bootstrap 5 via WebJar
+- CSS: user pages use the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, icons as inline SVG or CSS masks) and
+  `shell.js` (capture sheet, toasts, and a small stand-in for the Bootstrap modal/collapse/tab/dropdown behaviour the shared page markup relies on); developer, admin,
+  monitoring and import pages keep `layout.html` with Bootstrap 5 via WebJar. echarts and marked load only on report pages.
 - Interactivity: Vanilla JS (fetch API)
 - Icons: Bootstrap Icons via WebJar
 - Live Updates: Server-Sent Events via native `EventSource` API

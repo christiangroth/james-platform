@@ -80,10 +80,10 @@ class ProfilePageTests {
   }
 
   @Test
-  fun `profile page contains profile link in navbar`() {
+  fun `more page links to the profile`() {
     given()
       .`when`()
-      .get("/ui/profile")
+      .get("/ui/user/more")
       .then()
       .statusCode(200)
       .body(containsString("""data-testid="profile-link""""))

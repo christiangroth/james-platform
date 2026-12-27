@@ -1,5 +1,8 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.domain.model.infra.AppTimeZone
+import de.chrgroth.james.platform.domain.port.`in`.app.UserAppStorePort
+import de.chrgroth.james.platform.domain.model.app.AppColor
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.Language
 import de.chrgroth.james.platform.domain.model.user.UserRole
 import de.chrgroth.james.platform.domain.model.user.Username
@@ -11,6 +14,8 @@ import jakarta.enterprise.context.ApplicationScoped
 import jakarta.enterprise.event.Observes
 import jakarta.inject.Inject
 import org.eclipse.microprofile.config.inject.ConfigProperty
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @ApplicationScoped
 @Suppress("Unused")
@@ -28,12 +33,16 @@ class AppTemplateGlobals {
   @Inject
   private lateinit var notifications: UserNotificationPort
 
+  @Inject
+  private lateinit var userAppStore: UserAppStorePort
+
   private val assetVersion: String = System.currentTimeMillis().toString()
 
   fun onEngineBuilder(@Observes builder: EngineBuilder) {
     builder.addTemplateInstanceInitializer { instance ->
       instance.data("appBuildVersion", version)
       instance.data("assetVersion", assetVersion)
+      instance.data("appColors", AppColor.entries)
       val isAdmin = runCatching { securityIdentity.roles?.contains(UserRole.ADMIN.name) ?: false }.getOrDefault(false)
       instance.data("isAdmin", isAdmin)
       val isDeveloper = runCatching { securityIdentity.roles?.contains(UserRole.DEVELOPER.name) ?: false }.getOrDefault(false)
@@ -46,8 +55,14 @@ class AppTemplateGlobals {
       instance.computedData("unreadNotificationCount") {
         runCatching { if (securityIdentity.isAnonymous) 0L else notifications.countUnread(Username(securityIdentity.principal.name)) }.getOrDefault(0L)
       }
+      // user layout (shell.html): `embed=1` renders a page without navigation for the capture sheet; the sidebar lists the installed Apps
+      instance.data("embed", runCatching { routingContext.request().getParam("embed") == "1" }.getOrDefault(false))
+      instance.computedData("navApps") {
+        runCatching { if (securityIdentity.isAnonymous) emptyList() else userAppStore.getNavigationApps(securityIdentity.principal.name) }.getOrDefault(emptyList())
+      }
       val language = currentLanguage()
       instance.setLocale(language.locale)
+      instance.computedData("todayLabel") { LocalDate.now(AppTimeZone.zone).format(DateTimeFormatter.ofPattern("EEE, d. MMMM", language.locale)) }
       instance.data("currentLanguage", language.code)
     }
   }

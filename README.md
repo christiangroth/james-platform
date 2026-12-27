@@ -11,6 +11,9 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   day (lane length + lanes), entered with "+ add" in the form. Numeric properties can carry a unit (time, distance, currency, mass, energy, volume) and accept
   unit-suffixed input such as `15km 400m` or `75,3kg`; a unit's largest display unit can be capped, e.g. hours: `55h 15min` instead of `2d 7h 15min`.
   Lists of dates, times and numbers are kept in ascending order.
+- **Mobile-first user UI** – A light layout without Bootstrap for all user pages: tab bar with "+" on phones, a rail on tablets, a sidebar with the installed
+  Apps in their colors on desktops. "+" opens a picker (grouped by App, with search); capturing and editing happen in a sheet, deletions can be undone.
+  A reports overview lists the reports of all installed Apps. Apps carry an accent color from a fixed palette.
 - **Generic Data UI** – A full create/edit/list UI is generated from each Entity definition: sortable list views, constraint-validated forms, Focus mode (carry values
   forward) and Snapshot mode (reusable form templates). References can be entered as text with proposals, creating unknown targets on save.
   Display texts of objects can use expressions in the style of string templates, e.g. `${kommentar} ${format(start, "dd.MM")} ({tage} Tage)`.

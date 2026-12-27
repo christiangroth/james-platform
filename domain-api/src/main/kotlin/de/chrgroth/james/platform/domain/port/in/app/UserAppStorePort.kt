@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.port.`in`.app
 
+import de.chrgroth.james.platform.domain.model.app.AppColor
 import arrow.core.Either
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.AppVersion
@@ -30,6 +31,7 @@ data class InstalledAppInfo(
   val appActive: Boolean,
   val installedVersion: AppVersion,
   val latestVersion: AppVersion,
+  val appColor: AppColor,
 ) {
   /** Whether this installation is up to date, being auto-upgraded, or needs a confirmed (breaking) upgrade. */
   val updateState: InstallationUpdateState get() = InstallationUpdateState.of(installedVersion.versionNumber, latestVersion.versionNumber)
@@ -41,7 +43,16 @@ data class InstalledAppInfo(
   val manualUpdateRequired: Boolean get() = updateState == InstallationUpdateState.MANUAL_UPDATE_REQUIRED
 }
 
+/** An installed App as the navigation lists it: name and accent color only, no versions. */
+data class NavigationApp(
+  val installedAppId: String,
+  val name: String,
+  val color: AppColor,
+)
+
 interface UserAppStorePort {
+  /** Installed Apps of the user for the navigation, sorted by name; cheap (cached, at most two queries) because every page shows it. */
+  fun getNavigationApps(userId: String): List<NavigationApp>
   fun listAllPublishedApps(): List<PublishedAppInfo>
   fun getPublishedApp(appId: String): Either<DomainError, PublishedAppDetail>
   fun getInstalledApps(userId: String): List<InstalledAppInfo>

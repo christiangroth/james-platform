@@ -3,6 +3,7 @@ package de.chrgroth.james.platform.domain.port.`in`.app
 import arrow.core.Either
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.App
+import de.chrgroth.james.platform.domain.model.app.AppColor
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 
 /** Result of deactivating an app: the updated app plus the number of active installations at the time of deactivation, shown to the developer for information only. */
@@ -15,7 +16,7 @@ interface AppManagementPort {
   fun listApps(developerId: String): List<App>
   fun createApp(name: String, description: String?, developerId: String): Either<DomainError, App>
   fun getApp(appId: String, developerId: String): Either<DomainError, App>
-  fun updateApp(appId: String, name: String, description: String?, developerId: String): Either<DomainError, App>
+  fun updateApp(appId: String, name: String, description: String?, developerId: String, color: AppColor? = null): Either<DomainError, App>
   fun deactivateApp(appId: String, developerId: String): Either<DomainError, AppDeactivationResult>
   fun activateApp(appId: String, developerId: String): Either<DomainError, App>
   fun deleteApp(appId: String, developerId: String): Either<DomainError, Unit>

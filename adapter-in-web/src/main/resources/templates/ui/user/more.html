@@ -1,0 +1,69 @@
+{#include shell.html}
+    {#title}{msg:commonAppName()} – {ui:uiNavMore()}{/title}
+    {#content}
+    <div class="head">
+        <div class="t"><h1 data-testid="more-title">{ui:uiNavMore()}</h1></div>
+    </div>
+    <div class="cols">
+        <div>
+            <h2 class="sec">{ui:uiMoreAccount()}</h2>
+            <div class="group">
+                <a href="/ui/notifications" class="li" data-testid="notifications-link">
+                    <div class="t"><b>{ui:uiMoreNotifications()}</b></div>
+                    {#if unreadNotificationCount > 0}<span class="pill" data-testid="more-unread-count">{unreadNotificationCount}</span>{/if}
+                    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                </a>
+                <a href="/ui/profile" class="li" data-testid="profile-link">
+                    <div class="t"><b>{ui:uiMoreProfile()}</b></div>
+                    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                </a>
+                <a href="/ui/user/app-store" class="li" data-testid="more-app-store-link">
+                    <div class="t"><b>{ui:uiMoreAppStore()}</b></div>
+                    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                </a>
+                <a href="/logout" class="li" data-testid="logout-link">
+                    <div class="t"><b style="color:var(--bad)">{msg:commonLogout()}</b></div>
+                </a>
+            </div>
+            {#if isDataImport || isDeveloper || isMonitoring}
+            <h2 class="sec">{ui:uiMoreTools()}</h2>
+            <div class="group">
+                {#if isDataImport}
+                <a href="/ui/user/imports" class="li" data-testid="more-imports-link"><div class="t"><b>{user:userImportsTitle()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+                {/if}
+                {#if isDeveloper}
+                <a href="/ui/developer/dashboard" class="li" data-testid="more-developer-link"><div class="t"><b>{user:userDevelopmentLinkLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+                {/if}
+                {#if isMonitoring}
+                <a href="/health" class="li" data-testid="health-link"><div class="t"><b>{msg:layoutNavHealthLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+                <a href="/logs" class="li" data-testid="logs-ui-link"><div class="t"><b>{msg:layoutNavLogsUiLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+                {/if}
+            </div>
+            {/if}
+        </div>
+        <div>
+            <h2 class="sec">{ui:uiMoreDisplay()}</h2>
+            <div class="group">
+                <label class="li switchrow" for="theme-switch">
+                    <div class="t"><b>{ui:uiMoreDarkMode()}</b></div>
+                    <input type="checkbox" class="switch" id="theme-switch" data-testid="theme-switch">
+                </label>
+                {#if isMonitoring}
+                <div class="li">
+                    <div class="t"><b>{ui:uiMoreLanguage()}</b></div>
+                    <button type="button" id="language-toggle" class="btn btn-sm" data-testid="language-toggle-button" title="{msg:layoutLanguageToggleLabel()}" aria-label="{msg:layoutLanguageToggleLabel()}">{#if currentLanguage == 'xx'}_{#else}DE{/if}</button>
+                </div>
+                {/if}
+            </div>
+            <h2 class="sec">{msg:commonAppName()}</h2>
+            <div class="group">
+                <a href="/release-notes" class="li" data-testid="version-link"><div class="t"><b>{ui:uiMoreReleaseNotes(appBuildVersion)}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+                <a href="https://github.com/christiangroth/james-platform" target="_blank" rel="noopener noreferrer" class="li" data-testid="github-link"><div class="t"><b>{msg:layoutNavGithubLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+            </div>
+        </div>
+    </div>
+    {/content}
+    {#scripts}
+    {#if isMonitoring}<script src="/language-utils.js?v={assetVersion}"></script>{/if}
+    {/scripts}
+{/include}

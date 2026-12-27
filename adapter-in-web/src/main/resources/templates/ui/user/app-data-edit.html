@@ -1,4 +1,4 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {info.appName} – {user:userEditDataTitle()}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
@@ -384,7 +384,7 @@
                     });
                     var result = await response.json();
                     if (result.ok && result.redirectUrl) {
-                        window.location.href = result.redirectUrl;
+                        if (!JamesShell.saved(result.message)) { window.location.href = result.redirectUrl; }
                     } else {
                         showMessage(result.ok, result.message, result.errorDetails);
                         if (result.fieldErrors) {
@@ -397,6 +397,16 @@
                     submitBtn.disabled = false;
                 }
             });
+
+            // In the capture sheet deleting needs no confirmation: the sheet closes and the page offers to undo it for a few seconds.
+            if (JamesShell.embedded) {
+                document.querySelectorAll('[data-bs-target="#deleteModal"]').forEach(function (button) {
+                    button.removeAttribute('data-bs-toggle');
+                    button.addEventListener('click', function () {
+                        JamesShell.requestDelete('/ui/user/apps/' + installedAppId + '/data/' + dataId + '/delete', dataId);
+                    });
+                });
+            }
 
             // Delete confirmation
             document.getElementById('confirmDeleteButton').addEventListener('click', async function () {

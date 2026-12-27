@@ -5,6 +5,7 @@ import com.mongodb.client.MongoClient
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.ReplaceOptions
 import de.chrgroth.james.platform.domain.model.app.App
+import de.chrgroth.james.platform.domain.model.app.AppColor
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppName
 import de.chrgroth.james.platform.domain.model.app.AppStatus
@@ -96,12 +97,14 @@ class AppRepositoryAdapter(
     status = AppStatus.valueOf(status),
     createdAt = createdAt,
     updatedAt = updatedAt,
+    color = AppColor.fromName(color),
   )
 
   private fun App.toDocument() = AppDocument().also { doc ->
     doc.id = id.value
     doc.name = name.value
     doc.description = description
+    doc.color = color?.name
     doc.developerId = developerId
     doc.status = status.name
     doc.createdAt = createdAt

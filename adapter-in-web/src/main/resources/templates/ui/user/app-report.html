@@ -1,29 +1,29 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {info.appName} – {reportName}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/user/apps/{info.installedAppId}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{info.appName}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-report">{reportName}</li>
-            </ol>
-        </nav>
-
-        <div class="d-flex align-items-center mb-4 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="report-title">{reportName}</h1>
-            {#if info.installedApp.test}
-            <span class="badge app-badge-muted" data-testid="test-installation-badge">{user:userTestInstallationBadge()}</span>
-            {/if}
+    <div class="app-page-container">
+        <a href="/ui/user/apps/{info.installedAppId}" class="back" data-testid="breadcrumb-app-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{info.appName}</a>
+        <div class="head c-{info.appColor.name}">
+            <div class="t">
+                <small class="d-flex align-items-center gap-2"><i class="dot" aria-hidden="true"></i>{info.appName}{#if info.installedApp.test} <span class="pill" data-testid="test-installation-badge">{user:userTestInstallationBadge()}</span>{/if}</small>
+                <h1 data-testid="report-title">{reportName}</h1>
+            </div>
             {#if errors.isEmpty}
-            <button type="button" class="btn btn-sm btn-outline-secondary ms-auto d-inline-flex align-items-center gap-1" id="report-notices-button"
+            <button type="button" class="x position-relative" id="report-notices-button"
                     data-bs-toggle="modal" data-bs-target="#report-notices-modal" data-level="none" data-testid="report-notices-button"
                     title="{reportCheck:reportNoticesButton()}" aria-label="{reportCheck:reportNoticesButton()}">
                 <i class="bi bi-bell" id="report-notices-icon" aria-hidden="true"></i>
-                <span class="badge rounded-pill d-none" id="report-notices-count" data-testid="report-notices-count"></span>
+                <span class="badge rounded-pill d-none position-absolute" style="top:-4px;right:-6px;background:var(--bad);color:#fff" id="report-notices-count" data-testid="report-notices-count"></span>
             </button>
             {/if}
         </div>
+        {#if info.installedVersion.reports.size > 1}
+        <nav class="chips" aria-label="{ui:uiNavReports()}" data-testid="report-chips">
+            {#for rep in info.installedVersion.sortedReports}
+            <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}"{#if rep.id == reportId} aria-current="page"{/if} data-testid="report-chip">{rep.name}</a>
+            {/for}
+        </nav>
+        {/if}
 
         {#if !errors.isEmpty}
         <div class="alert alert-danger" role="alert" data-testid="report-errors">
@@ -69,6 +69,7 @@
     {#scripts}
     {#if errors.isEmpty}
     <script src="/webjars/echarts/dist/echarts.min.js"></script>
+    <script src="/webjars/marked/lib/marked.umd.js"></script>
     <script src="/report-renderer.js?v={assetVersion}"></script>
     <script>
         (function () {

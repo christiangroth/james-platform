@@ -1,149 +1,79 @@
-{#include layout.html}
-    {#title}{msg:commonAppName()} – {user:userBreadcrumbDashboardLabel()}{/title}
+{#include shell.html}
+    {#title}{msg:commonAppName()} – {ui:uiNavHome()}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <div class="d-flex align-items-center mb-4">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="welcome-message">{user:userMyAppsHeading()}</h1>
-            <div class="d-flex gap-2 ms-auto">
-                {#if isDataImport}
-                <a href="/ui/user/imports"
-                   class="btn btn-app-secondary btn-sm"
-                   data-testid="imports-nav-link">
-                    <i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>{user:userImportsTitle()}
-                </a>
-                {/if}
-                {#if isDeveloper}
-                <a href="/ui/developer/dashboard"
-                   class="btn btn-app-secondary btn-sm"
-                   data-testid="developer-dashboard-link"
-                   aria-label="{user:userDeveloperDashboardAriaLabel()}">
-                    <i class="bi bi-code-slash me-1" aria-hidden="true"></i>{user:userDevelopmentLinkLabel()}
-                </a>
-                {/if}
-            </div>
-        </div>
-
-        <div id="dashboard-message" class="d-none mb-4" role="alert"></div>
-
-        <div class="row g-3" data-testid="apps-grid">
-            <!-- Installed app tiles -->
-            {#for info in installedApps}
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                {! The whole tile opens the app (stretched link); report links and the upgrade button sit above it, so no links are nested !}
-                <div class="card app-card p-3 h-100 d-flex flex-column position-relative" data-testid="installed-app-card">
-                    <a href="/ui/user/apps/{info.installedAppId}" class="text-decoration-none stretched-link" data-testid="installed-app-tile" aria-label="{user:userOpenInstalledAppAriaLabel(info.appName)}">
-                        <span class="d-block fw-semibold fs-6 mb-1 pe-5 app-tile-title" data-testid="installed-app-name">{info.appName}</span>
-                    </a>
-                    {! Plus button top right: creates a new object and returns to the dashboard afterwards (one entity: link, several: dropdown to pick the entity) !}
-                    {#if info.installedVersion.dataEntities.size == 1}
-                    {#let addEntity=info.installedVersion.dataEntities.get(0)}
-                    <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={addEntity.id}&returnUrl=/ui/user/dashboard"
-                       class="btn btn-app-secondary btn-sm app-tile-link position-absolute top-0 end-0 m-2"
-                       data-testid="installed-app-add-button"
-                       title="{msg:commonAdd()}"
-                       aria-label="{user:userAddMoreDataAriaLabel()}">
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                    </a>
-                    {/let}
-                    {#else if info.installedVersion.dataEntities.size > 1}
-                    <div class="dropdown app-tile-link app-tile-add position-absolute top-0 end-0 m-2" data-testid="installed-app-add-dropdown">
-                        <button type="button"
-                                class="btn btn-app-secondary btn-sm"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                                data-testid="installed-app-add-button"
-                                title="{msg:commonAdd()}"
-                                aria-label="{user:userAddMoreDataAriaLabel()}">
-                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end app-add-menu">
-                            <li><h6 class="dropdown-header">{msg:commonAdd()}</h6></li>
-                            {#for addEntity in info.installedVersion.dataEntities}
-                            <li>
-                                <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={addEntity.id}&returnUrl=/ui/user/dashboard" class="dropdown-item" data-testid="installed-app-add-entity">
-                                    <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{addEntity.name}</span>
-                                </a>
-                            </li>
-                            {/for}
-                        </ul>
-                    </div>
-                    {/if}
-                    <div class="app-section-label mb-1" data-testid="installed-app-version">v{info.installedVersion.versionNumber}</div>
-                    {#if !info.appActive}
-                    <div class="app-section-label mb-1" style="font-size:0.75rem;" data-testid="installed-app-deactivated-info">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i> {user:userAppDeactivatedBadge()}
-                    </div>
-                    {/if}
-                    {#if !info.installedVersion.reports.isEmpty}
-                    <ul class="list-unstyled mb-2 app-tile-links" data-testid="installed-app-reports">
-                        {#for rep in info.installedVersion.sortedReports}
-                        <li>
-                            <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}" class="app-tile-link" data-testid="installed-app-report-link" aria-label="{report:reportOpenAriaLabel(rep.name)}">
-                                <i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>{rep.name}
-                            </a>
-                        </li>
-                        {/for}
-                    </ul>
-                    {/if}
-                    <div class="mt-auto d-flex align-items-center gap-2">
-                        {#if info.autoUpdatePending}
-                        <span class="app-section-label" style="font-size:0.75rem;" data-testid="update-pending-hint">
-                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i> {userAppUpdate:userAppUpdatePendingHint(info.latestVersion.versionNumber)}
-                        </span>
-                        {/if}
-                        {#if info.manualUpdateRequired}
-                        <button type="button"
-                                class="btn btn-app-primary btn-sm app-tile-link"
-                                data-testid="upgrade-button"
-                                data-installed-app-id="{info.installedAppId}"
-                                onclick="upgradeApp('{info.installedAppId}', this)">
-                            {user:userUpgradeToVersionButton(info.latestVersion.versionNumber)}
-                        </button>
-                        {/if}
-                    </div>
-                </div>
-            </div>
-            {/for}
+    <div class="head">
+        <div class="t">
+            <small>{todayLabel}</small>
+            <h1 data-testid="welcome-message">{ui:uiNavHome()}</h1>
         </div>
     </div>
+
+    {#if installedApps.isEmpty}
+    <div class="empty" data-testid="apps-grid">
+        <b>{ui:uiHomeNoApps()}</b>
+        <a href="/ui/user/app-store" class="cta">{ui:uiHomeToAppStore()}</a>
+    </div>
+    {#else}
+    <h2 class="sec">{ui:uiNavApps()}</h2>
+    <div class="tiles" data-testid="apps-grid">
+        {#for info in installedApps}
+        <div class="tile c-{info.appColor.name}" data-testid="installed-app-card">
+            <h3>
+                <i class="dot" aria-hidden="true"></i>
+                <a href="/ui/user/apps/{info.installedAppId}" data-testid="installed-app-tile" aria-label="{user:userOpenInstalledAppAriaLabel(info.appName)}"><span data-testid="installed-app-name">{info.appName}</span></a>
+            </h3>
+            {#if !info.appActive}
+            <span class="muted small" data-testid="installed-app-deactivated-info">{user:userAppDeactivatedBadge()}</span>
+            {/if}
+            {#if !info.installedVersion.dataEntities.isEmpty}
+            <div class="links">
+                {#for addEntity in info.installedVersion.dataEntities}
+                <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={addEntity.id}&returnUrl=/ui/user/dashboard" class="chip" data-sheet
+                   data-sheet-title="{addEntity.name}" data-sheet-subtitle="{info.appName}" data-testid="installed-app-add-button"
+                   aria-label="{ui:uiCaptureEntity(addEntity.name)}"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>{addEntity.name}</a>
+                {/for}
+            </div>
+            {/if}
+            {#if !info.installedVersion.reports.isEmpty}
+            <div class="links" data-testid="installed-app-reports">
+                {#for rep in info.installedVersion.sortedReports}
+                <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}" class="chip" data-testid="installed-app-report-link" aria-label="{report:reportOpenAriaLabel(rep.name)}"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>{rep.name}</a>
+                {/for}
+            </div>
+            {/if}
+            {#if info.autoUpdatePending}
+            <span class="muted small" data-testid="update-pending-hint">{userAppUpdate:userAppUpdatePendingHint(info.latestVersion.versionNumber)}</span>
+            {/if}
+            {#if info.manualUpdateRequired}
+            <div><button type="button" class="btn btn-sm btn-app-primary" data-testid="upgrade-button" data-installed-app-id="{info.installedAppId}">{user:userUpgradeToVersionButton(info.latestVersion.versionNumber)}</button></div>
+            {/if}
+        </div>
+        {/for}
+    </div>
+    {/if}
     {/content}
     {#scripts}
     <script>
         (function () {
-            var messagePanel = document.getElementById('dashboard-message');
-            var messageTimer = null;
             var networkErrorMessage = '{msg:commonNetworkError()}';
-
-            function showMessage(ok, message) {
-                if (messageTimer) { clearTimeout(messageTimer); }
-                messagePanel.className = 'alert alert-dismissible mb-4 ' + (ok ? 'alert-success' : 'alert-danger');
-                messagePanel.setAttribute('data-testid', ok ? 'success-message' : 'error-message');
-                messagePanel.innerHTML = message
-                    + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{msg:commonClose()}"></button>';
-                messageTimer = setTimeout(function () {
-                    messagePanel.className = 'd-none mb-4';
-                    messagePanel.removeAttribute('data-testid');
-                }, 5000);
-            }
-
-            window.upgradeApp = async function (installedAppId, btn) {
-                btn.disabled = true;
-                try {
-                    var response = await fetch('/ui/user/apps/' + installedAppId + '/upgrade', {
-                        method: 'POST',
-                    });
-                    var result = await response.json();
-                    if (result.ok && result.redirectUrl) {
-                        window.location.href = result.redirectUrl;
-                    } else {
-                        showMessage(result.ok, result.message);
+            document.querySelectorAll('[data-testid="upgrade-button"]').forEach(function (btn) {
+                btn.addEventListener('click', async function () {
+                    btn.disabled = true;
+                    try {
+                        var response = await fetch('/ui/user/apps/' + btn.getAttribute('data-installed-app-id') + '/upgrade', { method: 'POST' });
+                        var result = await response.json();
+                        if (result.ok && result.redirectUrl) {
+                            window.location.href = result.redirectUrl;
+                        } else {
+                            JamesShell.toast(result.message, { error: !result.ok });
+                        }
+                    } catch (e) {
+                        JamesShell.toast(networkErrorMessage, { error: true });
+                    } finally {
+                        btn.disabled = false;
                     }
-                } catch (e) {
-                    showMessage(false, networkErrorMessage);
-                } finally {
-                    btn.disabled = false;
-                }
-            };
+                });
+            });
         }());
     </script>
     {/scripts}

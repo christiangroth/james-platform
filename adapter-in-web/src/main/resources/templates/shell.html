@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="{currentLanguage}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="application-name" content="{msg:commonAppName()}">
+    <meta name="description" content="{msg:commonAppDescription()}">
+    <title>{#insert title}{msg:commonAppName()}{/insert}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-title" content="James">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('theme');
+                var theme = (stored === 'light' || stored === 'dark')
+                    ? stored
+                    : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/shell.css?v={assetVersion}">
+    {#insert head}{/insert}
+</head>
+<body{#if embed} class="embed"{/if}>
+    <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+        <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+        <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" stroke="none"/><path d="M19 8v11.6c0 3.1-2 5-5 5-2.3 0-4.1-1.1-5.2-3" style="stroke:var(--bg)" stroke-width="3.2"/><circle cx="23.2" cy="8.4" r="1.8" style="fill:var(--bg)" stroke="none"/></symbol>
+    </svg>
+    {#if !embed}
+    <nav class="tabs" aria-label="{ui:uiNavMain()}" data-testid="shell-nav">
+        <a href="/ui/user/dashboard" class="brand" aria-label="{msg:commonAppName()}"><svg class="i" aria-hidden="true"><use href="#i-logo"/></svg>{msg:commonAppName()}</a>
+        <button type="button" class="add" data-picker data-testid="capture-button" aria-label="{ui:uiNavCapture()}"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>{ui:uiNavCapture()}</span></button>
+        <a href="/ui/user/dashboard" data-tab="home" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>{ui:uiNavHome()}</a>
+        <a href="/ui/user/reports" data-tab="reports" data-testid="nav-reports"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>{ui:uiNavReports()}</a>
+        <a href="/ui/user/more" data-tab="more" data-testid="nav-more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg>{ui:uiNavMore()}<span class="badge" id="navbar-notifications-badge" data-count="{unreadNotificationCount}" data-testid="notifications-badge">{unreadNotificationCount}</span></a>
+        {#if !navApps.isEmpty}
+        <div class="navapps" data-testid="nav-apps">
+            <small>{ui:uiNavApps()}</small>
+            {#for navApp in navApps}
+            <a href="/ui/user/apps/{navApp.installedAppId}" class="c-{navApp.color}" data-app-link="{navApp.installedAppId}" data-testid="nav-app-link"><i class="dot" aria-hidden="true"></i>{navApp.name}</a>
+            {/for}
+        </div>
+        {/if}
+        <div class="navextra">
+            {#if !isAdmin}<a href="/ui/user/app-store" data-testid="app-store-link">{msg:layoutNavAppStoreTitle()}</a>{/if}
+            {#if isDataImport}<a href="/ui/user/imports" data-testid="imports-nav-link">{user:userImportsTitle()}</a>{/if}
+            {#if isDeveloper}<a href="/ui/developer/dashboard" data-testid="developer-dashboard-link">{user:userDevelopmentLinkLabel()}</a>{/if}
+            {#if isAdmin || isMonitoring}<a href="/health" data-testid="technical-menu">{msg:layoutNavTechnicalTitle()}</a>{/if}
+        </div>
+    </nav>
+    {/if}
+    <main>
+        {#insert content /}
+    </main>
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-testid="sheet"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" data-testid="toast"></div>
+    <script type="application/json" id="shell-texts">{
+        "close": "{ui:uiSheetClose()}", "pickerTitle": "{ui:uiPickerTitle()}", "search": "{ui:uiPickerSearch()}", "nothingFound": "{ui:uiPickerEmpty()}",
+        "noApps": "{ui:uiPickerNoApps()}", "saved": "{ui:uiSaved()}", "deleted": "{ui:uiDeleted()}", "undo": "{ui:uiUndo()}", "networkError": "{msg:commonNetworkError()}"
+    }</script>
+    <script src="/shell.js?v={assetVersion}"></script>
+    {#if !embed}
+    <script>
+        (function () {
+            var path = window.location.pathname;
+            var tab = path.indexOf('/reports') >= 0 ? 'reports'
+                : (path === '/ui/user/dashboard' ? 'home' : (path.indexOf('/ui/user/apps/') === 0 ? null : 'more'));
+            var current = tab ? document.querySelector('nav.tabs > [data-tab="' + tab + '"]') : null;
+            if (current) { current.setAttribute('aria-current', 'page'); }
+            var match = path.match(/^\/ui\/user\/apps\/([^/]+)/);
+            var app = match ? document.querySelector('[data-app-link="' + match[1] + '"]') : null;
+            if (app) { app.setAttribute('aria-current', 'page'); }
+        })();
+    </script>
+    <script src="/sw-register.js?v={assetVersion}"></script>
+    <script src="/notification-badge.js?v={assetVersion}"></script>
+    {/if}
+    {#insert scripts}{/insert}
+</body>
+</html>

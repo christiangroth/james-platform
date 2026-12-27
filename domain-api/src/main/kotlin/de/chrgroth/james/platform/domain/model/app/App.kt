@@ -16,7 +16,11 @@ data class App(
   val status: AppStatus,
   val createdAt: Instant,
   val updatedAt: Instant,
-)
+  /** Picked accent color, `null` when the developer has not picked one (see [effectiveColor]). */
+  val color: AppColor? = null,
+) {
+  val effectiveColor: AppColor get() = color ?: AppColor.defaultFor(id)
+}
 
 enum class AppStatus {
   ACTIVE,
