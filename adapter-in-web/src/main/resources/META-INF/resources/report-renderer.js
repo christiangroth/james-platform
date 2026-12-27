@@ -193,8 +193,17 @@ var JamesReports = (function (global) {
         head.appendChild(headRow);
         table.appendChild(head);
         var body = el('tbody');
-        rows.forEach(function (row) {
+        var rowIds = panel.rowIds || [];
+        rows.forEach(function (row, rowIndex) {
             var tr = el('tr');
+            // rows showing an object open it when the page offers that (texts.onRowOpen), e.g. the edit sheet on the user's report page
+            if (rowIds[rowIndex] && texts.onRowOpen) {
+                tr.className = 'app-clickable-row';
+                tr.setAttribute('data-object-id', rowIds[rowIndex]);
+                tr.tabIndex = 0;
+                tr.addEventListener('click', function () { texts.onRowOpen(rowIds[rowIndex]); });
+                tr.addEventListener('keydown', function (event) { if (event.key === 'Enter') { texts.onRowOpen(rowIds[rowIndex]); } });
+            }
             row.forEach(function (cell, index) {
                 var column = columns[index] || {};
                 tr.appendChild(el('td', NUMERIC_TYPES[column.type] ? 'text-end text-nowrap' : '', cell.text));
@@ -283,6 +292,33 @@ var JamesReports = (function (global) {
     var numberFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 
     /**
+     * On pages of the user layout (shell.css defines --accent) charts take the page colors in light and dark mode: accent first, muted axes, no own
+     * background. Other pages keep the ECharts defaults.
+     */
+    function themed(option) {
+        var style = global.getComputedStyle ? global.getComputedStyle(document.documentElement) : null;
+        var accent = style ? style.getPropertyValue('--accent').trim() : '';
+        if (!accent) return option;
+        var muted = style.getPropertyValue('--muted').trim();
+        var line = style.getPropertyValue('--line').trim();
+        var text = style.getPropertyValue('--text').trim();
+        option.backgroundColor = 'transparent';
+        option.color = [accent, style.getPropertyValue('--app-TEAL').trim(), style.getPropertyValue('--app-BLUE').trim(), style.getPropertyValue('--app-AMBER').trim(),
+            style.getPropertyValue('--app-PURPLE').trim(), style.getPropertyValue('--app-GREEN').trim(), muted];
+        option.textStyle = { color: muted, fontFamily: 'inherit' };
+        ['xAxis', 'yAxis'].forEach(function (key) {
+            [].concat(option[key] || []).forEach(function (axis) {
+                axis.axisLabel = Object.assign({ color: muted }, axis.axisLabel);
+                axis.axisLine = Object.assign({}, axis.axisLine, { lineStyle: { color: line } });
+                axis.splitLine = Object.assign({}, axis.splitLine, { lineStyle: { color: line } });
+                axis.nameTextStyle = { color: muted };
+            });
+        });
+        if (option.legend) [].concat(option.legend).forEach(function (legend) { legend.textStyle = { color: text }; });
+        return option;
+    }
+
+    /**
      * Apache ECharts adapter (loaded only on report pages, vendored as webjar). It maps the renderer-neutral chart spec built by the server
      * (ChartPanelSpec: xAxis { type: category|time, categories }, yAxes [{ position, unit }], series [{ name, style, yAxis, points: [{ x, y,
      * text }] }], stack, zoom, horizontal) to an ECharts option; no other code knows the chart library.
@@ -296,7 +332,7 @@ var JamesReports = (function (global) {
             if (!this.available()) throw new Error('ECharts is not loaded');
             var dark = document.documentElement.getAttribute('data-theme') !== 'light';
             var chart = global.echarts.init(container, dark ? 'dark' : null, { renderer: 'canvas' });
-            chart.setOption(optionFor(spec || {}));
+            chart.setOption(themed(optionFor(spec || {})));
             // Also covers charts in hidden tabs: they get their size once the tab is shown.
             var observer = typeof global.ResizeObserver !== 'undefined' ? new global.ResizeObserver(function () { chart.resize(); }) : null;
             var onResize = function () { chart.resize(); };

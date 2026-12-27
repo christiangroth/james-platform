@@ -55,6 +55,8 @@ data class ApiReportPanelDto(
   val rows: List<List<ApiReportCellDto>>? = null,
   val totalRows: Int? = null,
   val truncated: Boolean? = null,
+  /** Table panels: per row the id of the shown object (null for aggregated rows); omitted when no row has one. */
+  val rowIds: List<String?>? = null,
   val markdown: String? = null,
   // Explicit names: Jackson would derive "xaxis"/"yaxes" from the getters getXAxis()/getYAxes().
   @get:JsonProperty("xAxis") val xAxis: ApiChartXAxisDto? = null,
@@ -197,6 +199,7 @@ object ApiReportDtoMapper {
       rows = panel.rows.map { row -> row.map { ApiReportCellDto(it.value, it.text) } },
       totalRows = panel.totalRows,
       truncated = panel.truncated,
+      rowIds = panel.rowIds.takeIf { ids -> ids.any { it != null } },
     )
     is TextPanelSpec -> ApiReportPanelDto(type = panel.type.key, title = panel.title, markdown = panel.markdown)
     is ChartPanelSpec -> ApiReportPanelDto(

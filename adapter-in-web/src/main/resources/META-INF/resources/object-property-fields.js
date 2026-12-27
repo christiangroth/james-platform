@@ -405,9 +405,11 @@ document.addEventListener('click', function (e) {
     if (!button) return;
     var input = button.closest('.input-group').querySelector('input');
     if (!input) return;
-    var step = parseFloat(input.step);
-    if (!step) return;
-    var decimals = (input.step.split('.')[1] || '').length;
+    // input hints (data-step) only change the increment of the buttons, the HTML step attribute stays the validation constraint
+    var stepText = button.getAttribute('data-step') || input.step;
+    var step = parseFloat(stepText);
+    if (!step) { step = 1; stepText = '1'; }
+    var decimals = (String(stepText).split('.')[1] || '').length;
     var current = parseFloat(input.value);
     if (isNaN(current)) current = 0;
     var next = button.classList.contains('number-step-up') ? current + step : current - step;

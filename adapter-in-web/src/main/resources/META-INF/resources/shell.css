@@ -347,3 +347,40 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 .embed form > .d-flex:last-child .btn[type="submit"] { flex: 1; min-height: 52px; font-size: 17px; }
 .embed form > .d-flex:last-child > .d-flex { flex: 1; justify-content: flex-end; }
 .embed [data-testid="cancel-button"], .embed [data-testid="edit-cancel-button"] { display: none; }
+
+/* capture form: one-tap values, prominent (hero) fields first */
+.opts { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.opts::-webkit-scrollbar { display: none; }
+.opts .chip { border: 1px solid var(--line); background: var(--surface); }
+.opts .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+#createDataForm { display: flex; flex-direction: column; }
+#createDataForm > .hero { order: -1; background: var(--sunk); border-radius: 14px; padding: 10px 10px 12px; }
+#createDataForm > input[type="hidden"] { order: -2; }
+.hero .form-label { text-align: center; }
+.hero input[type="number"], .hero .unit-display-input { font-size: 30px; font-weight: 700; text-align: center; min-height: 58px; background: var(--surface); }
+.hero .input-group > .number-step-down, .hero .input-group > .number-step-up { min-width: 56px; font-size: 26px; }
+.hero .opts { justify-content: center; }
+
+/* report page: big number, calm panels, entries as a list */
+#report-view { margin-top: 10px; }
+#report-view .report-tab > .row { gap: 0 28px; margin-bottom: 8px !important; }
+#report-view .report-tab > .row > [class*="col-"] { flex: 1 1 100%; }
+@media (min-width: 1024px) { #report-view .report-tab > .row > [class*="col-"] { flex: 1 1 calc(50% - 28px); } }
+#report-view .card[data-testid="report-panel"] { background: none; border: 0; border-radius: 0; padding: 14px 0 !important; border-top: 1px solid var(--line); }
+#report-view .report-tab > .row:first-child [data-testid="report-panel"] { border-top: 0; }
+#report-view [data-testid="report-panel"] > h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+#report-view [data-panel-type="stat"] > h3 { font-size: 14px; font-weight: 500; margin-bottom: 0; }
+#report-view [data-testid="report-stat-value"] { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { #report-view [data-testid="report-stat-value"] { font-size: 56px; } }
+#report-view .row:has(> [class*="col-"] + [class*="col-"]) [data-testid="report-stat-value"] { font-size: 26px; }
+#report-view [data-testid="report-stat-comparison"], #report-view [data-testid="report-stat-goal"] + div { font-size: 14px; color: var(--muted); margin-top: 6px; }
+#report-view [data-testid="report-stat-comparison"] .fw-semibold { color: var(--text); }
+#report-view .progress { height: 6px !important; border-radius: 3px; background: var(--sunk); overflow: hidden; margin-top: 10px; max-width: 420px; }
+#report-view .progress-bar { height: 100%; background: var(--done); }
+#report-view .report-chart { min-height: 240px; }
+#report-view .table th { border-bottom: 1px solid var(--line); }
+#report-view .table td { padding: 12px 8px; }
+#report-view .table tr.app-clickable-row:hover td { background: var(--sunk); }
+#report-view .text-end { text-align: right; }
+#report-view .nav-tabs { margin: 0 0 6px; }
+#report-view [data-testid="report-panel-error"] { font-size: 14px; }

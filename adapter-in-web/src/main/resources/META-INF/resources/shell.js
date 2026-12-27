@@ -499,6 +499,38 @@
         deleteWithUndo: deleteWithUndo
     };
 
+    // ---- capture form: one-tap values and the prominent (hero) field ----------------------------------------------------------------------
+
+    doc.addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-quick-value]');
+        if (!chip) { return; }
+        var field = chip.closest('[data-testid="property-field"]');
+        var target = field ? field.querySelector('[name^="prop_"]') : null;
+        if (!target) { return; }
+        if (target.type === 'checkbox') {
+            target.checked = chip.getAttribute('data-quick-value') === 'true';
+        } else {
+            target.value = chip.getAttribute('data-quick-value');
+        }
+        if (global.resyncUnitFields && target.classList.contains('unit-hidden-value')) { global.resyncUnitFields(field); }
+        field.querySelectorAll('[data-quick-value]').forEach(function (other) { other.setAttribute('aria-pressed', other === chip ? 'true' : 'false'); });
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    // Without a field marked as hero, the first number field of a create form is shown large.
+    function markHero() {
+        var form = $('createDataForm');
+        if (!form || form.querySelector('.hero')) { return; }
+        var fields = form.querySelectorAll('[data-testid="property-field"]');
+        for (var i = 0; i < fields.length; i++) {
+            if (fields[i].querySelector('input[type="number"]')) {
+                fields[i].classList.add('hero');
+                return;
+            }
+        }
+    }
+
     // ---- init ---------------------------------------------------------------------------------------------------------------------------
 
     function init() {
@@ -538,6 +570,7 @@
                 try { localStorage.setItem('theme', theme); } catch (e) { /* theme still applies for this page */ }
             });
         }
+        markHero();
         pendingToast();
     }
 

@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.out.mongodb
 
+import com.mongodb.client.model.Sorts
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.ReplaceOptions
 import de.chrgroth.james.platform.domain.model.app.AppData
@@ -50,6 +51,16 @@ class AppDataRepositoryAdapter(
   override fun findAll(): List<AppData> =
     mongoQueryMetrics.timed("app_data.findAll") {
       appDataDocumentRepository.listAll().map { it.toDomain() }
+    }
+
+  override fun findLatestByInstalledAppIdAndEntityType(installedAppId: InstalledAppId, entityType: EntityDefinitionId): AppData? =
+    mongoQueryMetrics.timed("app_data.findLatestByInstalledAppIdAndEntityType") {
+      appDataDocumentRepository.mongoCollection()
+        .find(Filters.and(Filters.eq(INSTALLED_APP_ID_FIELD, installedAppId.value), Filters.eq(ENTITY_TYPE_FIELD, entityType.value)))
+        .sort(Sorts.descending(CREATED_AT_FIELD))
+        .limit(1)
+        .firstOrNull()
+        ?.toDomain()
     }
 
   override fun findById(id: AppDataId): AppData? =
@@ -135,5 +146,6 @@ class AppDataRepositoryAdapter(
     internal const val ID_FIELD = "_id"
     internal const val INSTALLED_APP_ID_FIELD = "installedAppId"
     internal const val ENTITY_TYPE_FIELD = "entityType"
+    internal const val CREATED_AT_FIELD = "createdAt"
   }
 }

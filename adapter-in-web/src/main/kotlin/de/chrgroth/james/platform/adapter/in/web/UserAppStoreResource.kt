@@ -386,7 +386,8 @@ class UserAppStoreResource {
     if (entityDef.configuration) return@timed Response.seeOther(URI.create(settingsUrl(installedAppId))).build()
     val returnUrl = LocalReturnUrl.validated(returnUrlParam)
     val allData = lazy { appData.listAppData(userId, installedAppId).getOrNull().orEmpty() }
-    val computedSmartDefaults = smartDefaultsFor(userId, info, entityDef, allData = allData)
+    // "like last time": values of the latest object of the entity for properties without own default (one indexed query)
+    val computedSmartDefaults = appData.prefillValues(info.installedApp, entityDef) + smartDefaultsFor(userId, info, entityDef, allData = allData)
     val referenceOptions = computeReferenceOptions(allData, info.installedVersion.entityDefinitions, entityDef)
     // a REF smart default (e.g. last(schuhe)) is an object id: the lookup field shows the referenced object's text for it
     val lookups = referenceLookupForms(allData, info.installedVersion.entityDefinitions, entityDef, currentData = computedSmartDefaults)
@@ -465,7 +466,7 @@ class UserAppStoreResource {
     )
     val entityDef = info.installedVersion.entityDefinitions.find { it.id.value == entityId }
       ?: return@timed Response.ok(emptyMap<String, String>()).build()
-    val computedSmartDefaults = smartDefaultsFor(userId, info, entityDef)
+    val computedSmartDefaults = appData.prefillValues(info.installedApp, entityDef) + smartDefaultsFor(userId, info, entityDef)
     val defaults = entityDef.properties
       .filter { it.type.supportsDefault() || it.smartDefault != null }
       .mapNotNull { property -> (property.default ?: computedSmartDefaults[property.id.value])?.let { property.id.value to it } }

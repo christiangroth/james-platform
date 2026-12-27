@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.domain.model.app.PropertyInputHints
 import de.chrgroth.james.platform.domain.port.`in`.app.NavigationApp
 import de.chrgroth.james.platform.domain.model.app.AppColor
 import de.chrgroth.james.platform.domain.model.app.App
@@ -59,6 +60,7 @@ import io.quarkus.qute.TemplateData
 @TemplateData(target = AppVersion::class)
 @TemplateData(target = EntityDefinition::class)
 @TemplateData(target = Property::class)
+@TemplateData(target = PropertyInputHints::class)
 @TemplateData(target = ComputedProperty::class)
 @TemplateData(target = SortCriteria::class)
 @TemplateData(target = Report::class)

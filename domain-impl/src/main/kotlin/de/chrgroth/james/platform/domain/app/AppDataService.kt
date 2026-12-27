@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.app
 
+import de.chrgroth.james.platform.domain.model.app.PropertyConstraint
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
@@ -49,6 +50,16 @@ class AppDataService(
   private val propertyConstraint: PropertyConstraintPort,
   private val aggregationInlineUpdate: AggregationInlineUpdateService,
 ) : AppDataPort {
+
+  override fun prefillValues(installedApp: InstalledApp, entity: EntityDefinition): Map<String, String> {
+    val candidates = entity.properties.filter { it.isPrefillCandidate() }
+    if (candidates.isEmpty()) return emptyMap()
+    val latest = appDataRepository.findLatestByInstalledAppIdAndEntityType(installedApp.id, entity.id) ?: return emptyMap()
+    return candidates.mapNotNull { property -> latest.data[property.id.value]?.takeIf { it.isNotBlank() }?.let { property.id.value to it } }.toMap()
+  }
+
+  private fun Property.isPrefillCandidate(): Boolean =
+    inputHints.prefill && default == null && smartDefault == null && type in PREFILL_TYPES && constraints.none { it is PropertyConstraint.UniqueKey }
 
   override fun createAppData(
     userId: String,
@@ -638,7 +649,10 @@ class AppDataService(
   private fun resolveAppVersion(installedApp: InstalledApp): AppVersion? =
     resolveInstalledAppVersion(installedApp, appVersionRepository)
 
-  companion object : KLogging()
+  companion object : KLogging() {
+    // date and time properties start from "now"/empty, lists and objects are not carried over
+    private val PREFILL_TYPES = setOf(PropertyType.LONG, PropertyType.DOUBLE, PropertyType.BOOLEAN, PropertyType.STRING, PropertyType.REF)
+  }
 }
 
 private data class PropertyReference(val referencingData: AppData, val property: Property)

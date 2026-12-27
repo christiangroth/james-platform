@@ -14,6 +14,9 @@ interface AppDataRepositoryPort {
 
   /** Returns every stored AppData object across all installed apps. Acceptable only for one-time startup migrations, never for request handling. */
   fun findAll(): List<AppData>
+
+  /** The most recently created object of [entityType] in the installation, or `null` (one indexed query, for the "like last time" prefill). */
+  fun findLatestByInstalledAppIdAndEntityType(installedAppId: InstalledAppId, entityType: EntityDefinitionId): AppData?
   fun findById(id: AppDataId): AppData?
   fun save(appData: AppData)
   fun delete(id: AppDataId)

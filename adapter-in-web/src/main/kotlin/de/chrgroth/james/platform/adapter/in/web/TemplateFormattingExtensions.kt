@@ -168,6 +168,10 @@ object TemplateFormattingExtensions {
    * Returns the configured Step constraint value for LONG/DOUBLE properties, or empty string if none is set.
    * Used to decide whether to show increment/decrement buttons.
    */
+  /** Increment of the -/+ buttons from the input hints (e.g. `250`, `0.5`), empty without one; it never becomes the HTML `step` (no validation effect). */
+  @JvmStatic
+  fun stepHint(property: Property): String = property.inputHints.step?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() }.orEmpty()
+
   @JvmStatic
   fun constraintStep(property: Property): String = when (property.type) {
     PropertyType.LONG -> constraintStepLong(property)

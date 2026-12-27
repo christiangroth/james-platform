@@ -565,6 +565,8 @@ data class TablePanelSpec(
   val totalRows: Int,
   /** True when rows were cut off by the platform's row cap (not by an explicit limit). */
   val truncated: Boolean,
+  /** Per row the id of the object of the installation it shows, `null` for rows without one (aggregated rows); lets the page open the object. */
+  val rowIds: List<String?> = emptyList(),
 ) : PanelSpec {
   override val type: ReportPanelType get() = ReportPanelType.TABLE
 }
