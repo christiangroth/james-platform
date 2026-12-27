@@ -26,6 +26,13 @@ class AppRepositoryAdapter(
       appDocumentRepository.findById(appId.value)?.toDomain()
     }
 
+  override fun findAllByIds(appIds: Collection<AppId>): List<App> {
+    if (appIds.isEmpty()) return emptyList()
+    return mongoQueryMetrics.timed("app.findAllByIds") {
+      appDocumentRepository.mongoCollection().find(Filters.`in`(ID_FIELD, appIds.map { it.value }.distinct())).map { it.toDomain() }.toList()
+    }
+  }
+
   override fun findByName(name: AppName): App? =
     mongoQueryMetrics.timed("app.findByName") {
       appDocumentRepository.find(NAME_FIELD, name.value).firstResult()?.toDomain()

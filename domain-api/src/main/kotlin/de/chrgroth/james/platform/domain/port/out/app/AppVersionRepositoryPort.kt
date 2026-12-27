@@ -3,15 +3,26 @@ package de.chrgroth.james.platform.domain.port.out.app
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppVersion
 import de.chrgroth.james.platform.domain.model.app.AppVersionId
+import de.chrgroth.james.platform.domain.model.app.AppVersionStatus
 import de.chrgroth.james.platform.domain.model.app.EntityDefinitionId
 import de.chrgroth.james.platform.domain.model.app.PropertyId
 import de.chrgroth.james.platform.domain.model.app.TimeGranularity
 import de.chrgroth.james.platform.domain.model.app.VersionNumber
+import java.time.Instant
 
 interface AppVersionRepositoryPort {
   fun findById(versionId: AppVersionId): AppVersion?
   fun findByAppIdAndVersionNumber(appId: AppId, versionNumber: VersionNumber): AppVersion?
   fun findAllByAppId(appId: AppId): List<AppVersion>
+
+  /** Loads several versions in one query; ids without a stored version are skipped. */
+  fun findAllByIds(versionIds: Collection<AppVersionId>): List<AppVersion>
+
+  /**
+   * Lists the identifying fields of every version of the given apps in one query, without entity definitions and reports, so callers can pick the
+   * versions they need (installed, latest published) and load only those with [findAllByIds].
+   */
+  fun findHeadersByAppIds(appIds: Collection<AppId>): List<AppVersionHeader>
   fun findAll(): List<AppVersion>
   fun findAllPublishedWithoutReleaseNotes(): List<AppVersion>
   fun delete(versionId: AppVersionId)
@@ -30,6 +41,15 @@ interface AppVersionRepositoryPort {
    */
   fun migrateDurationProperties(defaultGranularity: TimeGranularity): List<DurationPropertyLocation>
 }
+
+/** The identifying fields of an [AppVersion], see [AppVersionRepositoryPort.findHeadersByAppIds]. */
+data class AppVersionHeader(
+  val id: AppVersionId,
+  val appId: AppId,
+  val versionNumber: VersionNumber?,
+  val status: AppVersionStatus,
+  val createdAt: Instant,
+)
 
 /**
  * The location of a formerly `DURATION`-typed value within an entity's AppData, as found by [AppVersionRepositoryPort.migrateDurationProperties].

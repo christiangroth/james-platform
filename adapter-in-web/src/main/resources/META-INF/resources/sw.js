@@ -1,13 +1,66 @@
 // Service worker of the web app.
-// No fetch handler and no caching: all requests keep going straight to the server.
-// It shows web push notifications and opens the app when one is tapped.
+// It caches static assets so repeat visits do not download them again, shows web push notifications and opens the app when one is tapped.
+// Pages, API calls, SSE streams and everything that is not a static asset keep going straight to the server.
+
+var ASSET_CACHE = 'james-assets-v1';
 
 self.addEventListener('install', function () {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then(function (names) {
+        return Promise.all(names.filter(function (name) { return name !== ASSET_CACHE; }).map(function (name) { return caches.delete(name); }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+// Own scripts and styles are referenced with ?v=<asset version>, so a cached response for exactly that URL never goes stale (cache first).
+function isVersionedAsset(url) {
+  return url.searchParams.has('v') && /\.(?:js|mjs|css)$/.test(url.pathname);
+}
+
+// Library files (webjars, no version in the URL), images and fonts: answer from the cache and refresh it in the background.
+function isRevalidatedAsset(url) {
+  return url.pathname.indexOf('/webjars/') === 0 || /\.(?:png|svg|ico|woff2?)$/.test(url.pathname);
+}
+
+// Drop entries of the same file with another ?v=, so the cache does not grow with every release.
+function pruneOtherVersions(cache, url) {
+  return cache.keys().then(function (requests) {
+    return Promise.all(requests.filter(function (request) {
+      var cached = new URL(request.url);
+      return cached.pathname === url.pathname && cached.search !== url.search;
+    }).map(function (request) { return cache.delete(request); }));
+  });
+}
+
+self.addEventListener('fetch', function (event) {
+  var request = event.request;
+  if (request.method !== 'GET') return;
+  var url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
+  var versioned = isVersionedAsset(url);
+  if (!versioned && !isRevalidatedAsset(url)) return;
+
+  event.respondWith(caches.open(ASSET_CACHE).then(function (cache) {
+    return cache.match(request).then(function (cached) {
+      var fromNetwork = fetch(request).then(function (response) {
+        if (response.ok && response.type === 'basic') {
+          var stored = cache.put(request, response.clone());
+          if (versioned) stored = stored.then(function () { return pruneOtherVersions(cache, url); });
+          event.waitUntil(stored.catch(function () {}));
+        }
+        return response;
+      });
+      if (!cached) return fromNetwork;
+      if (!versioned) event.waitUntil(fromNetwork.catch(function () {}));
+      return cached;
+    });
+  }));
 });
 
 self.addEventListener('push', function (event) {
@@ -19,7 +72,7 @@ self.addEventListener('push', function (event) {
   }
   var url = data.id ? '/ui/notifications/' + encodeURIComponent(data.id) + '/open' : (data.link || '/ui/notifications');
   var tasks = [
-    self.registration.showNotification(data.title || '__PROJECT_NAME__', {
+    self.registration.showNotification(data.title || 'James', {
       body: data.body || '',
       tag: data.tag || undefined,
       icon: '/icon-192.png',

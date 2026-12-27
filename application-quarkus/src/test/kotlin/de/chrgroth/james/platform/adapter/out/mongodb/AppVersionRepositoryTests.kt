@@ -15,6 +15,8 @@ import de.chrgroth.james.platform.domain.model.app.PropertyType
 import de.chrgroth.james.platform.domain.model.app.PropertyUnit
 import de.chrgroth.james.platform.domain.model.app.TimeGranularity
 import de.chrgroth.james.platform.domain.model.app.UnitFamily
+import de.chrgroth.james.platform.domain.model.app.VersionNumber
+import de.chrgroth.james.platform.domain.port.out.app.AppVersionHeader
 import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
 import io.quarkus.test.junit.QuarkusTest
 import jakarta.inject.Inject
@@ -73,6 +75,40 @@ class AppVersionRepositoryTests {
 
     val loadedLevel5 = loadedLevel4.nestedProperties.single()
     assertThat(loadedLevel5).isEqualTo(level5)
+  }
+
+  @Test
+  fun `findHeadersByAppIds and findAllByIds load several versions in one query each`() {
+    val appA = AppId(UUID.randomUUID().toString())
+    val appB = AppId(UUID.randomUUID().toString())
+    val other = AppId(UUID.randomUUID().toString())
+    val createdAt = Instant.parse("2026-12-01T10:00:00Z")
+    fun version(appId: AppId, number: String?, status: AppVersionStatus) = AppVersion(
+      id = AppVersionId(UUID.randomUUID().toString()),
+      appId = appId,
+      versionNumber = number?.let { VersionNumber(it) },
+      releaseNotes = null,
+      entityDefinitions = listOf(EntityDefinition(id = EntityDefinitionId("e"), name = "E", properties = emptyList())),
+      reports = emptyList(),
+      status = status,
+      createdAt = createdAt,
+    )
+    val a1 = version(appA, "1.0.0", AppVersionStatus.PUBLISHED)
+    val aDraft = version(appA, null, AppVersionStatus.DRAFT)
+    val b1 = version(appB, "1.0.0", AppVersionStatus.PUBLISHED)
+    val o1 = version(other, "1.0.0", AppVersionStatus.PUBLISHED)
+    listOf(a1, aDraft, b1, o1).forEach { appVersionRepository.save(it) }
+
+    val headers = appVersionRepository.findHeadersByAppIds(listOf(appA, appB))
+
+    assertThat(headers).containsExactlyInAnyOrder(
+      AppVersionHeader(a1.id, appA, VersionNumber("1.0.0"), AppVersionStatus.PUBLISHED, createdAt),
+      AppVersionHeader(aDraft.id, appA, null, AppVersionStatus.DRAFT, createdAt),
+      AppVersionHeader(b1.id, appB, VersionNumber("1.0.0"), AppVersionStatus.PUBLISHED, createdAt),
+    )
+    assertThat(appVersionRepository.findAllByIds(listOf(a1.id, b1.id, AppVersionId("missing"))).map { it.id }).containsExactlyInAnyOrder(a1.id, b1.id)
+    assertThat(appVersionRepository.findAllByIds(emptyList())).isEmpty()
+    assertThat(appVersionRepository.findHeadersByAppIds(emptyList())).isEmpty()
   }
 
   /** A version stored before ADR 0029, with Kotlin scripts on a computed property, a smart default and the entity (migration script). */

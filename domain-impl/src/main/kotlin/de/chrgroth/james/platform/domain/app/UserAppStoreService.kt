@@ -8,6 +8,7 @@ import de.chrgroth.james.platform.domain.error.UserAppStoreError
 import de.chrgroth.james.platform.domain.model.app.AggregationDefinitionId
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppStatus
+import de.chrgroth.james.platform.domain.model.app.AppVersionId
 import de.chrgroth.james.platform.domain.model.app.AppVersionStatus
 import de.chrgroth.james.platform.domain.model.app.InstalledApp
 import de.chrgroth.james.platform.domain.model.app.InstalledAppId
@@ -21,6 +22,7 @@ import de.chrgroth.james.platform.domain.port.`in`.app.PublishedAppInfo
 import de.chrgroth.james.platform.domain.port.`in`.app.UserAppStorePort
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.AppRepositoryPort
+import de.chrgroth.james.platform.domain.port.out.app.AppVersionHeader
 import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.InstalledAppRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.infra.OutboxPort
@@ -50,15 +52,28 @@ class UserAppStoreService(
       .filter { it.status == AppVersionStatus.PUBLISHED }
       .maxByOrNull { it.createdAt }
 
+  private fun latestPublishedVersionIds(headers: List<AppVersionHeader>): Map<AppId, AppVersionId> =
+    headers
+      .filter { it.status == AppVersionStatus.PUBLISHED }
+      .groupBy { it.appId }
+      .mapValues { (_, appHeaders) -> appHeaders.maxBy { it.createdAt }.id }
+
   override fun listAllPublishedApps(): List<PublishedAppInfo> {
     val apps = appRepository.findAll().filter { it.status == AppStatus.ACTIVE }
+    if (apps.isEmpty()) return emptyList()
+    // Fixed number of queries instead of loading every version of every app: headers first, then only the latest published versions.
+    val latestIds = latestPublishedVersionIds(appVersionRepository.findHeadersByAppIds(apps.map { it.id }))
+    val versionsById = appVersionRepository.findAllByIds(latestIds.values).associateBy { it.id }
+    // Usually one developer owns all apps: look each one up only once.
+    val developerNames = mutableMapOf<String, String>()
     return apps.mapNotNull { app ->
-      val latestVersion = latestPublishedVersion(app.id)
-      latestVersion?.let {
+      latestIds[app.id]?.let { versionsById[it] }?.let {
         PublishedAppInfo(
           appId = app.id.value,
           appName = app.name.value,
-          developerName = userRepository.findById(UserId(app.developerId))?.username?.value ?: app.developerId,
+          developerName = developerNames.getOrPut(app.developerId) {
+            userRepository.findById(UserId(app.developerId))?.username?.value ?: app.developerId
+          },
           latestVersion = it,
         )
       }
@@ -90,10 +105,25 @@ class UserAppStoreService(
   override fun getInstalledApps(userId: String): List<InstalledAppInfo> {
     // Test installations are excluded from this normal User-facing listing.
     val installed = installedAppRepository.findAllByUserId(userId).filter { !it.isTest }
+    if (installed.isEmpty()) return emptyList()
+    // The dashboard lists every installed app: load apps, version headers and only the needed versions in four queries in total,
+    // instead of several queries per app (each one costs a database round trip).
+    val appIds = installed.map { it.appId }.distinct()
+    val appsById = appRepository.findAllByIds(appIds).associateBy { it.id }
+    val headers = appVersionRepository.findHeadersByAppIds(appIds)
+    val latestIds = latestPublishedVersionIds(headers)
+    // Same resolution order as resolveInstalledAppVersion: pinned version id first, then the installed version number.
+    val installedCandidates = installed.associate { installedApp ->
+      installedApp.id to listOfNotNull(
+        installedApp.installedVersionId,
+        headers.firstOrNull { it.appId == installedApp.appId && it.versionNumber == installedApp.installedVersionNumber }?.id,
+      )
+    }
+    val versionsById = appVersionRepository.findAllByIds((latestIds.values + installedCandidates.values.flatten()).toSet()).associateBy { it.id }
     return installed.mapNotNull { installedApp ->
-      val app = appRepository.findById(installedApp.appId) ?: return@mapNotNull null
-      val installedVersion = resolveInstalledAppVersion(installedApp, appVersionRepository) ?: return@mapNotNull null
-      val latestVersion = latestPublishedVersion(installedApp.appId) ?: installedVersion
+      val app = appsById[installedApp.appId] ?: return@mapNotNull null
+      val installedVersion = installedCandidates.getValue(installedApp.id).firstNotNullOfOrNull { versionsById[it] } ?: return@mapNotNull null
+      val latestVersion = latestIds[installedApp.appId]?.let { versionsById[it] } ?: installedVersion
       InstalledAppInfo(
         installedApp = installedApp,
         installedAppId = installedApp.id.value,
