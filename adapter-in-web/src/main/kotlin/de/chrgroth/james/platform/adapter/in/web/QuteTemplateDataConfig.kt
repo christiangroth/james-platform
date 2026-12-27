@@ -127,4 +127,6 @@ import io.quarkus.qute.TemplateData
 @TemplateData(target = ApiTokenRow::class)
 @TemplateData(target = ApiTokenScopeOption::class)
 @TemplateData(target = ApiTokenAppOption::class)
+@TemplateData(target = PageNav::class)
+@TemplateData(target = NavLink::class)
 class QuteTemplateDataConfig
