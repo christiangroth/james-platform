@@ -3,48 +3,63 @@
     {#title}{msg:commonAppName()} – {app.name} {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}{#if selectedEntity != null} – {selectedEntity.name}{#else if selectedReport != null} – {selectedReport.name}{/if}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/developer/dashboard" class="breadcrumb-link" data-testid="breadcrumb-developer">{developer:developerBreadcrumbDevelopment()}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{app.name}</a></li>
+        {#if selectedEntity != null}
+        {#if isNestedLevel && breadcrumb.size > 1}
+        {#for segment in breadcrumb}{#if segment_count.plus(1) == breadcrumb.size}<a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}?path={segment.path}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{segment.name}</a>{/if}{/for}
+        {#else if isNestedLevel}
+        <a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{selectedEntity.name}</a>
+        {#else}
+        <a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a>
+        {/if}
+        {#else if selectedReport != null}
+        <a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a>
+        {#else}
+        <a href="/ui/developer/apps/{app.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{app.name}</a>
+        {/if}
+        <div class="head c-{app.effectiveColor.name}">
+            <div class="t">
+                <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name}{#if selectedEntity != null || selectedReport != null} · {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}{#else if !isDraft} · <span data-testid="version-created-at">{version.createdAt.formatted}</span>{/if}</small>
                 {#if selectedEntity != null}
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="breadcrumb-link" data-testid="breadcrumb-version">{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a></li>
-                {#if isNestedLevel}
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}" class="breadcrumb-link" data-testid="breadcrumb-entity">{selectedEntity.name}</a></li>
-                {#for segment in breadcrumb}
-                {#if segment_hasNext}
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}?path={segment.path}" class="breadcrumb-link" data-testid="breadcrumb-nested-{segment.id}">{segment.name}</a></li>
-                {#else}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-nested-{segment.id}">{segment.name}</li>
-                {/if}
-                {/for}
-                {#else}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-entity">{selectedEntity.name}</li>
-                {/if}
+                <h1 data-testid="entity-title">{#if isNestedLevel}{#for segment in breadcrumb}{#if !segment_hasNext}{segment.name}{/if}{/for}{#else}{selectedEntity.name}{/if}</h1>
                 {#else if selectedReport != null}
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="breadcrumb-link" data-testid="breadcrumb-version">{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-report">{selectedReport.name}</li>
+                <h1 data-testid="report-title">{selectedReport.name}</h1>
+                {#else if isDraft}
+                <h1 data-testid="version-title">{developer:developerDraftLabel()}</h1>
                 {#else}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-version">{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</li>
+                <h1 data-testid="version-number">{version.versionNumber}</h1>
                 {/if}
-            </ol>
-        </nav>
-
-        <div id="version-message" class="d-none mb-4" role="alert"></div>
-
-        {#if !isDraft}
-        <div class="d-flex align-items-center mb-4 gap-3 flex-wrap">
-            <div>
-                <h1 class="fs-4 fw-semibold mb-1" data-testid="version-number">{version.versionNumber}</h1>
-                <div class="app-section-label" data-testid="version-created-at">{version.createdAt.formatted}</div>
             </div>
+            {#if isDraft}
+            {#if selectedEntity == null && selectedReport == null}
+            <a class="act" href="/ui/developer/apps/{app.id}/versions/{version.id}/publish" aria-label="{developer:developerPublishVersionAriaLabel()}" data-testid="publish-version-button"><i class="bi bi-upload" aria-hidden="true"></i>{developer:developerPublishButton()}</a>
+            {/if}
+            <div class="dropdown">
+                <button type="button" class="x" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{ui:uiAppMore()}" title="{ui:uiAppMore()}" data-testid="editor-actions-button"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
+                <ul class="dropdown-menu">
+                    {#if selectedEntity != null}
+                    {#if !isNestedLevel && !selectedEntity.configuration}
+                    <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#generateTestDataModal" data-testid="open-generate-test-data-modal-button">{developer:developerGenerateTestDataAriaLabel()}</button></li>
+                    {/if}
+                    <li><button type="button" class="dropdown-item" style="color:var(--bad)" data-bs-toggle="modal" data-bs-target="#deleteEntityModal" data-entity-id="{selectedEntity.id}" data-testid="delete-entity-button">{msg:commonDelete()}</button></li>
+                    {#else if selectedReport != null}
+                    <li><button type="button" class="dropdown-item" style="color:var(--bad)" data-bs-toggle="modal" data-bs-target="#deleteReportModal" data-report-id="{selectedReport.id}" data-testid="delete-report-button">{msg:commonDelete()}</button></li>
+                    {#else}
+                    <li><button type="button" class="dropdown-item" style="color:var(--bad)" data-bs-toggle="modal" data-bs-target="#deleteDraftVersionModal" data-testid="delete-draft-version-button">{developer:developerDeleteDraftAriaLabel()}</button></li>
+                    {/if}
+                </ul>
+            </div>
+            {/if}
+        </div>
+        {#if selectedEntity != null}
+        <div class="d-flex gap-2 flex-wrap">
+            {#if selectedEntity.configuration}<span class="pill" data-testid="entity-heading-configuration-badge">{appConfig:appConfigEntityBadge()}</span>{/if}
+            <span class="pill app-badge-failed d-none breaking-change-badge" data-breaking-entity-id="{selectedEntity.id}" data-testid="entity-heading-breaking-change-badge">{developer:developerBreakingChangeBadge()}</span>
         </div>
         {/if}
 
         {#if !isDraft}
         {#if version.releaseNotes}
-        <div class="card app-card p-3 mb-4" data-testid="version-release-notes-card">
+        <div class="group p-3 mb-4" data-testid="version-release-notes-card">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <div class="app-section-label" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:.06em;">{developer:developerReleaseNotesLabel()}</div>
                 <button type="button" class="btn btn-sm btn-app-secondary" data-bs-toggle="modal" data-bs-target="#editReleaseNotesModal"
@@ -82,7 +97,7 @@
         <!-- Editor area -->
         {#if isDraft}
             {#if app.status.name != 'ACTIVE'}
-            <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-inactive-notice">
+            <div class="banner" role="alert" data-testid="app-inactive-notice">
                 <i class="bi bi-info-circle" aria-hidden="true"></i>
                 <span>{developer:developerAppInactiveEditingNotice()}</span>
             </div>
@@ -90,20 +105,8 @@
             <div class="{#if app.status.name != 'ACTIVE'}app-editor-disabled{/if}" data-testid="draft-editor-area">
             {#if selectedEntity != null}
             <!-- Entity Editor -->
-            <div class="card app-card p-4" data-testid="entity-editor">
-                <div class="d-flex align-items-center mb-3 gap-2">
-                    <h2 class="fs-5 fw-semibold mb-0">{developer:developerEntityHeading(selectedEntity.name)}</h2>
-                    <span class="badge app-badge-failed d-none ms-1 breaking-change-badge" data-breaking-entity-id="{selectedEntity.id}" data-testid="entity-heading-breaking-change-badge" style="font-size:0.7rem;">{developer:developerBreakingChangeBadge()}</span>
-                    {#if !isNestedLevel && !selectedEntity.configuration}
-                    <button type="button" class="btn btn-app-secondary btn-sm"
-                            data-bs-toggle="modal" data-bs-target="#generateTestDataModal"
-                            title="{developer:developerGenerateTestDataAriaLabel()}" aria-label="{developer:developerGenerateTestDataAriaLabel()}"
-                            data-testid="open-generate-test-data-modal-button">
-                        <i class="bi bi-magic" aria-hidden="true"></i>
-                    </button>
-                    {/if}
-                    {#btn-icon-delete testId="delete-entity-button" title=msg:commonDelete() extraClass="ms-auto" bsTarget="#deleteEntityModal" action="" entityId=selectedEntity.id propertyId="" reportId="" username="" /}
-                </div>
+            <div class="editor-block" data-testid="entity-editor">
+
 
                 {#if !isNestedLevel}
                 <!-- Display Text builder -->
@@ -161,7 +164,7 @@
                                 <td data-testid="migration-step-description">{step.description}</td>
                                 <td style="width:1%;white-space:nowrap;">
                                     {#if !step.valid}
-                                    <span class="badge app-badge-failed" style="font-size:0.7rem;" data-testid="migration-step-invalid-badge">{developerMigrationStep:developerMigrationStepInvalidBadge()}</span>
+                                    <span class="pill app-badge-failed" style="font-size:0.7rem;" data-testid="migration-step-invalid-badge">{developerMigrationStep:developerMigrationStepInvalidBadge()}</span>
                                     {/if}
                                 </td>
                             </tr>
@@ -202,7 +205,7 @@
                             <i class="bi bi-eye me-1" aria-hidden="true"></i>{developerMigrationStep:developerMigrationPreviewTriggerLabel()}
                         </button>
                         <div class="collapse mt-3" id="migrationPreviewPanel" data-entity-id="{selectedEntity.id}" data-testid="migration-preview-panel">
-                            <div class="card app-card p-3">
+                            <div class="group p-3">
                                 <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
                                     <div class="d-flex align-items-center gap-2">
                                         <button type="button" class="btn btn-app-secondary btn-sm" id="migrationPreviewPrevButton" disabled data-testid="migration-preview-prev-button">{user:userPreviousLabel()}</button>
@@ -279,7 +282,7 @@
                             <td class="drag-handle" style="cursor:grab;color:var(--color-text-muted);" title="{developer:developerDragToReorderTitle()}" data-testid="property-drag-handle">
                                 <i class="bi bi-grip-vertical" aria-hidden="true"></i>
                             </td>
-                            <td>{prop.name}<span class="badge app-badge-failed d-none ms-1 breaking-change-badge" data-breaking-property-id="{prop.id}" data-testid="property-breaking-change-badge-{prop.id}" style="font-size:0.7rem;">{developer:developerBreakingChangeBadge()}</span></td>
+                            <td>{prop.name}<span class="pill app-badge-failed d-none ms-1 breaking-change-badge" data-breaking-property-id="{prop.id}" data-testid="property-breaking-change-badge-{prop.id}" style="font-size:0.7rem;">{developer:developerBreakingChangeBadge()}</span></td>
                             <td>
                                 {#property-type-summary prop=prop version=version /}
                                 {#if prop.type.name == "LIST" && prop.listItemType}
@@ -306,7 +309,7 @@
                                 <code class="small" data-testid="property-smart-default-{prop.id}" title="{developer:developerColSmartDefault()}">{prop.smartDefault}</code>
                                 {/if}
                                 {#if prop.legacySmartDefaultScript}
-                                <span class="badge app-badge-warn" style="font-size:0.7rem;" data-testid="property-legacy-smart-default-{prop.id}" title="{developerExpression:developerLegacyScriptHint()} {prop.legacySmartDefaultScript}">{developerExpression:developerLegacyScriptBadge()}</span>
+                                <span class="pill app-badge-warn" style="font-size:0.7rem;" data-testid="property-legacy-smart-default-{prop.id}" title="{developerExpression:developerLegacyScriptHint()} {prop.legacySmartDefaultScript}">{developerExpression:developerLegacyScriptBadge()}</span>
                                 {/if}
                                 {#if !prop.defaultValue && !prop.smartDefault && !prop.legacySmartDefaultScript}
                                 <span class="app-section-label" style="font-size:0.75rem;">—</span>
@@ -320,7 +323,7 @@
                         {#for prop in removedProperties}
                         <tr data-testid="removed-property-row" style="opacity:0.6;">
                             <td></td>
-                            <td><span style="text-decoration:line-through;">{prop.name}</span><span class="badge app-badge-failed ms-1" style="font-size:0.7rem;">{developer:developerRemovedBadge()}</span></td>
+                            <td><span style="text-decoration:line-through;">{prop.name}</span><span class="pill app-badge-failed ms-1" style="font-size:0.7rem;">{developer:developerRemovedBadge()}</span></td>
                             <td>{#property-type-summary prop=prop version=publishedVersion /}</td>
                             <td><span class="app-section-label" style="font-size:0.75rem;">—</span></td>
                             <td><span class="app-section-label" style="font-size:0.75rem;">—</span></td>
@@ -373,7 +376,7 @@
                                 {#if cp.expression}
                                 <code class="small" data-testid="computed-property-expression-{cp.id}">{cp.expression}</code>
                                 {#else if cp.legacyScript}
-                                <span class="badge app-badge-warn" style="font-size:0.7rem;" data-testid="computed-property-legacy-script-{cp.id}" title="{developerExpression:developerLegacyScriptHint()} {cp.legacyScript}">{developerExpression:developerLegacyScriptBadge()}</span>
+                                <span class="pill app-badge-warn" style="font-size:0.7rem;" data-testid="computed-property-legacy-script-{cp.id}" title="{developerExpression:developerLegacyScriptHint()} {cp.legacyScript}">{developerExpression:developerLegacyScriptBadge()}</span>
                                 {#else}
                                 <span class="app-section-label" style="font-size:0.75rem;">—</span>
                                 {/if}
@@ -438,10 +441,8 @@
 
             {#else if selectedReport != null}
             <!-- Report Editor: name and YAML definition, validated on save (see arc42 "Reports") -->
-            <div class="card app-card p-4" data-testid="report-editor">
-                <div class="d-flex align-items-center mb-3 gap-2">
-                    <h2 class="fs-5 fw-semibold mb-0">{developer:developerReportHeading(selectedReport.name)}</h2>
-                </div>
+            <div class="editor-block" data-testid="report-editor">
+
 
                 <form id="updateReportForm" data-report-id="{selectedReport.id}">
                     <div class="mb-3">
@@ -457,13 +458,7 @@
                     <div id="reportErrors" class="d-none alert alert-danger py-2 px-3 mt-3" role="alert" data-testid="report-errors"
                          data-heading="{report:reportValidationErrorsHeading()}"></div>
                     <div class="d-flex justify-content-end gap-2 mt-3">
-                        <button type="button" class="btn btn-app-danger btn-sm"
-                                data-bs-toggle="modal" data-bs-target="#deleteReportModal"
-                                data-report-id="{selectedReport.id}"
-                                title="{msg:commonDelete()}" aria-label="{msg:commonDelete()}"
-                                data-testid="delete-report-button">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                        </button>
+
                         <button type="submit" class="btn btn-app-primary btn-sm" title="{msg:commonSave()}" aria-label="{msg:commonSave()}" data-testid="save-report-button">
                             <i class="bi bi-check-lg" aria-hidden="true"></i>
                         </button>
@@ -472,7 +467,7 @@
             </div>
 
             <!-- Report preview against a test installation of this draft -->
-            <div class="card app-card p-4 mt-4" data-testid="report-preview-card">
+            <div class="editor-block mt-4" data-testid="report-preview-card">
                 <div class="d-flex align-items-center mb-3 gap-2 flex-wrap">
                     <h2 class="fs-6 fw-semibold mb-0">{report:reportPreviewHeading()}</h2>
                     {#if !testInstallations.isEmpty}
@@ -537,7 +532,7 @@
                             <td class="drag-handle" style="cursor:grab;color:var(--color-text-muted);" title="{developer:developerDragToReorderTitle()}" data-testid="entity-drag-handle">
                                 <i class="bi bi-grip-vertical" aria-hidden="true"></i>
                             </td>
-                            <td><span data-testid="entity-name-link">{entity.name}</span>{#if entity.configuration}<span class="badge app-badge-muted ms-1" data-testid="entity-configuration-badge" style="font-size:0.7rem;">{appConfig:appConfigEntityBadge()}</span>{/if}<span class="badge app-badge-failed d-none ms-1 breaking-change-badge" data-breaking-entity-id="{entity.id}" data-testid="entity-breaking-change-badge-{entity.id}" style="font-size:0.7rem;">{developer:developerBreakingChangeBadge()}</span></td>
+                            <td><span data-testid="entity-name-link">{entity.name}</span>{#if entity.configuration}<span class="pill app-badge-muted ms-1" data-testid="entity-configuration-badge" style="font-size:0.7rem;">{appConfig:appConfigEntityBadge()}</span>{/if}<span class="pill app-badge-failed d-none ms-1 breaking-change-badge" data-breaking-entity-id="{entity.id}" data-testid="entity-breaking-change-badge-{entity.id}" style="font-size:0.7rem;">{developer:developerBreakingChangeBadge()}</span></td>
                             <td>
                                 {#if entity.properties.isEmpty}
                                 <span class="app-section-label" style="font-size:0.75rem;">{msg:commonNotAvailable()}</span>
@@ -553,7 +548,7 @@
                         {#for entity in removedEntities}
                         <tr data-testid="removed-entity-row" style="opacity:0.6;">
                             <td></td>
-                            <td><span style="text-decoration:line-through;">{entity.name}</span><span class="badge app-badge-failed ms-1" style="font-size:0.7rem;">{developer:developerRemovedBadge()}</span></td>
+                            <td><span style="text-decoration:line-through;">{entity.name}</span><span class="pill app-badge-failed ms-1" style="font-size:0.7rem;">{developer:developerRemovedBadge()}</span></td>
                             <td>
                                 {#if entity.properties.isEmpty}
                                 <span class="app-section-label" style="font-size:0.75rem;">{msg:commonNotAvailable()}</span>
@@ -597,20 +592,7 @@
                 </table>
                 </div>
                 {/if}
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <button type="button" class="btn btn-app-danger btn-sm"
-                            data-bs-toggle="modal" data-bs-target="#deleteDraftVersionModal"
-                            title="{developer:developerDeleteDraftAriaLabel()}" aria-label="{developer:developerDeleteDraftAriaLabel()}"
-                            data-testid="delete-draft-version-button">
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                    </button>
-                    <a class="btn btn-app-primary btn-sm"
-                            href="/ui/developer/apps/{app.id}/versions/{version.id}/publish"
-                            title="{developer:developerPublishVersionAriaLabel()}" aria-label="{developer:developerPublishVersionAriaLabel()}"
-                            data-testid="publish-version-button">
-                        <i class="bi bi-upload" aria-hidden="true"></i>
-                    </a>
-                </div>
+
             </div>
             {/if}
             </div>
@@ -1167,18 +1149,18 @@
                                    data-testid="display-text-input">
                         </div>
                         <div>
-                            <span class="badge app-badge-muted me-1" style="cursor:pointer;"
+                            <span class="pill app-badge-muted me-1" style="cursor:pointer;"
                                   data-action="insert-display-text-token"
                                   data-token-prop-id="id"
                                   data-testid="display-text-token-id">{developer:developerIdBadge()}</span>
                             {#for prop in selectedEntity.properties}
                             {#if !prop.nullable}
-                            <span class="badge app-badge-muted me-1" style="cursor:pointer;"
+                            <span class="pill app-badge-muted me-1" style="cursor:pointer;"
                                   data-action="insert-display-text-token"
                                   data-token-prop-id="{prop.name}"
                                   data-testid="display-text-token-prop">{prop.name}</span>
                             {#else}
-                            <span class="badge app-badge-muted me-1" style="cursor:pointer;"
+                            <span class="pill app-badge-muted me-1" style="cursor:pointer;"
                                   data-action="insert-display-text-token"
                                   data-token-prop-id="{prop.name}"
                                   data-token-expression="true"
@@ -1186,7 +1168,7 @@
                             {/if}
                             {/for}
                             {#for cp in selectedEntity.computedProperties}
-                            <span class="badge app-badge-muted me-1" style="cursor:pointer;"
+                            <span class="pill app-badge-muted me-1" style="cursor:pointer;"
                                   data-action="insert-display-text-token"
                                   data-token-prop-id="{cp.name}"
                                   data-token-expression="true"

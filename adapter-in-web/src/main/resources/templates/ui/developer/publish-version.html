@@ -3,27 +3,23 @@
     {#title}{msg:commonAppName()} – {app.name} – {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if} – {developer:developerPublishButton()}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/developer/dashboard" class="breadcrumb-link" data-testid="breadcrumb-developer">{developer:developerBreadcrumbDevelopment()}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{app.name}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="breadcrumb-link" data-testid="breadcrumb-version">{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-publish">{developer:developerPublishBreadcrumb()}</li>
-            </ol>
-        </nav>
+        <a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a>
+        <div class="head c-{app.effectiveColor.name}">
+            <div class="t">
+                <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name}</small>
+                <h1 data-testid="publish-version-title">{developer:developerPublishVersionTitle()}</h1>
+            </div>
+        </div>
 
         <div id="publishVersionMessage" class="d-none mb-4" role="alert"></div>
 
-        <div class="card app-card p-4" data-testid="publish-version-editor">
-            <h2 class="fs-5 fw-semibold mb-3" data-testid="publish-version-title">{developer:developerPublishVersionTitle()}</h2>
-
+        <div class="group p-3 p-md-4" data-testid="publish-version-editor">
             <form id="publishVersionForm">
                 <input type="hidden" name="bumpType" id="bumpTypeInput" value="">
                 <div id="version-bump-loading" class="text-center py-3 app-section-label">{developer:developerLoadingVersionInfo()}</div>
                 <div id="version-bump-content" class="d-none">
                     <div id="publish-no-changes" class="d-none">
-                        <div class="alert app-alert-success" role="alert" data-testid="no-changes-warning">
+                        <div class="banner" role="alert" data-testid="no-changes-warning">
                             {developer:developerNoChangesWarning()}
                         </div>
                     </div>
@@ -32,12 +28,12 @@
                             <p>{developer:developerFirstVersionText()} <strong id="first-version-label" data-testid="first-version-label"></strong>.</p>
                         </div>
                         <div id="publish-breaking" class="d-none">
-                            <div class="alert app-alert-danger" role="alert" data-testid="breaking-changes-warning">
-                                {developer:developerBreakingChangesText()} <strong id="breaking-version-label" data-testid="breaking-version-label"></strong>.
+                            <div class="banner err" role="alert" data-testid="breaking-changes-warning">
+                                <span>{developer:developerBreakingChangesText()} <strong id="breaking-version-label" data-testid="breaking-version-label"></strong>.</span>
                             </div>
                         </div>
                         <div id="publish-non-breaking" class="d-none">
-                            <p class="mb-3" style="color:var(--color-text-muted);">{developer:developerChooseReleaseTypeText()}</p>
+                            <p class="muted mb-3">{developer:developerChooseReleaseTypeText()}</p>
                             <div class="d-flex gap-2 mb-3">
                                 <button type="button" class="btn btn-app-secondary" id="publish-feature-btn" data-testid="publish-feature-button"></button>
                                 <button type="button" class="btn btn-app-secondary" id="publish-bugfix-btn" data-testid="publish-bugfix-button"></button>

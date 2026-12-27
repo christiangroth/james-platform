@@ -15,7 +15,7 @@
 }
 
 .workbench .head { padding-bottom: 14px; }
-.workbench .page-breadcrumb + .d-flex h1, .workbench h1.fs-4 { font-size: 24px; }
+.workbench h1.fs-4 { font-size: 24px; }
 .workbench .card.app-card + .card.app-card { margin-top: 14px; }
 .workbench pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .workbench code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; color: var(--color-code-text); }
@@ -125,7 +125,30 @@ a.app-wizard-link:hover { color: var(--text); }
 .text-warning { color: var(--warn); } .bg-nested { background: var(--sunk); } .tabular-nums { font-variant-numeric: tabular-nums; }
 .app-editor-disabled { opacity: .55; pointer-events: none; }
 .drag-handle { cursor: grab; touch-action: none; }
-.workbench [data-testid="apps-grid"] .app-card, .workbench [data-testid="new-app-tile"] { border-radius: 14px; }
-.workbench [data-testid="apps-grid"] a:hover .app-card { border-color: var(--muted); }
 .workbench .modal-body .table-responsive, .workbench .card .table-responsive { margin: 0 -2px; }
 .form-check { flex-wrap: wrap; } .form-check > .form-text { flex-basis: 100%; margin: 0 0 0 28px; }
+
+/* developer pages in the style of Mein Tag and the report page: head, lists, section heads, tables framed like lists */
+.workbench .head .act .i, .workbench .head .act .bi { width: 18px; height: 18px; }
+.workbench .head .dropdown { flex: none; align-self: center; }
+.workbench .head + .d-flex:has(.pill) { margin: 2px 4px 0; }
+.workbench .head + .d-flex:not(:has(.pill:not(.d-none))) { display: none !important; }
+.workbench .lede { margin: 0 0 4px; }
+.workbench .group:empty { display: none; }
+.workbench a.li:hover, .workbench .li > a.t:hover b { color: var(--accent); }
+.workbench .li .t span span { display: inline; }
+.workbench .sec [aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.workbench .editor-block h2.fs-5, .workbench .editor-block h2.fs-6, .workbench .editor-block h3.fs-6, .workbench [data-testid="version-editor-placeholder"] h2.fs-6 { font-size: 13px; font-weight: 600; color: var(--muted); }
+.workbench .editor-block > .mb-4, .workbench .editor-block > div > .mb-4 { margin-bottom: 24px; }
+.workbench :not(.card, .modal-body) > .table-responsive:has(> .app-table) { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 16px; }
+.workbench :not(.card, .modal-body) > .table-responsive > .app-table { margin: 0 !important; }
+.workbench :not(.card, .modal-body) > .table-responsive > .app-table :is(td, th):first-child { padding-left: 14px; }
+.workbench :not(.card, .modal-body) > .table-responsive > .app-table :is(td, th):last-child { padding-right: 14px; }
+.workbench .pill.diff-added { background: var(--diff-add-bg); color: var(--diff-add); }
+.workbench .pill.diff-removed { background: var(--diff-del-bg); color: var(--diff-del); }
+.workbench .pill.diff-modified { background: var(--diff-mod-bg); color: var(--diff-mod); }
+.workbench .diff-lines { margin: 0; padding: 8px 0; font-size: 13px; border-top: 1px solid var(--line); background: var(--sunk); overflow-x: auto; }
+.workbench .diff-lines span { display: block; padding: 1px 14px; color: var(--muted); }
+.workbench .diff-lines span.add { background: var(--diff-add-bg); color: var(--diff-add); }
+.workbench .diff-lines span.del { background: var(--diff-del-bg); color: var(--diff-del); }
+.workbench #reportPreviewInstallation { flex: 1 1 0; min-width: 0; max-width: 100%; }

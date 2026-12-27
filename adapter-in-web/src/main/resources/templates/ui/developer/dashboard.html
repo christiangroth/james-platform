@@ -5,48 +5,25 @@
     <div class="app-page-container workbench">
         <div class="head">
             <div class="t"><h1 data-testid="developer-title">{developer:developerBreadcrumbDevelopment()}</h1></div>
+            <button type="button" class="act" data-bs-toggle="modal" data-bs-target="#createAppModal" data-testid="new-app-tile"
+                    aria-label="{developer:developerDashboardNewAppAriaLabel()}"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>{developer:developerDashboardNewAppTile()}</button>
         </div>
 
         <div id="dashboard-message" class="d-none mb-4" role="alert"></div>
 
-        <div class="row g-3" data-testid="apps-grid">
-            <!-- New App tile (always first) -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <div class="card app-card p-3 h-100 d-flex flex-column align-items-center justify-content-center text-center"
-                     style="cursor:pointer; border-style:dashed !important;"
-                     data-bs-toggle="modal" data-bs-target="#createAppModal"
-                     data-testid="new-app-tile"
-                     role="button"
-                     aria-label="{developer:developerDashboardNewAppAriaLabel()}">
-                    <i class="bi bi-plus-lg mb-2" style="color:var(--color-text-muted);font-size:32px;" aria-hidden="true"></i>
-                    <div class="fw-semibold fs-6">{developer:developerDashboardNewAppTile()}</div>
-                </div>
-            </div>
-
-            <!-- Existing app tiles -->
+        <div class="group" data-testid="apps-grid">
             {#for appInfo in apps}
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <a href="/ui/developer/apps/{appInfo.app.id}" class="text-decoration-none" data-testid="app-tile" aria-label="{developer:developerDashboardOpenAppAriaLabel(appInfo.app.name)}">
-                    <div class="card app-card p-3 h-100 d-flex flex-column" style="cursor:pointer;">
-                        <div class="fw-semibold fs-6 mb-1" data-testid="app-name">{appInfo.app.name}</div>
-                        {#if appInfo.app.description}
-                        <div class="app-section-label text-truncate mb-2" data-testid="app-description">{appInfo.app.description}</div>
-                        {/if}
-                        <div class="mt-auto d-flex align-items-center gap-2 flex-wrap">
-                            {#if appInfo.app.status.name == 'INACTIVE'}
-                            <span class="badge app-badge-muted" data-testid="app-inactive-badge">{developer:developerAppStatusInactiveLabel()}</span>
-                            {/if}
-                            {#if appInfo.hasDraft}
-                            <span class="badge app-badge-processing" data-testid="app-draft-badge">{developer:developerDraftLabel()}</span>
-                            {/if}
-                            {#if appInfo.latestVersionNumber}
-                            <span class="app-section-label" style="font-size:0.75rem;" data-testid="app-latest-version">v{appInfo.latestVersionNumber}</span>
-                            <span class="app-section-label" style="font-size:0.75rem;" data-testid="app-latest-published-at">{appInfo.latestVersionPublishedAt.formatted}</span>
-                            {/if}
-                        </div>
-                    </div>
-                </a>
-            </div>
+            <a href="/ui/developer/apps/{appInfo.app.id}" class="li c-{appInfo.app.effectiveColor.name}" data-testid="app-tile" aria-label="{developer:developerDashboardOpenAppAriaLabel(appInfo.app.name)}">
+                {#app-icon icon=appInfo.app.effectiveIcon.name /}
+                <div class="t">
+                    <b data-testid="app-name">{appInfo.app.name}</b>
+                    {#if appInfo.app.description}<span data-testid="app-description">{appInfo.app.description}</span>{/if}
+                    {#if appInfo.latestVersionNumber}<span><span data-testid="app-latest-version">v{appInfo.latestVersionNumber}</span> · <span data-testid="app-latest-published-at">{appInfo.latestVersionPublishedAt.formatted}</span></span>{/if}
+                </div>
+                {#if appInfo.app.status.name == 'INACTIVE'}<span class="pill" data-testid="app-inactive-badge">{developer:developerAppStatusInactiveLabel()}</span>{/if}
+                {#if appInfo.hasDraft}<span class="pill app-badge-processing" data-testid="app-draft-badge">{developer:developerDraftLabel()}</span>{/if}
+                <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </a>
             {/for}
         </div>
     </div>

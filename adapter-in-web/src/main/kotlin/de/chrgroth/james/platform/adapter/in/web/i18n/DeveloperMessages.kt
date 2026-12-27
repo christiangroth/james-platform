@@ -233,9 +233,6 @@ interface DeveloperMessages {
   fun developerEditReleaseNotesTitle(): String
 
   @Message
-  fun developerEntityHeading(name: String): String
-
-  @Message
   fun developerDisplayTextHeading(): String
 
   @Message
@@ -264,9 +261,6 @@ interface DeveloperMessages {
 
   @Message
   fun developerEditComputedPropertyAriaLabel(name: String): String
-
-  @Message
-  fun developerReportHeading(name: String): String
 
   @Message
   fun developerOpenEntityAriaLabel(name: String): String
@@ -388,9 +382,6 @@ interface DeveloperMessages {
 
   @Message
   fun developerAddPropertyLabel(): String
-
-  @Message
-  fun developerEditPropertyTitleWithName(name: String): String
 
   @Message
   fun developerListItemTypeLabel(): String
@@ -547,9 +538,6 @@ interface DeveloperMessages {
 
   // developer publish-version page
   @Message
-  fun developerPublishBreadcrumb(): String
-
-  @Message
   fun developerPublishVersionTitle(): String
 
   @Message
@@ -582,9 +570,6 @@ interface DeveloperMessages {
   // developer version-diff page
   @Message
   fun developerDiffBreadcrumb(): String
-
-  @Message
-  fun developerDiffTitlePrefix(): String
 
   @Message
   fun developerDiffSubtitlePrefix(): String
