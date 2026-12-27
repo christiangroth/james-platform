@@ -1,7 +1,8 @@
-{#include layout.html}
+{#include shell.html}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#title}{msg:commonAppName()} – {app.name} {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}{#if selectedEntity != null} – {selectedEntity.name}{#else if selectedReport != null} – {selectedReport.name}{/if}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
+    <div class="app-page-container workbench">
         <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
             <ol class="breadcrumb mb-0">
                 {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
@@ -1384,6 +1385,7 @@
     <script src="/unit-value-fields.js?v={assetVersion}"></script>
     {#if selectedReport != null}
     <script src="/webjars/echarts/dist/echarts.min.js"></script>
+    <script src="/webjars/marked/lib/marked.umd.js"></script>
     <script src="/report-renderer.js?v={assetVersion}"></script>
     {/if}
     <script>

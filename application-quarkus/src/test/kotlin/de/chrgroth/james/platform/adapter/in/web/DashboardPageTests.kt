@@ -25,14 +25,14 @@ class DashboardPageTests {
   }
 
   @Test
-  fun `developer dashboard page is available and displays breadcrumb`() {
+  fun `developer dashboard page is available as a top-level page`() {
     given()
       .`when`()
       .get("/ui/developer/dashboard")
       .then()
       .statusCode(200)
       .contentType(containsString("text/html"))
-      .body(containsString("""data-testid="breadcrumb-developer""""))
+      .body(containsString("""data-testid="developer-title""""))
   }
 
   @Test

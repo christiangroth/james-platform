@@ -120,3 +120,12 @@ a.app-wizard-link:hover { color: var(--text); }
 .bi-plus-circle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E"); }
 .bi-slash-circle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 16l8-8'/%3E%3C/svg%3E"); }
 .bi-bell-fill { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0z'/%3E%3C/svg%3E"); }
+
+/* developer pages: app tiles, version editor, property editor, diff */
+.text-warning { color: var(--warn); } .bg-nested { background: var(--sunk); } .tabular-nums { font-variant-numeric: tabular-nums; }
+.app-editor-disabled { opacity: .55; pointer-events: none; }
+.drag-handle { cursor: grab; touch-action: none; }
+.workbench [data-testid="apps-grid"] .app-card, .workbench [data-testid="new-app-tile"] { border-radius: 14px; }
+.workbench [data-testid="apps-grid"] a:hover .app-card { border-color: var(--muted); }
+.workbench .modal-body .table-responsive, .workbench .card .table-responsive { margin: 0 -2px; }
+.form-check { flex-wrap: wrap; } .form-check > .form-text { flex-basis: 100%; margin: 0 0 0 28px; }
