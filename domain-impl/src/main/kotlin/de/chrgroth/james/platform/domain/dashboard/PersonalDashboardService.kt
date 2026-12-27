@@ -156,7 +156,7 @@ class PersonalDashboardService(
   private fun PinnedStat.matches(installedAppId: String, reportId: String, panelTitle: String) =
     this.installedAppId == installedAppId && this.reportId == reportId && this.panelTitle == panelTitle
 
-  private fun app(info: InstalledAppInfo) = DashboardApp(info.installedAppId, info.appName, info.appColor.name)
+  private fun app(info: InstalledAppInfo) = DashboardApp(info.installedAppId, info.appName, info.appColor.name, info.appIcon.name)
 
   /** The day an object counts for: its first top-level date (or date-time) property, otherwise the day it was created. */
   private fun dayOf(entity: EntityDefinition, data: AppData): LocalDate {

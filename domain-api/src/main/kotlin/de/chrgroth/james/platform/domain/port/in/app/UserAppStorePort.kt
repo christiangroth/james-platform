@@ -1,6 +1,7 @@
 package de.chrgroth.james.platform.domain.port.`in`.app
 
 import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import arrow.core.Either
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.AppVersion
@@ -31,8 +32,13 @@ data class InstalledAppInfo(
   val appActive: Boolean,
   val installedVersion: AppVersion,
   val latestVersion: AppVersion,
+  /** Effective accent color and icon (see [de.chrgroth.james.platform.domain.model.app.AppAppearance]). */
   val appColor: AppColor,
+  val appIcon: AppIcon = AppIcon.DEFAULT,
 ) {
+  /** Whether the user overrides the App's color or icon for this installation. */
+  val appearanceCustomized: Boolean get() = installedApp.color != null || installedApp.icon != null
+
   /** Whether this installation is up to date, being auto-upgraded, or needs a confirmed (breaking) upgrade. */
   val updateState: InstallationUpdateState get() = InstallationUpdateState.of(installedVersion.versionNumber, latestVersion.versionNumber)
 
@@ -43,11 +49,12 @@ data class InstalledAppInfo(
   val manualUpdateRequired: Boolean get() = updateState == InstallationUpdateState.MANUAL_UPDATE_REQUIRED
 }
 
-/** An installed App as the navigation lists it: name and accent color only, no versions. */
+/** An installed App as the navigation lists it: name, effective accent color and icon only, no versions. */
 data class NavigationApp(
   val installedAppId: String,
   val name: String,
   val color: AppColor,
+  val icon: AppIcon = AppIcon.DEFAULT,
 )
 
 interface UserAppStorePort {
@@ -60,6 +67,9 @@ interface UserAppStorePort {
   fun installApp(userId: String, appId: String): Either<DomainError, InstalledApp>
   fun upgradeApp(userId: String, installedAppId: String): Either<DomainError, InstalledApp>
   fun uninstallApp(userId: String, installedAppId: String): Either<DomainError, Unit>
+
+  /** Overrides the App's color and icon for this installation; `null` for both resets it to the App's own appearance. */
+  fun customizeAppearance(userId: String, installedAppId: String, color: AppColor?, icon: AppIcon?): Either<DomainError, InstalledApp>
 
   /** Called by the outbox dispatcher, not directly by inbound adapters. */
   fun handle(event: DomainOutboxEvent.UninstallApp): Either<DomainError, Unit>

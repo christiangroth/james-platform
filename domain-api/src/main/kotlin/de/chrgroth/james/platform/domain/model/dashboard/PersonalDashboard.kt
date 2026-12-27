@@ -56,7 +56,7 @@ enum class CaptureState {
   MISSING,
 }
 
-data class DashboardApp(val installedAppId: String, val name: String, val color: String)
+data class DashboardApp(val installedAppId: String, val name: String, val color: String, val icon: String = "GRID")
 
 data class CaptureStatus(
   val capture: RegularCapture,

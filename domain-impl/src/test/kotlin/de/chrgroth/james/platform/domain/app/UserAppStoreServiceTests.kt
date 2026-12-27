@@ -9,6 +9,8 @@ import de.chrgroth.james.platform.domain.error.UserAppStoreError
 import de.chrgroth.james.platform.domain.model.app.AggregationDefinition
 import de.chrgroth.james.platform.domain.model.app.AggregationDefinitionId
 import de.chrgroth.james.platform.domain.model.app.AggregationFunction
+import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppStatus
 import de.chrgroth.james.platform.domain.model.app.AppVersion
@@ -508,6 +510,87 @@ class UserAppStoreServiceTests {
     assertThat(result.isLeft()).isTrue()
     assertThat(result.leftOrNull()).isEqualTo(UserAppStoreError.INSTALLED_APP_NOT_FOUND)
     verify(exactly = 0) { outboxPort.enqueue(any()) }
+  }
+
+  // endregion
+
+  // region appearance
+
+  @Test
+  fun `getInstalledApp prefers the user's color and icon over the developer's pick`() {
+    val installed = installedApp().copy(color = AppColor.TEAL, icon = AppIcon.SWIM)
+    every { installedAppRepository.findById(InstalledAppId("inst-1")) } returns installed
+    every { appRepository.findById(AppId("app-1")) } returns app1.copy(color = AppColor.RED, icon = AppIcon.BOOK)
+    every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns v1
+    every { appVersionRepository.findAllByAppId(AppId("app-1")) } returns listOf(v1)
+
+    val info = service.getInstalledApp("user-1", "inst-1").getOrNull()!!
+
+    assertThat(info.appColor).isEqualTo(AppColor.TEAL)
+    assertThat(info.appIcon).isEqualTo(AppIcon.SWIM)
+    assertThat(info.appearanceCustomized).isTrue()
+  }
+
+  @Test
+  fun `getInstalledApps and navigation fall back to the developer's pick, then the defaults`() {
+    val installed = listOf(installedApp(id = "inst-1", appId = "app-1"), installedApp(id = "inst-2", appId = "app-2").copy(icon = AppIcon.MOON))
+    every { installedAppRepository.findAllByUserId("user-1") } returns installed
+    every { appRepository.findAllByIds(any()) } returns listOf(app1.copy(color = AppColor.RED, icon = AppIcon.BOOK), app2)
+    stubVersions(v1, v3)
+
+    val infos = service.getInstalledApps("user-1").associateBy { it.installedAppId }
+    val nav = service.getNavigationApps("user-1").associateBy { it.installedAppId }
+
+    assertThat(infos.getValue("inst-1").appColor).isEqualTo(AppColor.RED)
+    assertThat(infos.getValue("inst-1").appIcon).isEqualTo(AppIcon.BOOK)
+    assertThat(infos.getValue("inst-1").appearanceCustomized).isFalse()
+    assertThat(infos.getValue("inst-2").appColor).isEqualTo(AppColor.defaultFor(AppId("app-2")))
+    assertThat(infos.getValue("inst-2").appIcon).isEqualTo(AppIcon.MOON)
+    assertThat(nav.getValue("inst-1").icon).isEqualTo(AppIcon.BOOK)
+    assertThat(nav.getValue("inst-2").icon).isEqualTo(AppIcon.MOON)
+    assertThat(nav.getValue("inst-2").color).isEqualTo(AppColor.defaultFor(AppId("app-2")))
+  }
+
+  @Test
+  fun `customizeAppearance stores only values that differ from the App's own and refreshes the navigation`() {
+    val saved = slot<InstalledApp>()
+    every { installedAppRepository.findById(InstalledAppId("inst-1")) } returns installedApp()
+    every { appRepository.findById(AppId("app-1")) } returns app1.copy(color = AppColor.RED)
+    justRun { installedAppRepository.save(capture(saved)) }
+    every { installedAppRepository.findAllByUserId("user-1") } returns listOf(installedApp())
+    every { appRepository.findAllByIds(any()) } returns listOf(app1.copy(color = AppColor.RED))
+    assertThat(service.getNavigationApps("user-1").single().icon).isEqualTo(AppIcon.GRID)
+    every { installedAppRepository.findAllByUserId("user-1") } returns listOf(installedApp().copy(icon = AppIcon.HEART))
+
+    val result = service.customizeAppearance("user-1", "inst-1", AppColor.RED, AppIcon.HEART)
+
+    assertThat(result.isRight()).isTrue()
+    assertThat(saved.captured.color).isNull()
+    assertThat(saved.captured.icon).isEqualTo(AppIcon.HEART)
+    assertThat(service.getNavigationApps("user-1").single().icon).isEqualTo(AppIcon.HEART)
+  }
+
+  @Test
+  fun `customizeAppearance with no values resets the installation to the App's appearance`() {
+    val saved = slot<InstalledApp>()
+    every { installedAppRepository.findById(InstalledAppId("inst-1")) } returns installedApp().copy(color = AppColor.TEAL, icon = AppIcon.SWIM)
+    every { appRepository.findById(AppId("app-1")) } returns app1
+    justRun { installedAppRepository.save(capture(saved)) }
+
+    service.customizeAppearance("user-1", "inst-1", null, null)
+
+    assertThat(saved.captured.color).isNull()
+    assertThat(saved.captured.icon).isNull()
+  }
+
+  @Test
+  fun `customizeAppearance fails for an installation of another user`() {
+    every { installedAppRepository.findById(InstalledAppId("inst-1")) } returns installedApp(userId = "user-2")
+
+    val result = service.customizeAppearance("user-1", "inst-1", AppColor.TEAL, AppIcon.SWIM)
+
+    assertThat(result).isEqualTo(UserAppStoreError.INSTALLED_APP_NOT_FOUND.left())
+    verify(exactly = 0) { installedAppRepository.save(any()) }
   }
 
   // endregion

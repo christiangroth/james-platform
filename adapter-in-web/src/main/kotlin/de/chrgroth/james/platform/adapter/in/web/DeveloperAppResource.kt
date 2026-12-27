@@ -29,6 +29,7 @@ import de.chrgroth.james.platform.domain.model.app.AggregationDefinition
 import de.chrgroth.james.platform.domain.model.app.AggregationFunction
 import de.chrgroth.james.platform.domain.model.app.App
 import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.AppVersion
 import de.chrgroth.james.platform.domain.model.app.AppVersionStatus
 import de.chrgroth.james.platform.domain.model.app.EntityDefinition
@@ -316,13 +317,14 @@ class DeveloperAppResource {
     @FormParam("name") name: String,
     @FormParam("description") description: String?,
     @FormParam("color") color: String?,
+    @FormParam("icon") icon: String?,
   ): Response = httpResponseMetrics.timed("rest.developer.app-update") {
     if (name.isBlank()) {
       return@timed Response.ok(DeveloperApiResult(false, devMsg.developerAppNameRequiredError())).build()
     }
     val developerId = currentDeveloperUserIdValue()
       ?: return@timed Response.ok(DeveloperApiResult(false, devMsg.developerUserNotFoundError())).build()
-    appManagement.updateApp(appId, name.trim(), description?.trim()?.takeIf { it.isNotBlank() }, developerId, AppColor.fromName(color)).fold(
+    appManagement.updateApp(appId, name.trim(), description?.trim()?.takeIf { it.isNotBlank() }, developerId, AppColor.fromName(color), AppIcon.fromName(icon)).fold(
       ifLeft = { error -> Response.ok(DeveloperApiResult(false, appErrorMessage(error.code))).build() },
       ifRight = { Response.ok(DeveloperApiResult(true, devMsg.developerAppUpdatedMessage())).build() },
     )

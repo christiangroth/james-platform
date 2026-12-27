@@ -21,4 +21,8 @@ data class InstalledApp(
    * established for `ImportJob.status = ACCEPTING`. Cleared again once the run finishes, regardless of outcome.
    */
   val generatingEntityId: EntityDefinitionId? = null,
+  /** The user's own accent color for this installation, `null` to use the App's (see [AppAppearance]). */
+  val color: AppColor? = null,
+  /** The user's own icon for this installation, `null` to use the App's (see [AppAppearance]). */
+  val icon: AppIcon? = null,
 )

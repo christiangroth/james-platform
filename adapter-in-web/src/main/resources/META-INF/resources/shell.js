@@ -17,6 +17,13 @@
         return node;
     }
 
+    function appIcon(name) {
+        var svg = icon(name);
+        svg.setAttribute('class', 'ai');
+        svg.firstChild.setAttribute('href', '#ai-' + name);
+        return svg;
+    }
+
     function icon(name) {
         var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'i');
@@ -436,7 +443,7 @@
             var entities = app.entities.filter(function (entity) { return appMatches || entity.name.toLowerCase().indexOf(needle) >= 0; });
             if (!entities.length) { return; }
             var heading = el('h3', 'c-' + app.color);
-            heading.appendChild(el('i', 'dot'));
+            heading.appendChild(appIcon(app.icon));
             heading.appendChild(doc.createTextNode(app.name));
             list.appendChild(heading);
             entities.forEach(function (entity) {

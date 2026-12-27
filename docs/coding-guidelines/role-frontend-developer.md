@@ -146,7 +146,7 @@ User pages include `shell.html`, not `layout.html`. Rules for these pages:
   `<i class="bi bi-...">` (rendered as CSS masks by `shell.css`). echarts and marked only on report pages.
 - No explanatory hint texts; every text comes from a message bundle (new texts of the layout in `ui_de.properties` / `UiMessages`).
 - Every element works in light and dark mode: use the variables of `shell.css` (`--bg`, `--surface`, `--line`, `--text`, `--muted`, `--accent`, ...), never fixed colors.
-  App accents use the class `c-<AppColor>` which sets `--app`.
+  App accents use the class `c-<AppColor>` which sets `--app`; the App icon is `{#app-icon icon=... /}` (`<svg class="ai">`, stroked in `--app`).
 - Building blocks: `.head` (page title), `.sec` (section label), `.group` + `.li` (list rows), `.cap` (capture row), `.tile`, `.chips`, `.pill`, `.banner`, `.empty`.
 - Forms open in the capture sheet: a link with `data-sheet` (plus `data-sheet-title`/`data-sheet-subtitle`) opens its page with `embed=1` in the sheet;
   `JamesShell.openForm(url, title, subtitle)` does the same from script. Embedded form pages call `JamesShell.saved(message)` / `JamesShell.requestDelete(url, id)`.

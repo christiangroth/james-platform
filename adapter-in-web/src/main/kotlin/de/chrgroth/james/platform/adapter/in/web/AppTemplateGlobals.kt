@@ -3,6 +3,7 @@ package de.chrgroth.james.platform.adapter.`in`.web
 import de.chrgroth.james.platform.domain.model.infra.AppTimeZone
 import de.chrgroth.james.platform.domain.port.`in`.app.UserAppStorePort
 import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.Language
 import de.chrgroth.james.platform.domain.model.user.UserRole
 import de.chrgroth.james.platform.domain.model.user.Username
@@ -43,6 +44,7 @@ class AppTemplateGlobals {
       instance.data("appBuildVersion", version)
       instance.data("assetVersion", assetVersion)
       instance.data("appColors", AppColor.entries)
+      instance.data("appIcons", AppIcon.entries)
       val isAdmin = runCatching { securityIdentity.roles?.contains(UserRole.ADMIN.name) ?: false }.getOrDefault(false)
       instance.data("isAdmin", isAdmin)
       val isDeveloper = runCatching { securityIdentity.roles?.contains(UserRole.DEVELOPER.name) ?: false }.getOrDefault(false)

@@ -7,6 +7,9 @@ import arrow.core.right
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.error.UserAppStoreError
 import de.chrgroth.james.platform.domain.model.app.AggregationDefinitionId
+import de.chrgroth.james.platform.domain.model.app.AppAppearance
+import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppStatus
 import de.chrgroth.james.platform.domain.model.app.AppVersionId
@@ -114,7 +117,10 @@ class UserAppStoreService(
     val installed = installedAppRepository.findAllByUserId(userId).filter { !it.isTest }
     val appsById = if (installed.isEmpty()) emptyMap() else appRepository.findAllByIds(installed.map { it.appId }.distinct()).associateBy { it.id }
     val apps = installed.mapNotNull { installedApp ->
-      appsById[installedApp.appId]?.let { app -> NavigationApp(installedApp.id.value, app.name.value, app.effectiveColor) }
+      appsById[installedApp.appId]?.let { app ->
+        val appearance = AppAppearance.of(app, installedApp)
+        NavigationApp(installedApp.id.value, app.name.value, appearance.color, appearance.icon)
+      }
     }.sortedBy { it.name.lowercase() }
     navigationCache[userId] = now to apps
     return apps
@@ -153,7 +159,8 @@ class UserAppStoreService(
         appActive = app.status == AppStatus.ACTIVE,
         installedVersion = installedVersion,
         latestVersion = latestVersion,
-        appColor = app.effectiveColor,
+        appColor = AppAppearance.of(app, installedApp).color,
+        appIcon = AppAppearance.of(app, installedApp).icon,
       )
     }.sortedBy { it.appName }
   }
@@ -180,7 +187,8 @@ class UserAppStoreService(
       appActive = app.status == AppStatus.ACTIVE,
       installedVersion = installedVersion,
       latestVersion = latestVersion,
-      appColor = app.effectiveColor,
+      appColor = AppAppearance.of(app, installedApp).color,
+      appIcon = AppAppearance.of(app, installedApp).icon,
     ).right()
   }
 
@@ -252,6 +260,24 @@ class UserAppStoreService(
     outbox.enqueue(DomainOutboxEvent.UninstallApp(installedAppId = existing.id.value, userId = userId))
     logger.info { "Uninstall app enqueued: installedAppId=$installedAppId for user=$userId" }
     return Unit.right()
+  }
+
+  override fun customizeAppearance(userId: String, installedAppId: String, color: AppColor?, icon: AppIcon?): Either<DomainError, InstalledApp> {
+    val existing = installedAppRepository.findById(InstalledAppId(installedAppId))
+    if (existing == null || existing.userId != userId) {
+      logger.warn { "Customize appearance failed: installed app not found: $installedAppId for user: $userId" }
+      return UserAppStoreError.INSTALLED_APP_NOT_FOUND.left()
+    }
+    val app = appRepository.findById(existing.appId) ?: run {
+      logger.warn { "Customize appearance failed: app not found for installed app: $installedAppId" }
+      return UserAppStoreError.INSTALLED_APP_NOT_FOUND.left()
+    }
+    // A pick equal to the App's own appearance is no override, so later changes by the developer still reach this installation.
+    val customized = existing.copy(color = color?.takeIf { it != app.effectiveColor }, icon = icon?.takeIf { it != app.effectiveIcon })
+    installedAppRepository.save(customized)
+    invalidateNavigation(userId)
+    logger.info { "App appearance customized: installedAppId=$installedAppId color=${color?.name} icon=${icon?.name}" }
+    return customized.right()
   }
 
   override fun handle(event: DomainOutboxEvent.UninstallApp): Either<DomainError, Unit> {

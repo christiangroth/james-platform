@@ -16,4 +16,6 @@ class InstalledAppDocument {
   var isTest: Boolean = false
   var installedVersionId: String? = null
   var generatingEntityId: String? = null
+  var color: String? = null
+  var icon: String? = null
 }

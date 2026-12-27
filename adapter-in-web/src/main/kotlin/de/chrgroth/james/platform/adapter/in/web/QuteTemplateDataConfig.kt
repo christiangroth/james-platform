@@ -3,6 +3,7 @@ package de.chrgroth.james.platform.adapter.`in`.web
 import de.chrgroth.james.platform.domain.model.app.PropertyInputHints
 import de.chrgroth.james.platform.domain.port.`in`.app.NavigationApp
 import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.App
 import de.chrgroth.james.platform.domain.model.app.AppVersion
 import de.chrgroth.james.platform.domain.model.app.ComputedProperty
@@ -118,6 +119,7 @@ import io.quarkus.qute.TemplateData
 @TemplateData(target = TodayNoticeRow::class)
 @TemplateData(target = CaptureOption::class)
 @TemplateData(target = AppColor::class)
+@TemplateData(target = AppIcon::class)
 @TemplateData(target = ReleaseNotesEntry::class)
 @TemplateData(target = ReleaseNotesMinorVersionGroup::class)
 @TemplateData(target = UiLogGroup::class)

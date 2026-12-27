@@ -2,6 +2,8 @@ package de.chrgroth.james.platform.adapter.out.mongodb
 
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.ReplaceOptions
+import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppVersionId
 import de.chrgroth.james.platform.domain.model.app.EntityDefinitionId
@@ -65,6 +67,8 @@ class InstalledAppRepositoryAdapter(
     isTest = isTest,
     installedVersionId = installedVersionId?.let { AppVersionId(it) },
     generatingEntityId = generatingEntityId?.let { EntityDefinitionId(it) },
+    color = AppColor.fromName(color),
+    icon = AppIcon.fromName(icon),
   )
 
   private fun InstalledApp.toDocument() = InstalledAppDocument().also { doc ->
@@ -76,6 +80,8 @@ class InstalledAppRepositoryAdapter(
     doc.isTest = isTest
     doc.installedVersionId = installedVersionId?.value
     doc.generatingEntityId = generatingEntityId?.value
+    doc.color = color?.name
+    doc.icon = icon?.name
   }
 
   companion object {

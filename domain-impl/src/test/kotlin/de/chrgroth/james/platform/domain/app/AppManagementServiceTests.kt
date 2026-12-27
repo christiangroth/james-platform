@@ -2,6 +2,8 @@ package de.chrgroth.james.platform.domain.app
 
 import de.chrgroth.james.platform.domain.error.AppError
 import de.chrgroth.james.platform.domain.model.app.App
+import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppName
 import de.chrgroth.james.platform.domain.model.app.AppStatus
@@ -189,6 +191,22 @@ class AppManagementServiceTests {
     assertThat(result.isRight()).isTrue()
     assertThat(result.getOrNull()?.name).isEqualTo(AppName("Updated App"))
     assertThat(result.getOrNull()?.description).isEqualTo("New description")
+  }
+
+  @Test
+  fun `updateApp sets color and icon and keeps them when none are given`() {
+    every { appRepository.findById(AppId("app-1")) } returns existingApp
+    every { appRepository.findByName(AppName("My App")) } returns existingApp
+    justRun { appRepository.save(any()) }
+
+    val picked = service.updateApp("app-1", "My App", null, "dev-1", AppColor.TEAL, AppIcon.SWIM).getOrNull()!!
+    every { appRepository.findById(AppId("app-1")) } returns picked
+    val kept = service.updateApp("app-1", "My App", null, "dev-1").getOrNull()!!
+
+    assertThat(picked.effectiveColor).isEqualTo(AppColor.TEAL)
+    assertThat(picked.effectiveIcon).isEqualTo(AppIcon.SWIM)
+    assertThat(kept.icon).isEqualTo(AppIcon.SWIM)
+    assertThat(existingApp.effectiveIcon).isEqualTo(AppIcon.GRID)
   }
 
   @Test

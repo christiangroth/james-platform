@@ -44,6 +44,7 @@
         <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
         <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" stroke="none"/><path d="M19 8v11.6c0 3.1-2 5-5 5-2.3 0-4.1-1.1-5.2-3" style="stroke:var(--bg)" stroke-width="3.2"/><circle cx="23.2" cy="8.4" r="1.8" style="fill:var(--bg)" stroke="none"/></symbol>
     </svg>
+    {#app-icon-sprite /}
     {#if !embed}
     <nav class="tabs" aria-label="{ui:uiNavMain()}" data-testid="shell-nav">
         <a href="/ui/user/dashboard" class="brand" aria-label="{msg:commonAppName()}"><svg class="i" aria-hidden="true"><use href="#i-logo"/></svg>{msg:commonAppName()}</a>
@@ -55,7 +56,7 @@
         <div class="navapps" data-testid="nav-apps">
             <small>{ui:uiNavApps()}</small>
             {#for navApp in navApps}
-            <a href="/ui/user/apps/{navApp.installedAppId}" class="c-{navApp.color}" data-app-link="{navApp.installedAppId}" data-testid="nav-app-link"><i class="dot" aria-hidden="true"></i>{navApp.name}</a>
+            <a href="/ui/user/apps/{navApp.installedAppId}" class="c-{navApp.color}" data-app-link="{navApp.installedAppId}" data-testid="nav-app-link" title="{navApp.name}" aria-label="{navApp.name}">{#app-icon icon=navApp.icon.name /}<span>{navApp.name}</span></a>
             {/for}
         </div>
         {/if}
