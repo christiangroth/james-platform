@@ -40,6 +40,7 @@ import de.chrgroth.james.platform.domain.model.app.Property
 import de.chrgroth.james.platform.domain.model.app.PropertyChangeReason
 import de.chrgroth.james.platform.domain.model.app.PropertyConstraint
 import de.chrgroth.james.platform.domain.model.app.PropertyId
+import de.chrgroth.james.platform.domain.model.app.PropertyInputHints
 import de.chrgroth.james.platform.domain.model.app.PropertyType
 import de.chrgroth.james.platform.domain.model.app.PropertyUnit
 import de.chrgroth.james.platform.domain.model.app.ReferenceLookup
@@ -1086,6 +1087,41 @@ class AppVersionManagementService(
     val updated = version.copy(entityDefinitions = version.entityDefinitions.map { if (it.id.value == entityId) updatedEntity else it })
     appVersionRepository.save(updated)
     logger.info { "Property value proposals set: $propertyId in entity $entityId in version $versionId" }
+    return updated.right()
+  }
+
+  override fun setPropertyInputHints(
+    appId: String,
+    versionId: String,
+    entityId: String,
+    propertyId: String,
+    step: Double?,
+    quick: List<String>,
+    hero: Boolean,
+    prefill: Boolean,
+    path: List<String>,
+  ): Either<DomainError, AppVersion> {
+    val version = getDraftVersion(appId, versionId).fold({ return it.left() }, { it })
+    val entity = version.entityDefinitions.find { it.id.value == entityId } ?: run {
+      logger.warn { "Set property input hints failed: entity not found: $entityId in version $versionId" }
+      return AppVersionError.ENTITY_NOT_FOUND.left()
+    }
+    val updatedEntity = mutatePropertyAtPath(entity, path, propertyId) { property ->
+      val numeric = property.type == PropertyType.LONG || property.type == PropertyType.DOUBLE
+      if (step != null && (!numeric || !step.isFinite() || step <= 0.0)) {
+        logger.warn { "Set property input hints failed: invalid step $step for type ${property.type}: $propertyId" }
+        return@mutatePropertyAtPath AppVersionError.INPUT_HINT_STEP_INVALID.left()
+      }
+      val quickValues = quick.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+      if (quickValues.any { parseDefaultValue(property.type, it) == null }) {
+        logger.warn { "Set property input hints failed: quick value does not fit type ${property.type}: $propertyId" }
+        return@mutatePropertyAtPath AppVersionError.INPUT_HINT_QUICK_VALUE_INVALID.left()
+      }
+      property.copy(inputHints = PropertyInputHints(step = step, quick = quickValues, hero = hero, prefill = prefill)).right()
+    }.fold({ return it.left() }, { it })
+    val updated = version.copy(entityDefinitions = version.entityDefinitions.map { if (it.id.value == entityId) updatedEntity else it })
+    appVersionRepository.save(updated)
+    logger.info { "Property input hints set: $propertyId in entity $entityId in version $versionId" }
     return updated.right()
   }
 
@@ -2152,6 +2188,16 @@ class AppVersionManagementService(
     }
     if (prop.valueProposals.isNotEmpty()) {
       lines.add("$indent  value-proposals: ${prop.valueProposals.joinToString(", ")}")
+    }
+    val hints = prop.inputHints
+    if (hints != PropertyInputHints()) {
+      val parts = listOfNotNull(
+        hints.step?.let { "step: ${it.toString().removeSuffix(".0")}" },
+        hints.quick.takeIf { it.isNotEmpty() }?.let { "quick: ${it.joinToString(", ")}" },
+        "hero".takeIf { hints.hero },
+        "no prefill".takeIf { !hints.prefill },
+      )
+      lines.add("$indent  input-hints: ${parts.joinToString("; ")}")
     }
     val targetEntityId = prop.targetEntityId
     if (targetEntityId != null) {

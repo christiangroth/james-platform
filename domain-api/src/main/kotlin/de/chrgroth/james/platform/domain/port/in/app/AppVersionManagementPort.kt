@@ -137,6 +137,21 @@ interface AppVersionManagementPort {
     path: List<String> = emptyList(),
     maxDisplayGranularity: String? = null,
   ): Either<DomainError, AppVersion>
+  /**
+   * Sets the [de.chrgroth.james.platform.domain.model.app.PropertyInputHints] of a property: [step] (> 0, LONG/DOUBLE only), the one-tap [quick]
+   * values (each must parse as the property's type), [hero] and [prefill].
+   */
+  fun setPropertyInputHints(
+    appId: String,
+    versionId: String,
+    entityId: String,
+    propertyId: String,
+    step: Double?,
+    quick: List<String>,
+    hero: Boolean,
+    prefill: Boolean,
+    path: List<String> = emptyList(),
+  ): Either<DomainError, AppVersion>
   fun reorderProperties(appId: String, versionId: String, entityId: String, propertyIds: List<String>, path: List<String> = emptyList()): Either<DomainError, AppVersion>
   fun deleteProperty(appId: String, versionId: String, entityId: String, propertyId: String, path: List<String> = emptyList()): Either<DomainError, AppVersion>
   /**

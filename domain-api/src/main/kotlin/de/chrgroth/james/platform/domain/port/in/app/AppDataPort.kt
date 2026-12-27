@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.port.`in`.app
 
+import de.chrgroth.james.platform.domain.model.app.InstalledApp
 import arrow.core.Either
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.AppData
@@ -7,6 +8,12 @@ import de.chrgroth.james.platform.domain.model.app.EntityDefinition
 import de.chrgroth.james.platform.domain.model.app.EntityDefinitionId
 
 interface AppDataPort {
+  /**
+   * Starting values "like last time" for a new object of [entity] in [installedApp] (already checked to belong to the user): the values of the latest
+   * object for every property that allows it (see [de.chrgroth.james.platform.domain.model.app.PropertyInputHints.prefill]), by property id.
+   */
+  fun prefillValues(installedApp: InstalledApp, entity: EntityDefinition): Map<String, String>
+
   fun createAppData(
     userId: String,
     installedAppId: String,

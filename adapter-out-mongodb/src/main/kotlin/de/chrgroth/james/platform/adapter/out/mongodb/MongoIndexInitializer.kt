@@ -55,6 +55,13 @@ class MongoIndexInitializer(
     appDataDocumentRepository.mongoCollection().createIndex(
       Indexes.ascending(AppDataRepositoryAdapter.INSTALLED_APP_ID_FIELD, AppDataRepositoryAdapter.ENTITY_TYPE_FIELD),
     )
+    // app_data: latest object of an entity (prefill "like last time")
+    appDataDocumentRepository.mongoCollection().createIndex(
+      Indexes.compoundIndex(
+        Indexes.ascending(AppDataRepositoryAdapter.INSTALLED_APP_ID_FIELD, AppDataRepositoryAdapter.ENTITY_TYPE_FIELD),
+        Indexes.descending(AppDataRepositoryAdapter.CREATED_AT_FIELD),
+      ),
+    )
     // app_app_version: speed up findAllByAppId
     appVersionDocumentRepository.mongoCollection().createIndex(
       Indexes.ascending(AppVersionRepositoryAdapter.APP_ID_FIELD),

@@ -13,7 +13,9 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   Lists of dates, times and numbers are kept in ascending order.
 - **Mobile-first user UI** – A light layout without Bootstrap for all user pages: tab bar with "+" on phones, a rail on tablets, a sidebar with the installed
   Apps in their colors on desktops. "+" opens a picker (grouped by App, with search); capturing and editing happen in a sheet, deletions can be undone.
-  A reports overview lists the reports of all installed Apps. Apps carry an accent color from a fixed palette.
+  A reports overview lists the reports of all installed Apps. Apps carry an accent color from a fixed palette. New objects start "like last time"
+  (values of the latest object), properties can carry input hints (stepper increment, one-tap values, prominent field); report pages show a big
+  number, charts in the page colors, and table rows that open the shown object for editing.
 - **Generic Data UI** – A full create/edit/list UI is generated from each Entity definition: sortable list views, constraint-validated forms, Focus mode (carry values
   forward) and Snapshot mode (reusable form templates). References can be entered as text with proposals, creating unknown targets on save.
   Display texts of objects can use expressions in the style of string templates, e.g. `${kommentar} ${format(start, "dd.MM")} ({tage} Tage)`.

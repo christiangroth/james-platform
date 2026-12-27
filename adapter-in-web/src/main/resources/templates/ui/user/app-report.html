@@ -99,6 +99,9 @@
                 warningsEmpty: container.getAttribute('data-text-warnings-empty'),
                 warningsTruncated: container.getAttribute('data-text-warnings-truncated'),
                 warningsCount: container.getAttribute('data-text-warnings-count'),
+                onRowOpen: function (objectId) {
+                    JamesShell.openForm('/ui/user/apps/{info.installedAppId}/data/' + encodeURIComponent(objectId), '{msg:commonEdit()}', '{info.appName}');
+                },
                 onVariablesChange: function (selections) {
                     // Variable selections travel as var.<name> query parameters; the server executes the report again.
                     var params = new URLSearchParams(window.location.search);

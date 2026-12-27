@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.app
 
+import de.chrgroth.james.platform.domain.model.app.PropertyInputHints
 import de.chrgroth.james.platform.domain.error.AppDataConstraintViolationError
 import de.chrgroth.james.platform.domain.error.AppDataError
 import de.chrgroth.james.platform.domain.error.PathedConstraintViolation
@@ -84,6 +85,32 @@ class AppDataServiceTests {
     lastChangedAt = Instant.now(),
     data = mapOf("prop-1" to "existing-value"),
   )
+
+  // region prefillValues
+
+  @Test
+  fun `prefillValues takes the values of the latest object except unique, date, defaulted and opted-out properties`() {
+    val distance = Property(id = PropertyId("p-distance"), name = "distanz", type = PropertyType.LONG)
+    val style = Property(id = PropertyId("p-style"), name = "stil", type = PropertyType.STRING)
+    val date = Property(id = PropertyId("p-date"), name = "datum", type = PropertyType.DATE)
+    val note = Property(id = PropertyId("p-note"), name = "notiz", type = PropertyType.STRING, inputHints = PropertyInputHints(prefill = false))
+    val place = Property(id = PropertyId("p-place"), name = "ort", type = PropertyType.STRING, smartDefault = "\"Bad\"")
+    val entity = EntityDefinition(id = entityId, name = "Schwimmen", properties = listOf(prop1, distance, style, date, note, place))
+    every { appDataRepository.findLatestByInstalledAppIdAndEntityType(installedAppId, entityId) } returns existingAppData.copy(
+      data = mapOf("prop-1" to "key", "p-distance" to "1500", "p-style" to "Kraul", "p-date" to "2026-12-26", "p-note" to "x", "p-place" to "See"),
+    )
+
+    assertThat(service.prefillValues(installedApp, entity)).containsExactlyInAnyOrderEntriesOf(mapOf("p-distance" to "1500", "p-style" to "Kraul"))
+  }
+
+  @Test
+  fun `prefillValues does not query when no property can be prefilled`() {
+    val entity = EntityDefinition(id = entityId, name = "Tag", properties = listOf(prop1))
+
+    assertThat(service.prefillValues(installedApp, entity)).isEmpty()
+  }
+
+  // endregion
 
   // region createAppData constraint violations
 

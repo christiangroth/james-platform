@@ -100,6 +100,15 @@ data class ApiPropertyDto(
   val nestedProperties: List<ApiPropertyDto>,
   val unit: ApiUnitDto?,
   val referenceLookup: ApiReferenceLookupDto?,
+  val inputHints: ApiInputHintsDto,
+)
+
+/** Capture form hints of a property: [step] of the -/+ buttons (LONG/DOUBLE), one-tap [quick] values, [hero] field, [prefill] from the latest object. */
+data class ApiInputHintsDto(
+  val step: Double?,
+  val quick: List<String>,
+  val hero: Boolean,
+  val prefill: Boolean,
 )
 
 /** See ADR 0026: the REF property is entered by the text of [lookupPropertyId] of its target entity, optionally auto-creating new targets. */
@@ -327,6 +336,7 @@ object ApiDtoMapper {
     nestedProperties = property.nestedProperties.map { property(it) },
     unit = property.unit?.let { ApiUnitDto(it.family.name, granularityName(it.storageGranularity), granularityName(it.defaultGranularity), it.maxDisplayGranularity?.let(::granularityName)) },
     referenceLookup = property.referenceLookup?.let { ApiReferenceLookupDto(it.propertyId.value, it.autoCreate) },
+    inputHints = ApiInputHintsDto(property.inputHints.step, property.inputHints.quick, property.inputHints.hero, property.inputHints.prefill),
   )
 
   private fun computedProperty(computed: ComputedProperty) = ApiComputedPropertyDto(

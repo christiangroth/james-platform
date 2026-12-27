@@ -518,6 +518,23 @@ class ApiDeveloperResource(
   }
 
   @PUT
+  @Path("/{appId}/versions/{versionId}/entities/{entityId}/properties/{propertyId}/input-hints")
+  @Consumes(MediaType.APPLICATION_JSON)
+  @Produces(MediaType.APPLICATION_JSON)
+  @RolesAllowed(ApiTokenRoles.DEVELOPER_WRITE)
+  fun setPropertyInputHints(
+    @PathParam("appId") appId: String,
+    @PathParam("versionId") versionId: String,
+    @PathParam("entityId") entityId: String,
+    @PathParam("propertyId") propertyId: String,
+    request: ApiInputHintsRequest?,
+  ): Response = edit("property-input-hints", appId) {
+    appVersionManagement.setPropertyInputHints(
+      appId, versionId, entityId, propertyId, request?.step, request?.quick.orEmpty(), request?.hero ?: false, request?.prefill ?: true, request?.path.orEmpty(),
+    )
+  }
+
+  @PUT
   @Path("/{appId}/versions/{versionId}/entities/{entityId}/properties/{propertyId}/unit")
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)

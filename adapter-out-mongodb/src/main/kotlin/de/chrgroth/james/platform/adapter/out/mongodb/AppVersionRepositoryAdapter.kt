@@ -22,6 +22,7 @@ import de.chrgroth.james.platform.domain.model.app.MigrationStepId
 import de.chrgroth.james.platform.domain.model.app.Property
 import de.chrgroth.james.platform.domain.model.app.PropertyConstraint
 import de.chrgroth.james.platform.domain.model.app.PropertyId
+import de.chrgroth.james.platform.domain.model.app.PropertyInputHints
 import de.chrgroth.james.platform.domain.model.app.PropertyType
 import de.chrgroth.james.platform.domain.model.app.PropertyUnit
 import de.chrgroth.james.platform.domain.model.app.ReferenceLookup
@@ -268,6 +269,7 @@ class AppVersionRepositoryAdapter(
     nestedProperties = nestedProperties.map { it.toDomain() },
     unit = unit?.toDomain(),
     referenceLookup = referenceLookupPropertyId?.let { ReferenceLookup(propertyId = PropertyId(it), autoCreate = referenceLookupAutoCreate) },
+    inputHints = PropertyInputHints(step = inputStep, quick = inputQuick, hero = inputHero, prefill = inputPrefill),
   )
 
   private fun PropertyUnitDocument.toDomain(): PropertyUnit? {
@@ -428,6 +430,10 @@ class AppVersionRepositoryAdapter(
     doc.unit = unit?.toDocument()
     doc.referenceLookupPropertyId = referenceLookup?.propertyId?.value
     doc.referenceLookupAutoCreate = referenceLookup?.autoCreate ?: false
+    doc.inputStep = inputHints.step
+    doc.inputQuick = inputHints.quick
+    doc.inputHero = inputHints.hero
+    doc.inputPrefill = inputHints.prefill
   }
 
   private fun PropertyUnit.toDocument() = PropertyUnitDocument().also { doc ->

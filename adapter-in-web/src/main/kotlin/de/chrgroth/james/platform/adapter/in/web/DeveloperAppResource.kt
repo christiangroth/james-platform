@@ -8,6 +8,7 @@ import de.chrgroth.james.platform.adapter.`in`.web.i18n.AppMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperAggregationMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperMigrationStepMessages
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperInputHintsMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperUnitMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.ReportMessages
 import de.chrgroth.james.platform.domain.error.AppError
@@ -242,6 +243,9 @@ class DeveloperAppResource {
 
   @Inject
   private lateinit var unitMsg: DeveloperUnitMessages
+
+  @Inject
+  private lateinit var inputHintsMsg: DeveloperInputHintsMessages
 
   @Inject
   private lateinit var reportMsg: ReportMessages
@@ -1334,6 +1338,31 @@ class DeveloperAppResource {
   }
 
   @POST
+  @Path("/apps/{appId}/versions/{versionId}/entities/{entityId}/properties/{propertyId}/input-hints")
+  @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+  @Produces(MediaType.APPLICATION_JSON)
+  fun setPropertyInputHints(
+    @PathParam("appId") appId: String,
+    @PathParam("versionId") versionId: String,
+    @PathParam("entityId") entityId: String,
+    @PathParam("propertyId") propertyId: String,
+    @FormParam("step") step: String?,
+    @FormParam("quick") quick: String?,
+    @FormParam("hero") hero: Boolean?,
+    @FormParam("prefill") prefill: Boolean?,
+    @FormParam("path") path: String?,
+  ): Response = httpResponseMetrics.timed("rest.developer.property-input-hints-set") {
+    val parsedStep = step?.trim()?.takeIf { it.isNotEmpty() }?.let { text ->
+      text.replace(',', '.').toDoubleOrNull() ?: return@timed Response.ok(DeveloperApiResult(false, inputHintsMsg.developerInputHintsStepInvalidError())).build()
+    }
+    val quickValues = quick?.split(',').orEmpty()
+    appVersionManagement.setPropertyInputHints(appId, versionId, entityId, propertyId, parsedStep, quickValues, hero ?: false, prefill ?: true, parsePath(path)).fold(
+      ifLeft = { error -> Response.ok(DeveloperApiResult(false, entityErrorMessage(error.code))).build() },
+      ifRight = { Response.ok(DeveloperApiResult(true, inputHintsMsg.developerInputHintsSavedMessage(), entityEditorUrl(appId, versionId, entityId, path))).build() },
+    )
+  }
+
+  @POST
   @Path("/apps/{appId}/versions/{versionId}/entities/{entityId}/properties/{propertyId}/item-constraints")
   @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
   @Produces(MediaType.APPLICATION_JSON)
@@ -2199,6 +2228,8 @@ class DeveloperAppResource {
     AppVersionError.UNIT_FAMILY_INVALID.code -> devMsg.developerUnitFamilyInvalidError()
     AppVersionError.UNIT_GRANULARITY_INVALID.code -> devMsg.developerUnitGranularityInvalidError()
     AppVersionError.UNIT_MAX_DISPLAY_GRANULARITY_INVALID.code -> unitMsg.developerUnitMaxDisplayGranularityInvalidError()
+    AppVersionError.INPUT_HINT_STEP_INVALID.code -> inputHintsMsg.developerInputHintsStepInvalidError()
+    AppVersionError.INPUT_HINT_QUICK_VALUE_INVALID.code -> inputHintsMsg.developerInputHintsQuickInvalidError()
     AppVersionError.APP_INACTIVE.code -> devMsg.developerAppInactiveError()
     AppVersionError.CONFIGURATION_ALREADY_DEFINED.code -> appConfigMsg.appConfigAlreadyDefinedError()
     AppVersionError.CONFIGURATION_REFERENCED.code -> appConfigMsg.appConfigReferencedError()

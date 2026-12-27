@@ -71,6 +71,12 @@ class PropertyDocument {
   var unit: PropertyUnitDocument? = null
   var referenceLookupPropertyId: String? = null
   var referenceLookupAutoCreate: Boolean = false
+
+  // Input hints (see PropertyInputHints); missing in older documents, which then read as the defaults.
+  var inputStep: Double? = null
+  var inputQuick: List<String> = emptyList()
+  var inputHero: Boolean = false
+  var inputPrefill: Boolean = true
 }
 
 class PropertyUnitDocument {

@@ -38,6 +38,7 @@ import de.chrgroth.james.platform.domain.model.app.MigrationStepId
 import de.chrgroth.james.platform.domain.model.app.Property
 import de.chrgroth.james.platform.domain.model.app.PropertyConstraint
 import de.chrgroth.james.platform.domain.model.app.PropertyId
+import de.chrgroth.james.platform.domain.model.app.PropertyInputHints
 import de.chrgroth.james.platform.domain.model.app.PropertyType
 import de.chrgroth.james.platform.domain.model.app.PropertyUnit
 import de.chrgroth.james.platform.domain.model.app.ReferenceLookup
@@ -2411,7 +2412,7 @@ class AppVersionManagementServiceTests {
     )
     assertThat(fieldsOf(Property::class.java)).containsExactlyInAnyOrder(
       "id", "name", "type", "nullable", "constraints", "default", "smartDefault", "legacySmartDefaultScript", "valueProposals", "targetEntityId",
-      "listItemType", "itemConstraints", "nestedProperties", "unit", "referenceLookup",
+      "listItemType", "itemConstraints", "nestedProperties", "unit", "referenceLookup", "inputHints",
     )
     assertThat(fieldsOf(ComputedProperty::class.java)).containsExactlyInAnyOrder("id", "name", "type", "expression", "unit", "legacyScript")
     assertThat(fieldsOf(AggregationDefinition::class.java)).containsExactlyInAnyOrder(
@@ -2420,6 +2421,7 @@ class AppVersionManagementServiceTests {
     assertThat(fieldsOf(Report::class.java)).containsExactlyInAnyOrder("id", "name", "definition")
     assertThat(fieldsOf(PropertyUnit::class.java)).containsExactlyInAnyOrder("family", "storageGranularity", "defaultGranularity", "maxDisplayGranularity")
     assertThat(fieldsOf(ReferenceLookup::class.java)).containsExactlyInAnyOrder("propertyId", "autoCreate")
+    assertThat(fieldsOf(PropertyInputHints::class.java)).containsExactlyInAnyOrder("step", "quick", "hero", "prefill")
   }
 
   @ParameterizedTest(name = "getVersionDiff shows {0} in diff lines")
@@ -3801,6 +3803,62 @@ class AppVersionManagementServiceTests {
 
     assertThat(result.isLeft()).isTrue()
     assertThat(result.leftOrNull()).isEqualTo(AppVersionError.PROPERTY_NOT_FOUND)
+  }
+
+  // endregion
+
+  // region setPropertyInputHints
+
+  private fun draftWithProperty(type: PropertyType): AppVersion {
+    val property = Property(id = PropertyId("p-1"), name = "Distance", type = type)
+    val entity = EntityDefinition(id = EntityDefinitionId("e-1"), name = "Trip", properties = listOf(property))
+    return draftVersion.copy(entityDefinitions = listOf(entity))
+  }
+
+  @Test
+  fun `setPropertyInputHints stores trimmed distinct quick values, step, hero and prefill`() {
+    every { appVersionRepository.findById(AppVersionId("ver-1")) } returns draftWithProperty(PropertyType.LONG)
+    justRun { appVersionRepository.save(any()) }
+
+    val result = service.setPropertyInputHints("app-1", "ver-1", "e-1", "p-1", 50.0, listOf(" 500", "1000 ", "", "500"), hero = true, prefill = false)
+
+    val hints = result.getOrNull()?.entityDefinitions?.first()?.properties?.first()?.inputHints
+    assertThat(hints).isEqualTo(PropertyInputHints(step = 50.0, quick = listOf("500", "1000"), hero = true, prefill = false))
+  }
+
+  @Test
+  fun `setPropertyInputHints rejects a step of zero or on a non numeric property`() {
+    every { appVersionRepository.findById(AppVersionId("ver-1")) } returns draftWithProperty(PropertyType.LONG)
+    assertThat(service.setPropertyInputHints("app-1", "ver-1", "e-1", "p-1", 0.0, emptyList(), hero = false, prefill = true).leftOrNull())
+      .isEqualTo(AppVersionError.INPUT_HINT_STEP_INVALID)
+
+    every { appVersionRepository.findById(AppVersionId("ver-1")) } returns draftWithProperty(PropertyType.STRING)
+    assertThat(service.setPropertyInputHints("app-1", "ver-1", "e-1", "p-1", 1.0, emptyList(), hero = false, prefill = true).leftOrNull())
+      .isEqualTo(AppVersionError.INPUT_HINT_STEP_INVALID)
+  }
+
+  @Test
+  fun `setPropertyInputHints rejects a quick value that does not fit the type`() {
+    every { appVersionRepository.findById(AppVersionId("ver-1")) } returns draftWithProperty(PropertyType.LONG)
+
+    val result = service.setPropertyInputHints("app-1", "ver-1", "e-1", "p-1", null, listOf("abc"), hero = false, prefill = true)
+
+    assertThat(result.leftOrNull()).isEqualTo(AppVersionError.INPUT_HINT_QUICK_VALUE_INVALID)
+  }
+
+  @Test
+  fun `getVersionDiff shows changed input hints as modified entity`() {
+    val withHints = draftWithProperty(PropertyType.LONG).let { v ->
+      v.copy(entityDefinitions = v.entityDefinitions.map { e -> e.copy(properties = e.properties.map { it.copy(inputHints = PropertyInputHints(step = 50.0, hero = true)) }) })
+    }
+    val predecessor = draftWithProperty(PropertyType.LONG).copy(id = AppVersionId("ver-old"), status = AppVersionStatus.PUBLISHED, versionNumber = VersionNumber("1.0.0"))
+      .copy(createdAt = publishedVersion.createdAt.minusSeconds(100))
+    every { appVersionRepository.findById(AppVersionId("ver-1")) } returns withHints
+    every { appVersionRepository.findAllByAppId(AppId("app-1")) } returns listOf(predecessor, withHints)
+
+    val lines = service.getVersionDiff("app-1", "ver-1").getOrNull()!!.entityDiffs.single().lines
+
+    assertThat(lines.filter { it.status == DiffLineStatus.ADDED }.map { it.text.trim() }).containsExactly("input-hints: step: 50; hero")
   }
 
   // endregion

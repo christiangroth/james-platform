@@ -78,6 +78,15 @@ data class ApiConstraintItem @JsonCreator constructor(
   @param:JsonProperty("value") val value: String?,
 )
 
+/** [step]: increment of the -/+ buttons (> 0, LONG/DOUBLE only); [quick]: one-tap values; [hero]: shown prominently; [prefill]: starts with the latest value (default true). */
+data class ApiInputHintsRequest @JsonCreator constructor(
+  @param:JsonProperty("step") val step: Double?,
+  @param:JsonProperty("quick") val quick: List<String>?,
+  @param:JsonProperty("hero") val hero: Boolean?,
+  @param:JsonProperty("prefill") val prefill: Boolean?,
+  @param:JsonProperty("path") val path: List<String>?,
+)
+
 data class ApiUnitRequest @JsonCreator constructor(
   @param:JsonProperty("family") val family: String?,
   @param:JsonProperty("storageGranularity") val storageGranularity: String?,

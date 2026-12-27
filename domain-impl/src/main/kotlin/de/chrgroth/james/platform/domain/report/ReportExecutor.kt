@@ -373,6 +373,7 @@ internal class ReportExecutor(
       rows = visible.map { row -> columns.map { (_, field) -> cell(field, row.values[field.path]) } },
       totalRows = result.rows.size,
       truncated = limited.size > visible.size,
+      rowIds = visible.map { it.id },
     )
   }
 

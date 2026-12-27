@@ -78,6 +78,8 @@ data class Property(
   val unit: PropertyUnit? = null,
   // Lets a top-level REF property be entered as text of its target entity (with proposals, optionally auto-creating new targets). See ADR 0026.
   val referenceLookup: ReferenceLookup? = null,
+  // Hints for the capture form (stepper, one-tap values, prominent fields, prefill); no effect on validation or stored data.
+  val inputHints: PropertyInputHints = PropertyInputHints(),
 ) {
   init {
     require(unit == null || type.supportsUnit()) { "unit is not supported for property type $type" }
@@ -89,6 +91,22 @@ data class Property(
  * existing values of [propertyId] (most referenced first) and resolves the typed text to the target object carrying it. With
  * [autoCreate], an unknown text creates a new target object on save, together with the referencing object.
  */
+/**
+ * Optional hints of a [Property] for the capture form; they change how a value is entered, never what is valid or stored.
+ *
+ * - [step]: increment of the -/+ buttons of a LONG/DOUBLE field (in the property's unit); without it the form derives one from the unit.
+ * - [quick]: values offered as one-tap chips next to the field (raw values as they would be typed, e.g. `500`, `Kraul`).
+ * - [hero]: the field is shown large at the top of the form; without any hero field the form picks the first number, duration or rating.
+ * - [prefill]: a new object starts with this property's value of the latest object of the entity ("like last time"), unless the property has a
+ *   default or smart default. Date and time properties are never prefilled.
+ */
+data class PropertyInputHints(
+  val step: Double? = null,
+  val quick: List<String> = emptyList(),
+  val hero: Boolean = false,
+  val prefill: Boolean = true,
+)
+
 data class ReferenceLookup(
   val propertyId: PropertyId,
   val autoCreate: Boolean = false,

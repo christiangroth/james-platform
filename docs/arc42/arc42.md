@@ -86,6 +86,11 @@ James Platform is a personal Low Code system for building and running data-centr
   - An optional static **default** value, and/or a **smart default** (see below).
   - For `long`/`Double` properties: an optional **unit** (see [Property Units](#property-units)).
   - Optional **value proposals** – a Developer-configured list of suggested values offered to the User as autocomplete options in the create/edit form.
+  - Optional **input hints** for the capture form, which change how a value is entered but never what is valid or stored: a **step** (greater than 0,
+    `long`/`Double` only) for the -/+ buttons, **quick values** offered as one-tap chips (each must parse as the property's type), a **hero** flag that
+    shows the field prominently at the top of the form, and **prefill** (default on, not for date/time properties) that starts a new object with the
+    value of the latest object. Changing hints is a non-breaking change (bugfix level); the token API exposes them as `inputHints`
+    (`PUT .../properties/{propertyId}/input-hints`).
   - For top-level `ref` properties: an optional **reference lookup** – the reference is entered as the text of a `String` property of its target Entity
     (which must be that Entity's only `UNIQUE KEY`), with the existing values as proposals and resolved to the target object on save. With
     **auto-create**, an unknown text creates a new target object together with the referencing object on save; the target's further properties are
@@ -204,6 +209,12 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 - **Capture sheet** – "+" opens a picker of all data Entities of the installed Apps (grouped by App, searchable; loaded only when opened). Creating and editing an
   object open the regular form page with `embed=1` in a sheet (dialog from tablet width on); the form keeps its endpoints and validation and reports back to the page
   instead of navigating. Deleting from the sheet is deferred for a few seconds so it can be undone.
+- **Prefill "like last time"** – a new object starts with the values of the latest object of its Entity (one indexed query on
+  `installedAppId, entityType, createdAt`) for LONG, DOUBLE, BOOLEAN, STRING and REF properties without default or smart default and not unique; the
+  input hint `prefill` switches it off per property. Hints `step`, `quick` and `hero` render -/+ buttons, one-tap chips and a large field first.
+- **Report page** – the report renderer styles the panels for the user layout (first stat large, charts in the page colors). Table panels carry
+  `rowIds` (object ids of the shown rows, also in the token API report response); on the user's report page such rows open the object in the edit
+  sheet. The ids only address objects of the report's own installation.
 - **Create / Edit form** – generated automatically from the Entity definition. Three create modes are supported: single-object creation, **Focus** mode (carries values from the previous object forward as defaults for the next one), and **Snapshot** mode (captures the current form state as a reusable template that can be replaced or deleted).
 
 ### Data Sharing
