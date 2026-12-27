@@ -315,6 +315,22 @@ object TemplateFormattingExtensions {
   @JvmStatic
   fun referenceLookupAutoCreate(property: Property): Boolean = property.referenceLookup?.autoCreate ?: false
 
+  /** Step input hint as plain text (no trailing ".0"), or empty string if none is set. */
+  @JvmStatic
+  fun inputStep(property: Property): String = property.inputHints.step?.toString()?.removeSuffix(".0") ?: ""
+
+  /** Quick values input hint, comma separated. */
+  @JvmStatic
+  fun inputQuick(property: Property): String = property.inputHints.quick.joinToString(", ")
+
+  /** Whether the property is a hero field of the capture form. */
+  @JvmStatic
+  fun inputHero(property: Property): Boolean = property.inputHints.hero
+
+  /** Whether a new object starts with the latest object's value of the property. */
+  @JvmStatic
+  fun inputPrefill(property: Property): Boolean = property.inputHints.prefill
+
   /** Returns true if the property has a [de.chrgroth.james.platform.domain.model.app.PropertyUnit] configured. */
   @JvmStatic
   fun hasUnit(property: Property): Boolean = property.unit != null

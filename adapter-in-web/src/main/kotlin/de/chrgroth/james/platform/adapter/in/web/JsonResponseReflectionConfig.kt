@@ -41,6 +41,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection
     ApiAggregationDto::class,
     ApiMigrationStepDto::class,
     ApiReferenceLookupDto::class,
+    ApiInputHintsDto::class,
     ApiReportDto::class,
     // declarative reports (ReportDtos.kt): panel spec, editor results
     ApiReportViewDto::class,

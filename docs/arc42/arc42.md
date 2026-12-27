@@ -86,6 +86,11 @@ James Platform is a personal Low Code system for building and running data-centr
   - An optional static **default** value, and/or a **smart default** (see below).
   - For `long`/`Double` properties: an optional **unit** (see [Property Units](#property-units)).
   - Optional **value proposals** – a Developer-configured list of suggested values offered to the User as autocomplete options in the create/edit form.
+  - Optional **input hints** for the capture form, which change how a value is entered but never what is valid or stored: a **step** (greater than 0,
+    `long`/`Double` only) for the -/+ buttons, **quick values** offered as one-tap chips (each must parse as the property's type), a **hero** flag that
+    shows the field prominently at the top of the form, and **prefill** (default on, not for date/time properties) that starts a new object with the
+    value of the latest object. Changing hints is a non-breaking change (bugfix level); the token API exposes them as `inputHints`
+    (`PUT .../properties/{propertyId}/input-hints`).
   - For top-level `ref` properties: an optional **reference lookup** – the reference is entered as the text of a `String` property of its target Entity
     (which must be that Entity's only `UNIQUE KEY`), with the existing values as proposals and resolved to the target object on save. With
     **auto-create**, an unknown text creates a new target object together with the referencing object on save; the target's further properties are

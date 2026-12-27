@@ -57,6 +57,10 @@
                  data-unit-storage-granularity="{selectedProperty.unitStorageGranularity}"
                  data-unit-default-granularity="{selectedProperty.unitDefaultGranularity}"
                  data-unit-max-display-granularity="{selectedProperty.unitMaxDisplayGranularity}"
+                 data-input-step="{selectedProperty.inputStep}"
+                 data-input-quick="{selectedProperty.inputQuick}"
+                 data-input-hero="{selectedProperty.inputHero}"
+                 data-input-prefill="{selectedProperty.inputPrefill}"
                  data-item-constraint-min-long="{selectedProperty.itemConstraintMinLong}"
                  data-item-constraint-max-long="{selectedProperty.itemConstraintMaxLong}"
                  data-item-constraint-min-double="{selectedProperty.itemConstraintMinDouble}"
@@ -428,6 +432,26 @@
                         <div class="form-text">{developerUnit:developerUnitMaxDisplayGranularityHint()}</div>
                     </div>
                 </div>
+                <div id="inputHintsSection" class="d-none" data-testid="edit-property-input-hints-section">
+                    <hr style="border-color:var(--color-border);">
+                    <div class="app-section-label mb-2" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:.06em;">{developerInputHints:developerInputHintsLabel()}</div>
+                    <div class="mb-2" id="inputHintsStepGroup">
+                        <label class="form-label form-label-sm" style="color:var(--color-text-muted);" for="editPropertyInputStep">{developerInputHints:developerInputHintsStepLabel()}</label>
+                        <input type="number" min="0" step="any" class="form-control app-form-control form-control-sm" id="editPropertyInputStep" data-testid="edit-property-input-step">
+                    </div>
+                    <div class="mb-2" id="inputHintsQuickGroup">
+                        <label class="form-label form-label-sm" style="color:var(--color-text-muted);" for="editPropertyInputQuick">{developerInputHints:developerInputHintsQuickLabel()}</label>
+                        <input type="text" class="form-control app-form-control form-control-sm" id="editPropertyInputQuick" data-testid="edit-property-input-quick">
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="editPropertyInputHero" data-testid="edit-property-input-hero">
+                        <label class="form-check-label" for="editPropertyInputHero" style="color:var(--color-text-muted);">{developerInputHints:developerInputHintsHeroLabel()}</label>
+                    </div>
+                    <div class="form-check mb-2" id="inputHintsPrefillGroup">
+                        <input class="form-check-input" type="checkbox" id="editPropertyInputPrefill" data-testid="edit-property-input-prefill">
+                        <label class="form-check-label" for="editPropertyInputPrefill" style="color:var(--color-text-muted);">{developerInputHints:developerInputHintsPrefillLabel()}</label>
+                    </div>
+                </div>
                 <div id="smartDefaultSection" class="d-none">
                     <hr style="border-color:var(--color-border);">
                     <div class="app-section-label mb-1" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:.06em;">{developer:developerSmartDefaultLabel()}</div>
@@ -610,6 +634,13 @@
                 maxDisplaySelect.value = currentMaxDisplay;
             }
 
+            function applyInputHintsVisibility(propertyType) {
+                var hasHints = propertyType !== 'OBJECT' && propertyType !== 'LIST';
+                document.getElementById('inputHintsSection').classList.toggle('d-none', !hasHints);
+                document.getElementById('inputHintsStepGroup').classList.toggle('d-none', !UNIT_SUPPORTED_TYPES.includes(propertyType));
+                document.getElementById('inputHintsQuickGroup').classList.toggle('d-none', !['LONG', 'DOUBLE', 'STRING'].includes(propertyType));
+                document.getElementById('inputHintsPrefillGroup').classList.toggle('d-none', ['DATE', 'DATETIME', 'TIME'].includes(propertyType));
+            }
             function applyUnitVisibility(propertyType) {
                 var supportsUnit = UNIT_SUPPORTED_TYPES.includes(propertyType);
                 document.getElementById('unitSection').classList.toggle('d-none', !supportsUnit);
@@ -696,6 +727,7 @@
 
                 applyListItemTypeVisibility(propertyType, document.getElementById('editPropertyListItemType').value);
                 applyUnitVisibility(propertyType);
+                applyInputHintsVisibility(propertyType);
 
                 var defaultGroup = DEFAULT_TYPE_GROUP[propertyType] || null;
                 ['Long', 'Double', 'Boolean', 'String', 'Date', 'Time', 'Datetime'].forEach(function (g) {
@@ -799,6 +831,10 @@
             document.getElementById('editPropertyUnitStorageGranularity').value = initialData.getAttribute('data-unit-storage-granularity') || '';
             document.getElementById('editPropertyUnitDefaultGranularity').value = initialData.getAttribute('data-unit-default-granularity') || '';
             document.getElementById('editPropertyUnitMaxDisplayGranularity').value = initialData.getAttribute('data-unit-max-display-granularity') || '';
+            document.getElementById('editPropertyInputStep').value = initialData.getAttribute('data-input-step') || '';
+            document.getElementById('editPropertyInputQuick').value = initialData.getAttribute('data-input-quick') || '';
+            document.getElementById('editPropertyInputHero').checked = initialData.getAttribute('data-input-hero') === 'true';
+            document.getElementById('editPropertyInputPrefill').checked = initialData.getAttribute('data-input-prefill') !== 'false';
             document.getElementById('itemConstraintMinLong').value = initialData.getAttribute('data-item-constraint-min-long') || '';
             document.getElementById('itemConstraintMaxLong').value = initialData.getAttribute('data-item-constraint-max-long') || '';
             document.getElementById('itemConstraintMinDouble').value = initialData.getAttribute('data-item-constraint-min-double') || '';
@@ -1048,6 +1084,27 @@
                     );
                     if (!unitResult || !unitResult.ok) {
                         showEditPropertyError(unitResult ? unitResult.message : networkErrorMessage);
+                        btn.disabled = false;
+                        return;
+                    }
+                }
+                if (!document.getElementById('inputHintsSection').classList.contains('d-none')) {
+                    var inputHintsFormData = new FormData();
+                    if (editPath !== '') inputHintsFormData.set('path', editPath);
+                    if (!document.getElementById('inputHintsStepGroup').classList.contains('d-none')) {
+                        inputHintsFormData.set('step', document.getElementById('editPropertyInputStep').value);
+                    }
+                    if (!document.getElementById('inputHintsQuickGroup').classList.contains('d-none')) {
+                        inputHintsFormData.set('quick', document.getElementById('editPropertyInputQuick').value);
+                    }
+                    inputHintsFormData.set('hero', document.getElementById('editPropertyInputHero').checked ? 'true' : 'false');
+                    inputHintsFormData.set('prefill', document.getElementById('editPropertyInputPrefill').checked ? 'true' : 'false');
+                    var inputHintsResult = await apiPost(
+                        '/ui/developer/apps/' + appId + '/versions/' + versionId + '/entities/' + entityId + '/properties/' + propertyId + '/input-hints',
+                        inputHintsFormData, false
+                    );
+                    if (!inputHintsResult || !inputHintsResult.ok) {
+                        showEditPropertyError(inputHintsResult ? inputHintsResult.message : networkErrorMessage);
                         btn.disabled = false;
                         return;
                     }

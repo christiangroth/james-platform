@@ -153,6 +153,12 @@ enum class AppVersionError(override val code: String) : DomainError {
 
   /** A unit's largest display granularity is unknown, of another family or finer than its storage granularity (or given without a unit). */
   UNIT_MAX_DISPLAY_GRANULARITY_INVALID("APPVER-078"),
+
+  /** An input hint step is only valid for LONG/DOUBLE properties and must be greater than zero. */
+  INPUT_HINT_STEP_INVALID("APPVER-079"),
+
+  /** A quick value does not fit the property's type. */
+  INPUT_HINT_QUICK_VALUE_INVALID("APPVER-080"),
   ;
 }
 
