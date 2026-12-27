@@ -217,7 +217,7 @@ class UserAppDetailPageTests {
       .statusCode(200)
       .extract().body().asString()
 
-    assertTrue(html.contains("data-testid=\"back-link\" aria-label=\"Zurück zu ") && html.contains("href=\"/ui/user/apps/$installedAppId\" class=\"back\""), "Expected a back link to the app")
+    assertTrue(html.contains("data-testid=\"back-link\" aria-label=\"Zurück zu $appName\"") && html.contains("href=\"/ui/user/apps/$installedAppId\" class=\"back\""), "Expected a back link to the app")
     assertTrue(html.contains("Entity One"), "Expected the entity name to be rendered")
     assertTrue(html.contains("data/new?entityId=$entity1Id"), "Expected the add button to link to the new-data form for this entity")
   }
