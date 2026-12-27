@@ -3,14 +3,7 @@
     {#title}{msg:commonAppName()} – {targetEntityName} – {user:userImportsTitle()}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/user/imports" class="breadcrumb-link" data-testid="breadcrumb-imports">{user:userImportsTitle()}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/user/imports/{job.id}" class="breadcrumb-link" data-testid="breadcrumb-import-name">{targetEntityName}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-source">{user:userImportStepDataPathLabel()}</li>
-            </ol>
-        </nav>
+        <a href="/ui/user/imports" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{user:userImportsTitle()}</a>
 
         {#if !appActive}
         <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">
@@ -35,11 +28,11 @@
             <div class="row g-3">
                 <div class="col-sm-6 col-lg-3">
                     <span class="app-section-label">{user:userImportColTargetAppInstallation()}</span>
-                    <div class="fw-semibold"><a href="/ui/user/apps/{job.installedAppId}" class="breadcrumb-link" data-testid="import-job-installed-app">{job.installedAppName}</a></div>
+                    <div class="fw-semibold"><a href="/ui/user/apps/{job.installedAppId}" data-testid="import-job-installed-app">{job.installedAppName}</a></div>
                 </div>
                 <div class="col-sm-6 col-lg-3">
                     <span class="app-section-label">{user:userImportColTargetEntity()}</span>
-                    <div class="fw-semibold"><a href="{targetEntityUrl}" class="breadcrumb-link" data-testid="import-job-target-entity">{targetEntityName}</a></div>
+                    <div class="fw-semibold"><a href="{targetEntityUrl}" data-testid="import-job-target-entity">{targetEntityName}</a></div>
                 </div>
                 <div class="col-sm-6 col-lg-3">
                     <span class="app-section-label">{user:userImportColCreatedAt()}</span>

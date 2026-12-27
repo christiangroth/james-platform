@@ -86,7 +86,7 @@ class MongoIndexInitializer(
     userDocumentRepository.mongoCollection().createIndex(
       Indexes.ascending(UserRepositoryAdapter.USERNAME_FIELD),
     )
-    // import_job: speed up findAllByUserId
+    // import_job: speed up findHeadersByUserId
     importJobDocumentRepository.mongoCollection().createIndex(
       Indexes.ascending(ImportJobRepositoryAdapter.USER_ID_FIELD),
     )
