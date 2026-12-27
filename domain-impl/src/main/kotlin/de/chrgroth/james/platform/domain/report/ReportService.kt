@@ -1,5 +1,7 @@
 package de.chrgroth.james.platform.domain.report
 
+import java.util.concurrent.ConcurrentHashMap
+import de.chrgroth.james.platform.domain.model.app.DataStamp
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
@@ -55,7 +57,25 @@ class ReportService(
       logger.warn { "Render report failed: report $reportId not found in version ${version.id.value}" }
       return ReportError.REPORT_NOT_FOUND.left()
     }
+    if (variables.isEmpty()) {
+      // default selection: the result only changes with the data, the version and the day (see cachedReport)
+      return cachedReport(installedApp, version, reportId, appDataRepository.dataStamps(setOf(installedApp.id))[installedApp.id] ?: DataStamp.EMPTY)
+    }
     return execute(installedApp, version, report.id.value, report.name, report.definition, variables)
+  }
+
+  // Report results with default variables per installation and report, valid while the fingerprint (version, data stamp, day, definition) holds.
+  private val resultCache = ConcurrentHashMap<String, Pair<String, ReportView>>()
+
+  override fun cachedReport(installedApp: InstalledApp, version: AppVersion, reportId: String, stamp: DataStamp): Either<DomainError, ReportView> {
+    val report = version.reports.find { it.id.value == reportId } ?: return ReportError.REPORT_NOT_FOUND.left()
+    val key = "${installedApp.id.value}|$reportId"
+    val fingerprint = "${version.id.value}|${stamp.count}|${stamp.lastChangedAt}|${LocalDate.now(clock)}|${report.definition.hashCode()}"
+    resultCache[key]?.takeIf { it.first == fingerprint }?.let { return it.second.right() }
+    return execute(installedApp, version, report.id.value, report.name, report.definition, emptyMap()).onRight { view ->
+      if (resultCache.size >= MAX_CACHED_RESULTS) resultCache.clear()
+      resultCache[key] = fingerprint to view
+    }
   }
 
   override fun previewReport(
@@ -138,6 +158,7 @@ class ReportService(
   }
 
   companion object : KLogging() {
+    private const val MAX_CACHED_RESULTS = 2000
     private const val TRANSIENT_CONFIGURATION_ID = "configuration-defaults"
   }
 }

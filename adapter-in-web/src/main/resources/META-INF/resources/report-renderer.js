@@ -653,6 +653,23 @@ var JamesReports = (function (global) {
             var goalLine = el('div', 'app-section-label small mt-1', (texts.statGoal || '') + ': ' + goal.text + (goal.percentText ? ' (' + goal.percentText + ')' : ''));
             container.appendChild(goalLine);
         }
+        // the user's report page offers to pin a stat panel to the personal dashboard (texts.pin)
+        if (texts.pin && panel.title) {
+            var pinned = texts.pin.pinned.indexOf(panel.title) >= 0;
+            var pin = el('button', 'pinbtn', pinned ? texts.pin.pressedLabel : texts.pin.label);
+            pin.type = 'button';
+            pin.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+            pin.setAttribute('data-testid', 'report-stat-pin');
+            pin.addEventListener('click', function () {
+                var next = pin.getAttribute('aria-pressed') !== 'true';
+                pin.disabled = true;
+                texts.pin.toggle(panel.title, next).then(function (state) {
+                    pin.setAttribute('aria-pressed', state ? 'true' : 'false');
+                    pin.textContent = state ? texts.pin.pressedLabel : texts.pin.label;
+                }).finally(function () { pin.disabled = false; });
+            });
+            container.appendChild(pin);
+        }
     });
 
     // endregion

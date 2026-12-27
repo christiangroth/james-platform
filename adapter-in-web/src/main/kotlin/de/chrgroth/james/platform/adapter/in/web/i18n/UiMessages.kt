@@ -4,7 +4,7 @@ import io.quarkus.qute.i18n.Message
 import io.quarkus.qute.i18n.MessageBundle
 
 /**
- * Message bundle (Qute namespace `ui:`) for the light user layout (shell.html): navigation, capture sheet, start page, reports overview and more page.
+ * Message bundle (Qute namespace `ui:`) for the light user layout (shell.html): navigation, capture sheet, my day, reports overview and more page.
  */
 @MessageBundle("ui")
 interface UiMessages {
@@ -144,4 +144,77 @@ interface UiMessages {
 
   @Message
   fun uiAppColorPink(): String
+
+  // my day (personal dashboard)
+
+  @Message
+  fun uiTodayCaptured(done: Int, total: Int): String
+
+  @Message
+  fun uiTodayCustomize(): String
+
+  @Message
+  fun uiTodayRegular(): String
+
+  @Message
+  fun uiTodayPinned(): String
+
+  @Message
+  fun uiTodayNotices(): String
+
+  @Message
+  fun uiTodayOpenToday(): String
+
+  @Message
+  fun uiTodayOpenWeek(): String
+
+  @Message
+  fun uiTodayTimesWeek(count: Int, times: Int): String
+
+  @Message
+  fun uiTodayMissingDay(day: String): String
+
+  @Message
+  fun uiTodayMissingWeek(day: String): String
+
+  @Message
+  fun uiTodayEdit(entity: String): String
+
+  @Message
+  fun uiTodayOpenReport(): String
+
+  // customize my day
+
+  @Message
+  fun uiCustomizeTitle(): String
+
+  @Message
+  fun uiCustomizeAdd(): String
+
+  @Message
+  fun uiCustomizeEntity(): String
+
+  @Message
+  fun uiCustomizeRhythm(): String
+
+  @Message
+  fun uiCustomizeRemove(): String
+
+  @Message
+  fun uiRhythmDaily(): String
+
+  @Message
+  fun uiRhythmWeekdays(): String
+
+  @Message
+  fun uiRhythmWeekly(): String
+
+  @Message
+  fun uiRhythmTimes(n: String): String
+
+  @Message
+  fun uiPinAdd(): String
+
+  @Message
+  fun uiPinned(): String
 }

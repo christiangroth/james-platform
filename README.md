@@ -16,6 +16,9 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   A reports overview lists the reports of all installed Apps. Apps carry an accent color from a fixed palette. New objects start "like last time"
   (values of the latest object), properties can carry input hints (stepper increment, one-tap values, prominent field); report pages show a big
   number, charts in the page colors, and table rows that open the shown object for editing.
+- **Mein Tag** – The start page is the user's personal dashboard: regular captures with a rhythm (daily, weekdays, weekly, n times per week) and
+  their status, stat panels pinned from App reports, and the check findings of all reports. Report results are cached per installation and only
+  recomputed when its data changes.
 - **Generic Data UI** – A full create/edit/list UI is generated from each Entity definition: sortable list views, constraint-validated forms, Focus mode (carry values
   forward) and Snapshot mode (reusable form templates). References can be entered as text with proposals, creating unknown targets on save.
   Display texts of objects can use expressions in the style of string templates, e.g. `${kommentar} ${format(start, "dd.MM")} ({tage} Tage)`.

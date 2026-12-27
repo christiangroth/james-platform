@@ -224,6 +224,15 @@ enum class ReportError(override val code: String) : DomainError {
   ;
 }
 
+enum class PersonalDashboardError(override val code: String) : DomainError {
+  INSTALLED_APP_NOT_FOUND("DASH-001"),
+  ENTITY_NOT_FOUND("DASH-002"),
+  REPORT_NOT_FOUND("DASH-003"),
+  PANEL_NOT_FOUND("DASH-004"),
+  INVALID_RHYTHM("DASH-005"),
+  ;
+}
+
 enum class AggregationError(override val code: String) : DomainError {
   INSTALLED_APP_NOT_FOUND("AGG-001"),
   ;

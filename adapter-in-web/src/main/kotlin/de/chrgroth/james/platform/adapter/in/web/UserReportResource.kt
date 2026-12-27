@@ -1,5 +1,7 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import com.fasterxml.jackson.databind.ObjectMapper
+import de.chrgroth.james.platform.domain.port.`in`.dashboard.PersonalDashboardPort
 import de.chrgroth.james.platform.domain.error.InvalidReportDefinitionError
 import de.chrgroth.james.platform.domain.port.`in`.app.ReportPort
 import de.chrgroth.james.platform.domain.port.`in`.app.UserAppStorePort
@@ -33,6 +35,7 @@ class UserReportResource(
   private val reports: ReportPort,
   private val reportTexts: ReportTexts,
   private val httpResponseMetrics: HttpResponseMetrics,
+  private val personalDashboard: PersonalDashboardPort,
 ) {
 
   @GET
@@ -50,11 +53,17 @@ class UserReportResource(
         ifLeft = { error ->
           val errors = (error as? InvalidReportDefinitionError)?.let { reportTexts.errors(it.errors) }
             ?: return@timed Response.seeOther(URI.create("/ui/user/apps/$installedAppId")).build()
-          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, RawString("null"), errors)).build()
+          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, RawString("null"), RawString("[]"), errors)).build()
         },
         ifRight = { view ->
-          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, reportTexts.json(ApiReportDtoMapper.view(view)), emptyList())).build()
+          val pinned = personalDashboard.dashboard(userId).pins.filter { it.installedAppId == installedAppId && it.reportId == reportId }.map { it.panelTitle }
+          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, reportTexts.json(ApiReportDtoMapper.view(view)), RawString(PINNED_MAPPER.writeValueAsString(pinned).replace("<", "\\u003c")), emptyList()))
+            .build()
         },
       )
     }
+
+  companion object {
+    private val PINNED_MAPPER = ObjectMapper()
+  }
 }

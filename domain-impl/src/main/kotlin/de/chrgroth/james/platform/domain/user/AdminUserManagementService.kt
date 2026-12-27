@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.user
 
+import de.chrgroth.james.platform.domain.port.out.dashboard.PersonalDashboardRepositoryPort
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
@@ -35,6 +36,7 @@ class AdminUserManagementService(
   private val outbox: OutboxPort,
   private val apiTokenRepository: ApiTokenRepositoryPort,
   private val notifications: UserNotificationService,
+  private val personalDashboards: PersonalDashboardRepositoryPort,
 ) : AdminUserManagementPort {
 
   override fun listUsers(): List<User> = userRepository.findAll()
@@ -129,6 +131,7 @@ class AdminUserManagementService(
     }
     apiTokenRepository.deleteAllByUserId(user.id)
     notifications.deleteAllOfUser(user.id)
+    personalDashboards.deleteByUserId(event.username)
     userRepository.delete(user.id)
     logger.info { "User deleted: ${event.username}" }
     return Unit.right()

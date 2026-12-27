@@ -62,6 +62,10 @@ class MongoIndexInitializer(
         Indexes.descending(AppDataRepositoryAdapter.CREATED_AT_FIELD),
       ),
     )
+    // app_data: data stamps per installation (count and latest change) for the report result cache, answered from the index
+    appDataDocumentRepository.mongoCollection().createIndex(
+      Indexes.ascending(AppDataRepositoryAdapter.INSTALLED_APP_ID_FIELD, AppDataRepositoryAdapter.LAST_CHANGED_AT_FIELD),
+    )
     // app_app_version: speed up findAllByAppId
     appVersionDocumentRepository.mongoCollection().createIndex(
       Indexes.ascending(AppVersionRepositoryAdapter.APP_ID_FIELD),

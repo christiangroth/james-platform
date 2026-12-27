@@ -683,7 +683,9 @@ editor, and executed backend-side; no Developer-authored code runs in the browse
   daily target time, vacation days per year, read via `asOf`) instead of reading across Apps - the small duplication is accepted (the Apps may be
   merged once the parallel operation with legacy james ends). The Journal report's two cross checks against runs and bike rides are not part of the
   App report; they move to a personal dashboard.
-- **Step 8, personal dashboards (planned, #755):** reports owned by the *User* instead of an App, built with the same toolkit (queries,
+- **Step 8, personal dashboards (part 1 built, #755, ADR [0030](../adr/0030-personal-dashboard-my-day.md)):** the start page "Mein Tag" is the
+  User's personal dashboard with regular captures (rhythm and gap check), pinned stat panels of App reports and the check findings of all App reports;
+  report results are cached per installation and data stamp. Dashboard-owned queries are still to come. The original plan: reports owned by the *User* instead of an App, built with the same toolkit (queries,
   transformations, checks, panels), but able to read the User's installed Apps directly. App Developers therefore never need to know
   the internals of other Apps; combining Apps is the User's job, like combining data sources in Grafana - deliberately **without** published App
   interfaces/exports, which would add too much complexity for the benefit. This lifts the App report's scope boundary (own installation plus
@@ -1287,6 +1289,7 @@ this has been missed historically.
 | [0027](../adr/0027-app-configuration.md)                       | App Configuration as a Singleton Entity             |
 | [0028](../adr/0028-report-kotlin-step.md)                      | Reports: Kotlin Script Step as Backend Escape Hatch (superseded by 0029) |
 | [0029](../adr/0029-expression-language-instead-of-kotlin-scripting.md) | Expression Language Instead of Kotlin Scripting |
+| [0030](../adr/0030-personal-dashboard-my-day.md)               | Personal Dashboard "Mein Tag"                       |
 
 # Risks and Technical Debts
 
