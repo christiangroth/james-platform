@@ -3,14 +3,11 @@
     {#title}{msg:commonAppName()} – {user:userImportConnectionsTitle()}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <a href="/ui/user/imports" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{user:userImportsTitle()}</a>
-
-        <div class="d-flex align-items-center mb-4 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="connections-title">{user:userImportConnectionsTitle()}</h1>
-            <button type="button" class="btn btn-app-primary btn-sm ms-auto" data-bs-toggle="modal" data-bs-target="#connectionModal" title="{user:userNewConnectionButtonLabel()}" aria-label="{user:userNewConnectionButtonLabel()}" data-testid="new-connection-button" data-mode="create">
+        {#page-head nav=nav title=user:userImportConnectionsTitle() titleTestid="connections-title" actions=true}
+            <button type="button" class="x" data-bs-toggle="modal" data-bs-target="#connectionModal" title="{user:userNewConnectionButtonLabel()}" aria-label="{user:userNewConnectionButtonLabel()}" data-testid="new-connection-button" data-mode="create">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i>
             </button>
-        </div>
+        {/page-head}
 
         <div id="connections-message" class="d-none mb-4" role="alert"></div>
 

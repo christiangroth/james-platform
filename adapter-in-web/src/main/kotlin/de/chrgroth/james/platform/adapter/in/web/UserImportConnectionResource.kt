@@ -43,6 +43,9 @@ data class ImportConnectionRow(
 class UserImportConnectionResource {
 
   @Inject
+  private lateinit var navLabels: NavLabels
+
+  @Inject
   private lateinit var securityIdentity: SecurityIdentity
 
   @Inject
@@ -65,7 +68,7 @@ class UserImportConnectionResource {
   fun connections(): Response = httpResponseMetrics.timed("page.user-import-connection.list") {
     val userId = securityIdentity.principal.name
     Response.ok(
-      UserTemplates.`import-connections`(loadRows(userId)),
+      UserTemplates.`import-connections`(loadRows(userId)).data("nav", ImportNav.toImports(navLabels.user().userImportsTitle())),
     ).build()
   }
 

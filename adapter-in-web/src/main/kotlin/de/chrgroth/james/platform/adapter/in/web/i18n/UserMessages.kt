@@ -139,7 +139,7 @@ interface UserMessages {
   fun userImportsTitle(): String
 
   @Message
-  fun userImportPageHeading(connectionName: String, installedAppName: String, targetEntityName: String): String
+  fun userImportJobTitle(installedAppName: String, targetEntityName: String): String
 
   @Message
   fun userNoImportsMessage(): String

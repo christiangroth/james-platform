@@ -1,3 +1,12 @@
+# 0.150.0 (2026.12.27)
+
+## New Features
+* Pages of the user area show a back link to their parent page and a short context line instead of breadcrumbs.
+
+
+
+---
+
 # 0.149.0 (2026.12.27)
 
 ## New Features

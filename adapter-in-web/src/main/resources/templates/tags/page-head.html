@@ -1,20 +1,21 @@
 {!
   Page head of the user layout (shell.html): back link to the logical parent page, context line (levels above the parent), title.
   Params: nav (PageNav), title (optional, plain text), titleTestid (default page-title), appColor / appIcon (optional, colors the context line),
-  titleIcon (optional app icon in front of the title), note / noteTestid (optional pill after the context). Nested content is rendered right of the title with actions=true or under it with below=true.
+  titleIcon (optional app icon in front of the title), note / noteTestid (optional pill after the context), stepOf (wizard position, phones only). Nested content is rendered right of the title with actions=true or under it with below=true.
 !}
 {#if nav.back}
 <a href="{nav.back.href}" class="back" data-testid="back-link" aria-label="{ui:uiNavBack(nav.back.label)}"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>{nav.back.label}</span></a>
 {/if}
 <div class="head{#if appColor??} c-{appColor}{/if}">
     <div class="t">
-        {#if !nav.context.isEmpty || note??}
+        {#if !nav.context.isEmpty || note?? || stepOf??}
         <nav aria-label="{ui:uiNavContext()}">
             <ol class="ctx" data-testid="page-context">
                 {#for link in nav.context}
                 <li>{#if link_isFirst && appIcon??}{#app-icon icon=appIcon /}{/if}{#if link.href}<a href="{link.href}" data-testid="page-context-link">{link.label}</a>{#else}<span>{link.label}</span>{/if}</li>
                 {/for}
                 {#if note??}<li><span class="pill" data-testid="{noteTestid ?: 'page-note'}">{note}</span></li>{/if}
+                {#if stepOf??}<li class="stepof" data-testid="page-step-of">{stepOf}</li>{/if}
             </ol>
         </nav>
         {/if}

@@ -1390,7 +1390,7 @@ class UserImportResourceTests {
   }
 
   @Test
-  fun `Quelle, Mapping and Dry-Run pages share a constant connection-app-entity heading with no separate status badge`() {
+  fun `Quelle, Mapping and Dry-Run pages share the job as constant title with the connection as context`() {
     val appName = "Import Heading App ${System.nanoTime()}"
     val connectionName = "Import Heading Connection ${System.nanoTime()}"
     val (appId, versionId) = createApp(appName)
@@ -1402,10 +1402,12 @@ class UserImportResourceTests {
     triggerImport(installedAppId, createConnection(name = connectionName), entityId)
     val importId = triggerImportAndGetId(installedAppId)
 
-    val expectedHeading = "$connectionName: $appName Contact"
+    val expectedHeading = "$appName Contact"
 
     val overviewHtml = given().`when`().get("/ui/user/imports/$importId/overview").then().statusCode(200).extract().body().asString()
-    assertTrue(overviewHtml.contains("data-testid=\"import-job-title\">$expectedHeading<"), "Expected the constant connection/app/entity heading on the Quelle page")
+    assertTrue(overviewHtml.contains("data-testid=\"import-job-title\">$expectedHeading<"), "Expected the job as constant title on the Quelle page")
+    assertTrue(overviewHtml.contains("<span>$connectionName</span>"), "Expected the connection in the context line")
+    assertTrue(overviewHtml.contains("data-testid=\"page-step-of\">Schritt 1 von 4<"), "Expected the step position for phones")
     assertTrue(!overviewHtml.contains("data-testid=\"import-job-status\""), "Expected the status badge to no longer be rendered next to the heading")
 
     given()
@@ -1573,6 +1575,6 @@ class UserImportResourceTests {
     val importId = triggerImportAndGetId(installedAppId)
 
     val html = given().`when`().get("/ui/user/imports/$importId/overview").then().statusCode(200).extract().body().asString()
-    assertTrue(html.contains("<span class=\"d-none d-sm-inline\">Quelle</span>"), "Expected the step labels to be hidden below the sm breakpoint")
+    assertTrue(html.contains("<span class=\"app-wizard-label\">Quelle</span>"), "Expected the step labels to carry the class that hides all but the current one on phones")
   }
 }

@@ -3,7 +3,8 @@
     {#title}{msg:commonAppName()} – {targetEntityName} – {user:userImportMappingTitle()}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <a href="/ui/user/imports" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{user:userImportsTitle()}</a>
+        {#page-head nav=nav title=pageHeading titleTestid="mapping-title" stepOf=ui:uiStepOf(3, 4) /}
+        {#import-steps importJobId=importJobId filterable=filterable mappable=mappable readyForDryRun=readyForDryRun activeStep="mapping" /}
 
         {#if !appActive}
         <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">
@@ -11,12 +12,6 @@
             <span>{user:userAppDeactivatedBanner()}</span>
         </div>
         {/if}
-
-        <div class="d-flex align-items-center mb-2 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="mapping-title">{pageHeading}</h1>
-        </div>
-
-        {#import-steps importJobId=importJobId filterable=filterable mappable=mappable readyForDryRun=readyForDryRun activeStep="mapping" /}
 
         <div class="d-flex justify-content-end mb-3">
             {#schema-panel rows=schemaPanelRows /}
