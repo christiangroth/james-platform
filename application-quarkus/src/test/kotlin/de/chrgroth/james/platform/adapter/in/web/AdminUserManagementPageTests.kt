@@ -45,16 +45,15 @@ class AdminUserManagementPageTests {
   }
 
   @Test
-  fun `user management page displays breadcrumb`() {
+  fun `user management page goes back to the technical page`() {
     given()
       .`when`()
       .get("/ui/admin/users")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-users""""))
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/admin/dashboard""""))
-      .body(not(containsString("""data-testid="breadcrumb-admin-link"""")))
+      .body(containsString("""data-testid="page-title""""))
+      .body(containsString("""data-testid="back-link""""))
+      .body(containsString("""href="/ui/technical""""))
   }
 
   @Test

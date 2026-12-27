@@ -308,7 +308,7 @@ class HealthPageTests {
       .then()
       .statusCode(200)
       .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/admin/dashboard""""))
+      .body(containsString("""href="/ui/technical""""))
       .body(containsString("""data-testid="breadcrumb-health""""))
       .body(containsString("Systemstatus"))
   }

@@ -348,6 +348,9 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 .accordion-button::after { content: "›"; transform: rotate(90deg); color: var(--muted); }
 .accordion-button.collapsed::after { transform: none; }
 .accordion-body { padding: 0 14px 12px; }
+.app-section-header { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.docs-content ul { list-style: disc; padding-left: 20px; }
+.docs-content li { margin: 2px 0; }
 .dropdown { position: relative; }
 .dropdown-menu { display: none; position: absolute; right: 0; top: 100%; z-index: 15; min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px; list-style: none; box-shadow: 0 6px 24px var(--shadow); }
 .dropdown-menu.show { display: block; }

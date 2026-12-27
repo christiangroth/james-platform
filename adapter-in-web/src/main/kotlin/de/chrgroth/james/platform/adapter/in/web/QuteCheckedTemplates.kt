@@ -76,8 +76,7 @@ object Templates {
   external fun `release-notes`(groups: List<ReleaseNotesMinorVersionGroup>): TemplateInstance
 }
 
-// requireTypeSafeExpressions = false: see the comment on Templates above - ui/admin/dashboard.html and
-// ui/admin/users.html directly reference the ambient navbar globals (isAdmin, isMonitoring).
+// requireTypeSafeExpressions = false: see the comment on Templates above - ui/admin/users.html directly references the ambient navbar globals.
 @CheckedTemplate(basePath = "ui/admin", requireTypeSafeExpressions = false)
 object AdminTemplates {
 
@@ -86,9 +85,6 @@ object AdminTemplates {
 
   @JvmStatic
   external fun `users$users_table`(users: List<User>, allRoles: List<UserRole>): TemplateInstance
-
-  @JvmStatic
-  external fun dashboard(userCount: Int): TemplateInstance
 }
 
 // requireTypeSafeExpressions = false: see the comment on Templates above - ui/developer/edit-property.html directly
@@ -167,6 +163,9 @@ object DeveloperTemplates {
 // ambient navbar global isAdmin.
 @CheckedTemplate(basePath = "ui", requireTypeSafeExpressions = false)
 object UiTemplates {
+
+  @JvmStatic
+  external fun technical(userCount: Int?): TemplateInstance
 
   @JvmStatic
   external fun notifications(

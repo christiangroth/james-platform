@@ -74,11 +74,8 @@ class LoginResource {
           .httpOnly(true)
           .maxAge(CookieAuthMechanism.COOKIE_MAX_AGE_SECONDS)
           .build()
-        val primaryRole = when {
-          user.roles.contains(UserRole.ADMIN) -> "admin"
-          else -> "user"
-        }
-        Response.seeOther(URI.create("/ui/$primaryRole/dashboard"))
+        val target = if (user.roles.contains(UserRole.ADMIN)) TechnicalNav.TECHNICAL_URL else "/ui/user/dashboard"
+        Response.seeOther(URI.create(target))
           .cookie(cookie)
           .build()
       },
@@ -103,7 +100,7 @@ class LoginResource {
   private fun dashboardUri(identity: SecurityIdentity): String {
     val roles = identity.roles
     return when {
-      roles.contains(UserRole.ADMIN.name) -> "/ui/admin/dashboard"
+      roles.contains(UserRole.ADMIN.name) -> TechnicalNav.TECHNICAL_URL
       else -> "/ui/user/dashboard"
     }
   }

@@ -25,11 +25,14 @@ class ReleaseNotesResource {
   @Inject
   private lateinit var httpResponseMetrics: HttpResponseMetrics
 
+  @Inject
+  private lateinit var navLabels: NavLabels
+
   @GET
   @Authenticated
   @Produces(MediaType.TEXT_HTML)
   fun releaseNotes(): TemplateInstance = httpResponseMetrics.timed("page.docs.release-notes") {
     val content = DocsUtils.readMarkdown(RELEASE_NOTES_CLASSPATH_RESOURCE).orEmpty()
-    Templates.`release-notes`(ReleaseNotesParser.parse(content))
+    Templates.`release-notes`(ReleaseNotesParser.parse(content)).data("nav", UserNav.toMore(navLabels.ui().uiNavMore()))
   }
 }

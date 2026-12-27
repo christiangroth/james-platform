@@ -68,37 +68,26 @@ class ReleaseNotesPageTests {
   }
 
   @Test
-  fun `release notes page contains breadcrumb with user home and active item`() {
+  fun `release notes page goes back to mehr`() {
     given()
       .`when`()
       .get("/release-notes")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/user/dashboard""""))
-      .body(containsString("""data-testid="breadcrumb-release-notes""""))
+      .body(containsString("""data-testid="back-link""""))
+      .body(containsString("""href="/ui/user/more""""))
+      .body(containsString("""data-testid="page-title""""))
   }
 
   @Test
   @TestSecurity(user = "test-admin", roles = ["ADMIN"])
-  fun `release notes link is available in navbar technical dropdown`() {
+  fun `release notes page is available for admins and goes back to mehr`() {
     given()
       .`when`()
       .get("/release-notes")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="release-notes-link""""))
-      .body(containsString("""href="/release-notes""""))
-  }
-
-  @Test
-  fun `navbar app version link points to the release notes page`() {
-    given()
-      .`when`()
-      .get("/release-notes")
-      .then()
-      .statusCode(200)
-      .body(containsString("""href="/release-notes" class="app-version me-2"""))
-      .body(containsString("""data-testid="version-link""""))
+      .body(containsString("""href="/ui/user/more""""))
+      .body(containsString("""data-testid="nav-technical""""))
   }
 }

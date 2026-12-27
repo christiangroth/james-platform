@@ -1,19 +1,8 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {monitoring:monitoringReleaseNotesTitle()}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#if isAdmin}
-                {#breadcrumb-home homeUrl="/ui/admin/dashboard" homeLabel=admin:adminDashboardTitle() /}
-                {#else}
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                {/if}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-release-notes">{msg:layoutNavReleaseNotesLabel()}</li>
-            </ol>
-        </nav>
-
-        <h1 class="mb-4 fs-4 fw-semibold">{monitoring:monitoringReleaseNotesTitle()}</h1>
+    <div class="app-page-container">
+        {#page-head nav=nav title=monitoring:monitoringReleaseNotesTitle() /}
 
         {#if groups.isEmpty}
         <div class="card app-card p-4">
@@ -65,9 +54,12 @@
     </div>
     <style>
         .release-notes-entry-divider {
-            border-bottom: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--line);
         }
     </style>
+    {/content}
+    {#scripts}
+    <script src="/webjars/marked/lib/marked.umd.js"></script>
     <script>
         // Each section's bullets were re-assembled into a small markdown list by ReleaseNotesEntry (see
         // ReleaseNotesParser.kt) and stashed in a hidden textarea; render every one of them via marked.js here,
@@ -79,5 +71,5 @@
             }
         });
     </script>
-    {/content}
+    {/scripts}
 {/include}

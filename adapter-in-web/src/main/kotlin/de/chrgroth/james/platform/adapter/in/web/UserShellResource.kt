@@ -20,13 +20,13 @@ import java.net.URI
 
 /**
  * Pages of the light user layout (shell.html) that have no older counterpart: the reports overview (reports of all installed Apps, grouped by
- * App), the "more" page (account, tools, display), the options of the capture picker ("+" in the navigation) and the user's own color and icon of an
+ * App), the "more" page (account, technical entry, display; also reachable for admins), the options of the capture picker ("+" in the
+ * navigation) and the user's own color and icon of an
  * installed App.
  */
 @Path("/ui")
 @ApplicationScoped
 @Authenticated
-@BlockAdminAccess
 @Suppress("Unused")
 class UserShellResource(
   private val securityIdentity: SecurityIdentity,
@@ -35,6 +35,7 @@ class UserShellResource(
 ) {
 
   @GET
+  @BlockAdminAccess
   @Path("/user/reports")
   @Produces(MediaType.TEXT_HTML)
   fun reports(): Response = httpResponseMetrics.timed("page.user-shell.reports") {
@@ -51,6 +52,7 @@ class UserShellResource(
 
   /** Apps and their data entities for the capture picker, loaded only when the picker opens (four queries, see getInstalledApps). */
   @GET
+  @BlockAdminAccess
   @Path("/user/capture/options")
   @Produces(MediaType.APPLICATION_JSON)
   fun captureOptions(): Response = httpResponseMetrics.timed("rest.user-shell.capture-options") {
@@ -70,6 +72,7 @@ class UserShellResource(
 
   /** The user's own color and icon of an installed App, preselected with the effective ones. */
   @GET
+  @BlockAdminAccess
   @Path("/user/apps/{installedAppId}/appearance")
   @Produces(MediaType.TEXT_HTML)
   fun appearance(@PathParam("installedAppId") installedAppId: String): Response = httpResponseMetrics.timed("page.user-shell.app-appearance") {
@@ -80,6 +83,7 @@ class UserShellResource(
   }
 
   @POST
+  @BlockAdminAccess
   @Path("/user/apps/{installedAppId}/appearance")
   @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
   fun saveAppearance(
@@ -91,6 +95,7 @@ class UserShellResource(
   }
 
   @POST
+  @BlockAdminAccess
   @Path("/user/apps/{installedAppId}/appearance/reset")
   fun resetAppearance(@PathParam("installedAppId") installedAppId: String): Response = httpResponseMetrics.timed("rest.user-shell.app-appearance-reset") {
     customize(installedAppId, null, null)
