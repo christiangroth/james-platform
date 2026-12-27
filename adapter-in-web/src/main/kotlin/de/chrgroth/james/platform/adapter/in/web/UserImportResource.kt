@@ -26,6 +26,7 @@ import de.chrgroth.james.platform.domain.model.imports.FilterMode
 import de.chrgroth.james.platform.domain.model.imports.FilterOperator
 import de.chrgroth.james.platform.domain.model.imports.FilterRule
 import de.chrgroth.james.platform.domain.model.imports.applicableSchemaTypes
+import de.chrgroth.james.platform.domain.model.imports.ImportConnection
 import de.chrgroth.james.platform.domain.model.imports.ImportConnectionId
 import de.chrgroth.james.platform.domain.model.imports.ImportDefinition
 import de.chrgroth.james.platform.domain.model.imports.ImportJob
@@ -341,7 +342,7 @@ class UserImportResource {
     val connections = importConnectionPort.listConnections(userId).getOrNull().orEmpty()
     Response.ok(
       UserTemplates.imports(
-        loadDefinitionGroups(userId, apps),
+        loadDefinitionGroups(userId, apps, connections),
         apps.map { it.toOptionRow() },
         connections.map { ConnectionOptionRow(it.id.value, it.name, it.baseUrl) },
         connections.isNotEmpty(),
@@ -354,7 +355,9 @@ class UserImportResource {
   @Produces(MediaType.TEXT_HTML)
   fun importsTable(): Any = httpResponseMetrics.timed("fragment.user-import.imports-table") {
     val userId = securityIdentity.principal.name
-    UserTemplates.`imports$imports_table`(loadDefinitionGroups(userId, userAppStore.getInstalledApps(userId)))
+    UserTemplates.`imports$imports_table`(
+      loadDefinitionGroups(userId, userAppStore.getInstalledApps(userId), importConnectionPort.listConnections(userId).getOrNull().orEmpty()),
+    )
   }
 
   @POST
@@ -433,6 +436,7 @@ class UserImportResource {
     )
     val entityCount = info.installedVersion.dataEntities.size
     val connection = importConnectionPort.listConnections(userId).getOrNull().orEmpty().firstOrNull { it.id == view.importDefinition.connectionId }
+    val connectionName = connection?.name.orEmpty()
     Response.ok(
       UserTemplates.`import-job`(
         job = view.importJob.toRow(
@@ -443,7 +447,7 @@ class UserImportResource {
         ),
         targetEntityName = view.targetEntityDefinition.name,
         targetEntityUrl = entityListUrl(info.installedAppId, view.targetEntityDefinition.id.value, entityCount),
-        pageHeading = pageHeading(userId, view.importDefinition.connectionId, info.appName, view.targetEntityDefinition.name),
+        pageHeading = userMsg.userImportPageHeading(connectionName, info.appName, view.targetEntityDefinition.name),
         sourceUrl = connection?.let { resolveImportUrl(it.baseUrl, view.importDefinition.urlPostfix) }.orEmpty(),
         structureRows = buildJsonStructureRows(view.importJob, view.importDefinition.selectedDataPath),
         schemaPanelRows = buildSchemaPanelRows(view.importJob.detectedSchema),
@@ -782,11 +786,11 @@ class UserImportResource {
    * (`UserImportDefinitionResource.history`). Both lists are small (personal-use data volumes), so this joins them
    * client-side in the web adapter rather than adding a dedicated repository query.
    */
-  private fun loadDefinitionGroups(userId: String, apps: List<InstalledAppInfo>): List<ImportDefinitionGroupRow> {
+  private fun loadDefinitionGroups(userId: String, apps: List<InstalledAppInfo>, connections: List<ImportConnection>): List<ImportDefinitionGroupRow> {
     val appNamesById = apps.associate { it.installedAppId to it.appName }
     val entityNamesById = apps.flatMap { it.installedVersion.entityDefinitions }.associate { it.id.value to it.name }
     val entityToAppId = apps.flatMap { app -> app.installedVersion.entityDefinitions.map { it.id.value to app.installedAppId } }.toMap()
-    val connectionNamesById = importConnectionPort.listConnections(userId).getOrNull().orEmpty().associate { it.id.value to it.name }
+    val connectionNamesById = connections.associate { it.id.value to it.name }
     val definitions = importPort.listAllImportDefinitions(userId)
     val definitionsById = definitions.associateBy { it.id.value }
     val inProgressJobsByDefinitionId = importPort.listAllImportJobs(userId)
