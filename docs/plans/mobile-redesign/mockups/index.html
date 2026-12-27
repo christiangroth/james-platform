@@ -3,45 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>James Mobile – zwei Richtungen</title>
+<title>James Mobile – A oder B</title>
 <style>
-:root{--bg:#f5f5f4;--surface:#fff;--line:#e2e2df;--text:#1a1a19;--muted:#636360;--accent:#1f6a86;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#121212;--surface:#1c1c1c;--line:#2e2e2e;--text:#ececea;--muted:#a3a3a0;--accent:#5fb3d3}}
+:root{--bg:#f5f5f4;--surface:#fff;--line:#e2e2df;--text:#1a1a19;--muted:#636360;--accent:#1f6a86;--b:#b3471d;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--surface:#1c1c1c;--line:#2e2e2e;--text:#ececea;--muted:#a3a3a0;--accent:#5fb3d3;--b:#ee8a5f}}
 *{box-sizing:border-box;margin:0}
-body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);padding:calc(env(safe-area-inset-top) + 20px) 18px 32px;max-width:560px;margin:0 auto}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);padding:calc(env(safe-area-inset-top) + 20px) 16px 32px;max-width:560px;margin:0 auto}
 h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
-.lede{color:var(--muted);margin:8px 0 20px;font-size:15px}
+.lede{color:var(--muted);margin:8px 0 18px;font-size:15px}
 a.dir{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;color:inherit;text-decoration:none}
 a.dir b{display:flex;justify-content:space-between;font-size:18px}
 a.dir b span{color:var(--accent);font-size:15px}
+a.dir.b b span{color:var(--b)}
 a.dir p{font-size:14px;color:var(--muted);margin-top:4px}
-a.dir small{display:block;font-size:12px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
-h2{font-size:15px;font-weight:700;margin:24px 0 6px}
-ul{padding-left:18px;font-size:14px;color:var(--muted)}
-li{margin:4px 0}
+h2{font-size:15px;font-weight:700;margin:26px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:12px;color:var(--muted)}
+td:first-child{color:var(--muted);width:30%}
+ol,ul{padding-left:20px;font-size:14px;color:var(--muted)}
+li{margin:5px 0}
+li b{color:var(--text)}
 </style>
 </head>
 <body>
 <h1>James auf dem iPhone SE</h1>
-<p class="lede">Zwei Richtungen für die Alltagsarbeit: erfassen, Reports und Kennzahlen ansehen. Jede Variante ist klickbar (Erfassen → Speichern, Report öffnen) und unterstützt hellen und dunklen Modus. Alle Daten sind erfunden.</p>
+<p class="lede">Zwei ausgearbeitete Richtungen. Beide zeigen dieselben Beispieldaten und dieselben vier Formulare. Sie unterscheiden sich darin, wie man hinkommt und wie erfasst wird. Alle Daten sind erfunden.</p>
 
 <a class="dir" href="a-tableiste.html"><b>A · Tab-Leiste <span>Öffnen</span></b>
-<p>Wie Spotify Control: feste Leiste unten (Heute, Erfassen, Reports, Mehr), gruppierte Listen, Formular mit Speichern-Leiste über dem Daumen. Am vertrautesten, am leichtesten in die bestehende Seitenstruktur zu übertragen.</p>
-<small>18 KB HTML + 10 KB Daten, gzip ca. 10 KB</small></a>
+<p>Feste Leiste unten (Heute, Erfassen, Reports, Mehr), gruppierte Listen, Formular als eigene Seite mit Speichern über dem Daumen. Vertraut und ordentlich, nah an der heutigen Seitenstruktur.</p></a>
 
-<a class="dir" href="b-schnellerfassung.html"><b>B · Schnellerfassung <span>Öffnen</span></b>
-<p>Startseite ist die Tagesliste: was heute erfasst ist, was fehlt. Ein Tipp öffnet ein Blatt mit großen Zählern, vorbelegt mit dem letzten Wert, also oft zwei Tipps bis gespeichert. Auswertungen als eigene ruhige Seite mit einer großen Zahl.</p>
-<small>17 KB HTML + 10 KB Daten, gzip ca. 9 KB</small></a>
+<a class="dir b" href="b-schnellerfassung.html"><b>B · Schnellerfassung <span>Öffnen</span></b>
+<p>Die Startseite ist eine Tagesliste: was heute schon erfasst ist und was fehlt. Erfasst wird in einem Blatt über der Liste, mit großen Zählern. Auswertungen sind eine eigene, ruhige Seite.</p></a>
 
+<h2>Zum Ausprobieren in beiden</h2>
+<ol>
+<li><b>Gewicht wie gestern</b>: in B auf „Gewicht“ tippen und speichern. In A über Erfassen → Gewicht.</li>
+<li><b>Journal nachtragen</b>: Sterne, Gewohnheiten als Mehrfachauswahl, Schalter, Notiz.</li>
+<li><b>Fehlenden Arbeitstag nachtragen</b> (Di 22.12.): Zeitraum von–bis, Pause, Ort, Saldo wird live berechnet.</li>
+<li><b>Report Arbeitszeiten</b>: Monat wählen, fehlenden Tag direkt aus dem Report nachtragen.</li>
+<li><b>Schwimmen bearbeiten oder löschen</b>: über die Einträge, mit „Rückgängig“.</li>
+<li><b>Fehlerfall und leerer Zustand</b>: A unter Mehr → Mockup-Zustände, B über den Link unten auf der Startseite.</li>
+</ol>
 
+<h2>Unterschiede auf einen Blick</h2>
+<table>
+<thead><tr><th></th><th>A · Tab-Leiste</th><th>B · Schnellerfassung</th></tr></thead>
+<tbody>
+<tr><td>Täglicher Eintrag</td><td>3 Tipps (Erfassen, Eintrag, Speichern)</td><td>2 Tipps (Eintrag, Speichern)</td></tr>
+<tr><td>Seltene Einträge</td><td>Alle Apps aufklappbar unter Erfassen</td><td>Chips „Sonst erfassen“, später eine Suche</td></tr>
+<tr><td>Zahlen eingeben</td><td>Tastatur, Schnellwerte</td><td>Große Zähler −/+ und Tastatur</td></tr>
+<tr><td>Reports</td><td>Eigener Tab, Liste aller Reports</td><td>Über „Auswertungen“, Chips pro Report, eine große Zahl oben</td></tr>
+<tr><td>Navigation</td><td>Immer sichtbar, 4 Ziele</td><td>Keine Leiste, alles geht von der Tagesliste aus</td></tr>
+<tr><td>Viele Apps (10+)</td><td>Skaliert gut über Listen</td><td>Tagesliste muss kuratiert bleiben</td></tr>
+<tr><td>Neues im Backend</td><td>Kennzahl pro Report, Hinweise über alle Apps, „Zuletzt erfasst“</td><td>Erwarteter Rhythmus pro Entität (täglich, werktags …), Kennzahl pro Report, Hinweise über alle Apps</td></tr>
+<tr><td>Umbau des Frontends</td><td>Mittel: Layout und Formular neu, Seiten bleiben</td><td>Größer: Blatt-Formular und Startseite neu</td></tr>
+</tbody>
+</table>
 
-<h2>Gemeinsam für beide (Performance)</h2>
+<h2>Gilt für beide</h2>
 <ul>
-<li>Kein Bootstrap, kein Icon-Font, kein Markdown-Parser auf mobilen Seiten: Systemschrift, Icons als Inline-SVG, Diagramme als serverseitig renderbares SVG.</li>
-<li>Pro Seite rund 10 KB gzip statt heute grob 100 KB+ (Bootstrap CSS/JS, Bootstrap Icons, marked, große Inline-Styles im Layout; Schätzung).</li>
-<li>Keine Layout-Animationen, nur Transform/Opacity, reduzierte Bewegung wird respektiert.</li>
-<li>Formulare: numerische Tastatur, Vorschläge aus dem letzten Eintrag, berechnete Felder live.</li>
-<li>Desktop-Arbeit (Importe, Entwicklung, Admin) bleibt am Desktop und taucht mobil nur als Hinweis auf.</li>
+<li>Ein Formular-Renderer für alle Property-Typen; vorbelegt mit dem letzten Eintrag, berechnete Felder live.</li>
+<li>Kein Bootstrap, kein Icon-Font, keine Diagrammbibliothek auf mobilen Seiten: rund 16 KB gzip pro Seite inklusive aller Beispieldaten, im echten Betrieb weniger.</li>
+<li>Skelette beim Laden der Reports, Fehler beim Speichern ohne Datenverlust, Rückgängig nach Speichern und Löschen.</li>
+<li>Mischformen gehen: z. B. A mit der Tagesliste von B als Startseite „Heute“ oder dem Blatt aus B für häufige Einträge.</li>
 </ul>
 </body>
 </html>

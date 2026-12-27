@@ -18,6 +18,6 @@ und `http://<rechner-ip>:8765/` am iPhone öffnen.
 ## Gemeinsame Leitplanken
 
 - Kein Bootstrap, kein Icon-Font, kein Markdown-Parser auf mobilen Seiten; Systemschrift, Inline-SVG-Icons, Diagramme als SVG.
-- Rund 10 KB gzip pro Seite (HTML, CSS, JS und Daten zusammen).
+- Rund 16 KB gzip pro Seite (HTML, CSS, JS und alle Beispieldaten zusammen).
 - Bewegung nur über Transform/Opacity, `prefers-reduced-motion` wird respektiert; heller und dunkler Modus.
 - Importe, App-Entwicklung und Administration bleiben Desktop-Arbeit.
