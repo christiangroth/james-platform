@@ -63,6 +63,7 @@
              data-text-warnings-truncated="{reportCheck:reportWarningsTruncated()}"
              data-text-warnings-count="{reportCheck:reportWarningsCountLabel()}"></div>
         <script type="application/json" id="report-view-data">{viewJson}</script>
+        <script type="application/json" id="report-pinned-data">{pinnedJson}</script>
         {/if}
     </div>
     {/content}
@@ -99,6 +100,17 @@
                 warningsEmpty: container.getAttribute('data-text-warnings-empty'),
                 warningsTruncated: container.getAttribute('data-text-warnings-truncated'),
                 warningsCount: container.getAttribute('data-text-warnings-count'),
+                pin: {
+                    pinned: JSON.parse(document.getElementById('report-pinned-data').textContent),
+                    label: '{ui:uiPinAdd()}',
+                    pressedLabel: '{ui:uiPinned()}',
+                    toggle: function (title, pinned) {
+                        var body = new URLSearchParams({ installedAppId: '{info.installedAppId}', reportId: '{reportId}', panelTitle: title, pinned: pinned ? 'true' : 'false' });
+                        return fetch('/ui/user/dashboard/pins', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+                            .then(function (response) { return response.json(); })
+                            .then(function (result) { return !!result.pinned; });
+                    }
+                },
                 onRowOpen: function (objectId) {
                     JamesShell.openForm('/ui/user/apps/{info.installedAppId}/data/' + encodeURIComponent(objectId), '{msg:commonEdit()}', '{info.appName}');
                 },

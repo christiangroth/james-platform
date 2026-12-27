@@ -384,3 +384,32 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 #report-view .text-end { text-align: right; }
 #report-view .nav-tabs { margin: 0 0 6px; }
 #report-view [data-testid="report-panel-error"] { font-size: 14px; }
+
+/* my day: regular captures, pinned stats, notices */
+.lede { font-size: 15px; color: var(--muted); padding: 6px 4px 0; }
+.lede b { color: var(--text); }
+.cap[data-state="DONE"] { background: transparent; }
+.cap[data-state="DONE"] .go { background: transparent; color: var(--done); border: 1.5px solid currentColor; }
+.cap[data-state="MISSING"] .t span { color: var(--warn); font-weight: 600; }
+.pins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pin { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+.pin small { display: block; font-size: 12px; color: var(--muted); }
+.pin strong { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; overflow-wrap: anywhere; }
+.pin .d { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.pin .d.up { color: var(--done); } .pin .d.down { color: var(--bad); }
+.pin .from { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin:hover { border-color: var(--muted); }
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 12px; background: var(--warn-soft); margin-bottom: 6px; }
+.notice .i { color: var(--warn); width: 20px; height: 20px; margin-top: 1px; }
+.notice.error { background: var(--bad-soft); } .notice.error .i { color: var(--bad); }
+.notice.info { background: var(--info-soft); } .notice.info .i { color: var(--muted); }
+.notice p { flex: 1; font-size: 14px; }
+.notice p small { display: block; color: var(--muted); font-size: 12px; }
+.li .rm { color: var(--muted); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; }
+.li .rm:hover { background: var(--sunk); }
+.li .rm .i { width: 18px; height: 18px; }
+.li select.rhythm { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 0; -webkit-appearance: none; appearance: none; text-align: right; padding: 6px 0; cursor: pointer; }
+.li select.rhythm option { color: var(--text); background: var(--surface); }
+@media (min-width: 700px) { .pins { grid-template-columns: repeat(2, 1fr); } }
+.pinbtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--accent); }
+.pinbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; }

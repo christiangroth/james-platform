@@ -6,7 +6,65 @@
             <small>{todayLabel}</small>
             <h1 data-testid="welcome-message">{ui:uiNavHome()}</h1>
         </div>
+        <a href="/ui/user/dashboard/customize" class="act" data-testid="customize-link">{ui:uiTodayCustomize()}</a>
     </div>
+    {#if !today.captures.isEmpty}
+    <p class="lede" data-testid="today-summary"><b>{ui:uiTodayCaptured(today.done, today.captures.size)}</b></p>
+    {/if}
+
+    {#if !today.captures.isEmpty || !today.pins.isEmpty || !today.notices.isEmpty}
+    <div class="cols">
+        <div>
+            {#if !today.captures.isEmpty}
+            <h2 class="sec">{ui:uiTodayRegular()}</h2>
+            <div data-testid="today-captures">
+                {#for row in today.captures}
+                <div class="cap c-{row.color}" data-testid="today-capture" data-state="{row.state}">
+                    <i class="dot" aria-hidden="true"></i>
+                    <div class="t">
+                        <b>{row.entityName}</b>
+                        <span>{row.appName} · {#when row.state}{#is 'MISSING'}{#if row.rhythm == 'DAILY' || row.rhythm == 'WEEKDAYS'}{ui:uiTodayMissingDay(row.dayLabel)}{#else}{ui:uiTodayMissingWeek(row.dayLabel)}{/if}{#is 'DONE'}{row.latestLabel}{#else}{#if row.rhythm == 'TIMES_PER_WEEK'}{ui:uiTodayTimesWeek(row.countThisWeek, row.times)}{#else if row.rhythm == 'WEEKLY'}{ui:uiTodayOpenWeek()}{#else}{ui:uiTodayOpenToday()}{/if}{/when}</span>
+                    </div>
+                    {#if row.state == 'DONE' && !row.latestDataId.isEmpty}
+                    <a href="/ui/user/apps/{row.installedAppId}/data/{row.latestDataId}" class="go" data-sheet data-sheet-title="{row.entityName}" data-sheet-subtitle="{row.appName}"
+                       aria-label="{ui:uiTodayEdit(row.entityName)}" data-testid="today-capture-edit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a>
+                    {#else}
+                    <a href="/ui/user/apps/{row.installedAppId}/data/new?entityId={row.entityId}&returnUrl=/ui/user/dashboard" class="go" data-sheet data-sheet-title="{row.entityName}"
+                       data-sheet-subtitle="{row.appName}" aria-label="{ui:uiCaptureEntity(row.entityName)}" data-testid="today-capture-add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></a>
+                    {/if}
+                </div>
+                {/for}
+            </div>
+            {/if}
+        </div>
+        <div>
+            {#if !today.pins.isEmpty}
+            <h2 class="sec">{ui:uiTodayPinned()}</h2>
+            <div class="pins" data-testid="today-pins">
+                {#for pin in today.pins}
+                <a href="{pin.reportUrl}" class="pin c-{pin.color}" data-testid="today-pin" aria-label="{ui:uiTodayOpenReport()}: {pin.title}">
+                    <small>{pin.title}</small>
+                    <strong class="num">{pin.text}</strong>
+                    {#if !pin.detail.isEmpty}<span class="d {pin.trend}">{#if pin.goal}{reportAdvanced:reportStatGoal()}: {/if}{pin.detail}</span>{/if}
+                    <span class="from">{pin.source}</span>
+                </a>
+                {/for}
+            </div>
+            {/if}
+            {#if !today.notices.isEmpty}
+            <h2 class="sec">{ui:uiTodayNotices()}</h2>
+            <div data-testid="today-notices">
+                {#for notice in today.notices}
+                <a href="{notice.reportUrl}" class="notice {notice.level}" data-testid="today-notice">
+                    <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
+                    <p>{notice.message}<small>{notice.source}</small></p>
+                </a>
+                {/for}
+            </div>
+            {/if}
+        </div>
+    </div>
+    {/if}
 
     {#if installedApps.isEmpty}
     <div class="empty" data-testid="apps-grid">

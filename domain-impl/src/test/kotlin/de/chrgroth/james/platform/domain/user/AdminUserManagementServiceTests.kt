@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.user
 
+import de.chrgroth.james.platform.domain.port.out.dashboard.PersonalDashboardRepositoryPort
 import de.chrgroth.james.platform.domain.error.UserAdminError
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.InstalledApp
@@ -39,8 +40,9 @@ class AdminUserManagementServiceTests {
   private val notifications: UserNotificationService = mockk(relaxUnitFun = true) {
     every { publish(any(), any(), any()) } returns PushResult(0, 0)
   }
+  private val personalDashboards: PersonalDashboardRepositoryPort = mockk(relaxed = true)
   private val service =
-    AdminUserManagementService(userRepository, installedAppRepository, appDataRepository, aggregationRepository, outbox, apiTokenRepository, notifications)
+    AdminUserManagementService(userRepository, installedAppRepository, appDataRepository, aggregationRepository, outbox, apiTokenRepository, notifications, personalDashboards)
 
   private val adminUser = User(
     id = UserId(UUID.randomUUID().toString()),

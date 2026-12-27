@@ -205,7 +205,14 @@ object UserTemplates {
   external fun `app-detail`(info: InstalledAppInfo, entityTabs: List<EntityTab>, pageSize: Int): TemplateInstance
 
   @JvmStatic
-  external fun `app-report`(info: InstalledAppInfo, reportId: String, reportName: String, viewJson: RawString, errors: List<ReportDefinitionErrorDto>): TemplateInstance
+  external fun `app-report`(
+    info: InstalledAppInfo,
+    reportId: String,
+    reportName: String,
+    viewJson: RawString,
+    pinnedJson: RawString,
+    errors: List<ReportDefinitionErrorDto>,
+  ): TemplateInstance
 
   @JvmStatic
   external fun `app-entity-detail`(info: InstalledAppInfo, entity: EntityTab, aggregations: AggregationPanelViews, pageSize: Int): TemplateInstance
@@ -239,7 +246,10 @@ object UserTemplates {
   ): TemplateInstance
 
   @JvmStatic
-  external fun dashboard(username: String, installedApps: List<InstalledAppInfo>): TemplateInstance
+  external fun dashboard(username: String, installedApps: List<InstalledAppInfo>, today: TodayView): TemplateInstance
+
+  @JvmStatic
+  external fun `dashboard-customize`(captures: List<TodayCaptureRow>, pins: List<TodayPinRow>, options: List<CaptureOption>): TemplateInstance
 
   @JvmStatic
   external fun reports(apps: List<InstalledAppInfo>): TemplateInstance

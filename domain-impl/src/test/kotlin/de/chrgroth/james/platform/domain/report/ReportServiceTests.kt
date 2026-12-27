@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.report
 
+import de.chrgroth.james.platform.domain.model.app.DataStamp
 import de.chrgroth.james.platform.domain.error.InvalidReportDefinitionError
 import de.chrgroth.james.platform.domain.error.ReportError
 import de.chrgroth.james.platform.domain.model.app.AppId
@@ -39,7 +40,11 @@ class ReportServiceTests {
 
   private val installedAppRepository: InstalledAppRepositoryPort = mockk()
   private val appVersionRepository: AppVersionRepositoryPort = mockk()
-  private val appDataRepository: AppDataRepositoryPort = mockk()
+  private var stampCounter = 0L
+  // every call answers a new data stamp, so the report result cache never hides a changed test setup
+  private val appDataRepository: AppDataRepositoryPort = mockk {
+    every { dataStamps(any()) } answers { firstArg<Set<InstalledAppId>>().associateWith { DataStamp(stampCounter++, null) } }
+  }
   private val computedProperty: ComputedPropertyPort = mockk {
     every { computeValues(any(), any(), any(), any(), any()) } answers { mapOf("c-jahr" to secondArg<Map<String, String?>>()["p-datum"]?.take(4)) }
   }

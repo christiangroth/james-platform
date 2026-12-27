@@ -1,5 +1,7 @@
 package de.chrgroth.james.platform.domain.port.`in`.app
 
+import de.chrgroth.james.platform.domain.model.app.InstalledApp
+import de.chrgroth.james.platform.domain.model.app.DataStamp
 import arrow.core.Either
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.AppVersion
@@ -20,6 +22,12 @@ interface ReportPort {
    * Executes the stored report [reportId] of the installation's version for its owner [userId] (the username). [variables] carries the selected
    * value per report variable name; missing or unknown selections fall back to the variable's default.
    */
+  /**
+   * Executes [reportId] of the installation [installedApp] (owner already checked by the caller) in [version] with default variables. Answered from
+   * the report result cache as long as [stamp], the version and the day are unchanged; the computation itself stays the App report's.
+   */
+  fun cachedReport(installedApp: InstalledApp, version: AppVersion, reportId: String, stamp: DataStamp): Either<DomainError, ReportView>
+
   fun renderReport(userId: String, installedAppId: String, reportId: String, variables: Map<String, String> = emptyMap()): Either<DomainError, ReportView>
 
   /**
