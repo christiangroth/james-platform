@@ -111,7 +111,7 @@ import io.quarkus.qute.TemplateData
 @TemplateData(target = TestInstallationInfo::class)
 @TemplateData(target = AggregationEditorRow::class)
 @TemplateData(target = AggregationPropertyOptionRow::class)
-@TemplateData(target = PropertyBreadcrumb::class)
+@TemplateData(target = PropertyPathSegment::class)
 @TemplateData(target = NavigationApp::class)
 @TemplateData(target = TodayView::class)
 @TemplateData(target = TodayCaptureRow::class)

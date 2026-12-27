@@ -177,7 +177,7 @@ class DeveloperAppPageTests {
       .body(not(containsString("""data-testid="version-created-at"""")))
       .body(containsString("""data-testid="delete-draft-version-button""""))
       .body(containsString("""data-testid="publish-version-button""""))
-      .body(containsString("""<a href="/ui/developer/apps/$appId" class="back" data-testid="back-link">"""))
+      .body(containsString("""<a href="/ui/developer/apps/$appId" class="back" data-testid="back-link""""))
       .body(not(containsString("breadcrumb")))
 
     given()
@@ -185,7 +185,7 @@ class DeveloperAppPageTests {
       .get("/ui/developer/apps/$appId")
       .then()
       .statusCode(200)
-      .body(containsString("""<a href="/ui/developer/dashboard" class="back" data-testid="back-link">"""))
+      .body(containsString("""<a href="/ui/developer/dashboard" class="back" data-testid="back-link""""))
       .body(not(containsString("breadcrumb")))
   }
 
@@ -227,7 +227,7 @@ class DeveloperAppPageTests {
       .body(not(containsString("""data-testid="published-readonly-banner"""")))
       .body(containsString("""data-testid="version-number""""))
       .body(containsString("""data-testid="version-created-at""""))
-      .body(containsString("""<a href="/ui/developer/apps/$appId" class="back" data-testid="back-link">"""))
+      .body(containsString("""<a href="/ui/developer/apps/$appId" class="back" data-testid="back-link""""))
   }
 
   @Test
@@ -362,7 +362,7 @@ class DeveloperAppPageTests {
       .statusCode(200)
       .body(containsString("""data-testid="sort-order-value""""))
       .body(containsString("""data-testid="open-sort-order-modal-button""""))
-      .body(containsString("""<a href="/ui/developer/apps/$appId/versions/$versionId" class="back" data-testid="back-link">"""))
+      .body(containsString("""<a href="/ui/developer/apps/$appId/versions/$versionId" class="back" data-testid="back-link""""))
       .body(containsString("""<h1 data-testid="entity-title">TestEntity</h1>"""))
   }
 

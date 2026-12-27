@@ -41,6 +41,7 @@ import de.chrgroth.james.platform.domain.model.app.PredefinedSmartDefault
 import de.chrgroth.james.platform.domain.model.app.Property
 import de.chrgroth.james.platform.domain.model.app.PropertyConstraint
 import de.chrgroth.james.platform.domain.model.app.PropertyType
+import de.chrgroth.james.platform.domain.model.app.Report
 import de.chrgroth.james.platform.domain.model.app.computedSourceIn
 import de.chrgroth.james.platform.domain.model.app.hasNestedProperties
 import de.chrgroth.james.platform.domain.model.app.SortCriteria
@@ -60,6 +61,7 @@ import de.chrgroth.james.platform.domain.port.`in`.app.TestDataGenerationOutcome
 import de.chrgroth.james.platform.domain.port.`in`.app.TestDataGeneratorPort
 import de.chrgroth.james.platform.domain.port.`in`.user.UserProfileServicePort
 import io.quarkus.qute.RawString
+import io.quarkus.qute.TemplateInstance
 import io.quarkus.security.Authenticated
 import io.quarkus.security.identity.SecurityIdentity
 import jakarta.enterprise.context.ApplicationScoped
@@ -199,18 +201,14 @@ data class SortCriteriaRequest @JsonCreator constructor(
   @param:JsonProperty("direction") val direction: SortDirection,
 )
 
-/** A single segment of the breadcrumb trail when editing properties nested inside an OBJECT property. */
-data class PropertyBreadcrumb(
-  val id: String,
-  val name: String,
-  val path: String,
-)
-
 @Path("/ui/developer")
 @ApplicationScoped
 @Authenticated
 @Suppress("Unused", "TooManyFunctions", "LargeClass")
 class DeveloperAppResource {
+
+  @Inject
+  private lateinit var navLabels: NavLabels
 
   @Inject
   private lateinit var securityIdentity: SecurityIdentity
@@ -403,7 +401,8 @@ class DeveloperAppResource {
           }
           .sortedByDescending { it.installedAt }
         Response.ok(
-          DeveloperTemplates.`app-overview`(app, versions, hasDraft, versionIdsWithPredecessor, installationCount, testInstallations),
+          DeveloperTemplates.`app-overview`(app, versions, hasDraft, versionIdsWithPredecessor, installationCount, testInstallations)
+            .data("nav", DeveloperNav.toDashboard(navLabels.developer().developerBreadcrumbDevelopment())),
         ).build()
       },
     )
@@ -486,7 +485,7 @@ class DeveloperAppResource {
             currentProperties = emptyList<Property>(),
             currentPropertiesJson = EMPTY_JSON_ARRAY,
             path = "",
-            breadcrumb = emptyList<PropertyBreadcrumb>(),
+            objectPath = emptyList<PropertyPathSegment>(),
             isNestedLevel = false,
             testInstallations = testInstallationsForVersion(appId, version, developerId),
             publishedVersion = publishedVersion,
@@ -503,7 +502,7 @@ class DeveloperAppResource {
             convertUnitPropertyOptions = emptyList<MigrationStepPropertyOptionRow>(),
             fillEmptyValuePropertyOptions = emptyList<MigrationStepPropertyOptionRow>(),
             adjustToConstraintsPropertyOptions = emptyList<MigrationStepPropertyOptionRow>(),
-          ),
+          ).withEditorHead(app, version, null, null, emptyList()),
         ).build()
       },
     )
@@ -535,7 +534,7 @@ class DeveloperAppResource {
         val pathIds = parsePath(pathParam)
         val resolved = selectedEntity?.let { resolvePath(it, pathIds) }
         val currentProperties = resolved?.properties ?: selectedEntity?.properties ?: emptyList()
-        val breadcrumb = resolved?.breadcrumb ?: emptyList()
+        val objectPath = resolved?.objectPath ?: emptyList()
         val currentPropertiesJson = RawString(
           ObjectMapper().writeValueAsString(currentProperties.map { mapOf("id" to it.id.value, "name" to it.name) }),
         )
@@ -550,13 +549,13 @@ class DeveloperAppResource {
             predefinedSmartDefaultsJson = predefinedSmartDefaultsJson,
             currentProperties = currentProperties,
             currentPropertiesJson = currentPropertiesJson,
-            path = breadcrumb.lastOrNull()?.path ?: "",
-            breadcrumb = breadcrumb,
-            isNestedLevel = breadcrumb.isNotEmpty(),
+            path = objectPath.lastOrNull()?.path ?: "",
+            objectPath = objectPath,
+            isNestedLevel = objectPath.isNotEmpty(),
             testInstallations = testInstallationsForVersion(appId, version, developerId),
             publishedVersion = publishedVersion,
             removedEntities = removedEntities(publishedVersion, version),
-            removedProperties = if (breadcrumb.isEmpty()) removedProperties(publishedVersion, selectedEntity) else emptyList(),
+            removedProperties = if (objectPath.isEmpty()) removedProperties(publishedVersion, selectedEntity) else emptyList(),
             aggregations = selectedEntity?.let { aggregationRows(it) }.orEmpty(),
             aggregationPropertyOptions = selectedEntity?.let { aggregationPropertyOptions(it) }.orEmpty(),
             aggregationSourceOptions = selectedEntity?.let { aggregationSourceOptions(it) }.orEmpty(),
@@ -572,7 +571,7 @@ class DeveloperAppResource {
             adjustToConstraintsPropertyOptions = selectedEntity
               ?.let { adjustToConstraintsPropertyOptions(it, publishedVersion?.entityDefinitions?.find { e -> e.id == it.id }) }
               .orEmpty(),
-          ),
+          ).withEditorHead(app, version, selectedEntity, null, objectPath),
         ).build()
       },
     )
@@ -621,29 +620,29 @@ class DeveloperAppResource {
         val pathIds = parsePath(pathParam)
         val resolved = resolvePath(selectedEntity, pathIds)
         val currentProperties = resolved?.properties ?: (selectedEntity.properties.takeIf { pathIds.isEmpty() } ?: emptyList())
-        val breadcrumb = resolved?.breadcrumb ?: emptyList()
+        val objectPath = resolved?.objectPath ?: emptyList()
         val selectedProperty = propertyId?.let { id -> currentProperties.find { it.id.value == id } }
         val currentPropertiesJson = RawString(
           ObjectMapper().writeValueAsString(currentProperties.map { mapOf("id" to it.id.value, "name" to it.name) }),
         )
         // The immediate parent OBJECT property (if any), so Cancel can return into the merged property editor
         // instead of the old standalone nested-properties browsing view.
-        val parentPropertyId = breadcrumb.lastOrNull()?.id
-        val parentPath = if (breadcrumb.size >= 2) breadcrumb[breadcrumb.size - 2].path else ""
+        val parentPropertyId = objectPath.lastOrNull()?.id
+        val parentPath = if (objectPath.size >= 2) objectPath[objectPath.size - 2].path else ""
         Response.ok(
           DeveloperTemplates.`edit-property`(
             app = app,
             version = version,
             selectedEntity = selectedEntity,
             selectedProperty = selectedProperty,
-            path = breadcrumb.lastOrNull()?.path ?: "",
-            breadcrumb = breadcrumb,
+            path = objectPath.lastOrNull()?.path ?: "",
+            objectPath = objectPath,
             parentPropertyId = parentPropertyId,
             parentPath = parentPath,
             predefinedSmartDefaultsJson = predefinedSmartDefaultsJson,
             currentPropertiesJson = currentPropertiesJson,
             referenceLookupCandidatesJson = referenceLookupCandidatesJson(version.entityDefinitions),
-          ),
+          ).data("nav", DeveloperNav.inEntity(appId, app.name.value, version.id.value, versionLabel(version), selectedEntity.id.value, selectedEntity.name, objectPath)),
         ).build()
       },
     )
@@ -667,7 +666,7 @@ class DeveloperAppResource {
       ifLeft = { Response.seeOther(URI.create("/ui/developer/apps/$appId")).build() },
       ifRight = { version ->
         Response.ok(
-          DeveloperTemplates.`publish-version`(app, version),
+          DeveloperTemplates.`publish-version`(app, version).data("nav", DeveloperNav.toVersion(appId, app.name.value, version.id.value, versionLabel(version))),
         ).build()
       },
     )
@@ -707,7 +706,7 @@ class DeveloperAppResource {
             currentProperties = emptyList<Property>(),
             currentPropertiesJson = EMPTY_JSON_ARRAY,
             path = "",
-            breadcrumb = emptyList<PropertyBreadcrumb>(),
+            objectPath = emptyList<PropertyPathSegment>(),
             isNestedLevel = false,
             testInstallations = testInstallationsForVersion(appId, version, developerId),
             publishedVersion = publishedVersion,
@@ -724,7 +723,7 @@ class DeveloperAppResource {
             convertUnitPropertyOptions = emptyList<MigrationStepPropertyOptionRow>(),
             fillEmptyValuePropertyOptions = emptyList<MigrationStepPropertyOptionRow>(),
             adjustToConstraintsPropertyOptions = emptyList<MigrationStepPropertyOptionRow>(),
-          ),
+          ).withEditorHead(app, version, null, selectedReport, emptyList()),
         ).build()
       },
     )
@@ -748,7 +747,9 @@ class DeveloperAppResource {
       ifLeft = { Response.seeOther(URI.create("/ui/developer/apps/$appId")).build() },
       ifRight = { diff ->
         Response.ok(
-          DeveloperTemplates.`version-diff`(app, diff),
+          DeveloperTemplates.`version-diff`(app, diff)
+            .data("nav", DeveloperNav.toVersion(appId, app.name.value, diff.version.id.value, versionLabel(diff.version)))
+            .data("pageTitle", "${diff.previousVersion.versionNumber?.value.orEmpty()} → ${versionLabel(diff.version)}"),
         ).build()
       },
     )
@@ -2277,20 +2278,45 @@ class DeveloperAppResource {
     return if (parentPath.isBlank()) base else "$base?path=$parentPath"
   }
 
-  private data class ResolvedPath(val properties: List<Property>, val breadcrumb: List<PropertyBreadcrumb>)
+  private fun versionLabel(version: AppVersion): String = version.versionNumber?.value ?: navLabels.developer().developerDraftLabel()
 
-  /** Descends into `entity` following `pathIds`, returning the properties at that level plus the breadcrumb trail. Null if the path is invalid. */
+  /** Page head of the version editor: the version itself, a (nested object level of an) entity or a report. */
+  private fun TemplateInstance.withEditorHead(
+    app: App,
+    version: AppVersion,
+    entity: EntityDefinition?,
+    report: Report?,
+    objectPath: List<PropertyPathSegment>,
+  ): TemplateInstance {
+    val appId = app.id.value
+    val (nav, title, titleTestid) = when {
+      entity != null && objectPath.isNotEmpty() ->
+        Triple(
+          DeveloperNav.inEntity(appId, app.name.value, version.id.value, versionLabel(version), entity.id.value, entity.name, objectPath.dropLast(1)),
+          objectPath.last().name,
+          "entity-title",
+        )
+      entity != null -> Triple(DeveloperNav.toVersion(appId, app.name.value, version.id.value, versionLabel(version)), entity.name, "entity-title")
+      report != null -> Triple(DeveloperNav.toVersion(appId, app.name.value, version.id.value, versionLabel(version)), report.name, "report-title")
+      else -> Triple(DeveloperNav.toApp(appId, app.name.value), versionLabel(version), if (version.versionNumber == null) "version-title" else "version-number")
+    }
+    return data("nav", nav).data("pageTitle", title).data("pageTitleTestid", titleTestid)
+  }
+
+  private data class ResolvedPath(val properties: List<Property>, val objectPath: List<PropertyPathSegment>)
+
+  /** Descends into `entity` following `pathIds`, returning the properties at that level plus the path of OBJECT levels down to it. Null if the path is invalid. */
   private fun resolvePath(entity: EntityDefinition, pathIds: List<String>): ResolvedPath? {
     var currentProperties = entity.properties
-    val breadcrumb = mutableListOf<PropertyBreadcrumb>()
+    val objectPath = mutableListOf<PropertyPathSegment>()
     val accumulatedIds = mutableListOf<String>()
     for (id in pathIds) {
       val property = currentProperties.find { it.id.value == id && it.hasNestedProperties } ?: return null
       accumulatedIds += id
-      breadcrumb += PropertyBreadcrumb(id = property.id.value, name = property.name, path = accumulatedIds.joinToString(","))
+      objectPath += PropertyPathSegment(id = property.id.value, name = property.name, path = accumulatedIds.joinToString(","))
       currentProperties = property.nestedProperties
     }
-    return ResolvedPath(currentProperties, breadcrumb)
+    return ResolvedPath(currentProperties, objectPath)
   }
 
   private fun propertiesAtPathOf(version: AppVersion, entityId: String, pathIds: List<String>): List<Property>? {
