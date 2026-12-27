@@ -1,3 +1,12 @@
+# 0.148.0 (2026.12.27)
+
+## New Features
+* Der Entwicklerbereich (App-Übersicht, Versions-Editor, Entitäten, Eigenschaften, Berichte) nutzt das neue, leichte Layout in Hell und Dunkel.
+
+
+
+---
+
 # 0.147.0 (2026.12.27)
 
 ## New Features
