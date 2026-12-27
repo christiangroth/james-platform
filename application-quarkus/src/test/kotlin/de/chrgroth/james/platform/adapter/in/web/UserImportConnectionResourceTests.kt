@@ -307,7 +307,7 @@ class UserImportConnectionResourceTests {
     assertTrue(html.contains("class=\"app-clickable-row\""), "Expected the connection row to be clickable to open the edit modal")
     assertTrue(html.contains("data-mode=\"edit\""), "Expected the connection row to open the modal in edit mode")
     assertTrue(
-      html.contains("data-testid=\"new-connection-button\" data-mode=\"create\">\n                <i class=\"bi bi-plus-lg\" aria-hidden=\"true\"></i>\n            </button>\n        </div>"),
+      Regex("""data-testid="new-connection-button" data-mode="create">\s*<i class="bi bi-plus-lg" aria-hidden="true"></i>\s*</button>""").containsMatchIn(html),
       "Expected the new-connection button to show only an icon, no text",
     )
   }

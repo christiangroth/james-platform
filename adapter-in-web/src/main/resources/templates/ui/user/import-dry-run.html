@@ -3,7 +3,8 @@
     {#title}{msg:commonAppName()} – {targetEntityName} – {user:userImportDryRunTitle()}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <a href="/ui/user/imports" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{user:userImportsTitle()}</a>
+        {#page-head nav=nav title=pageHeading titleTestid="dry-run-title" stepOf=ui:uiStepOf(4, 4) /}
+        {#import-steps importJobId=importJobId filterable=filterable mappable=mappable readyForDryRun=readyForDryRun activeStep="dry-run" /}
 
         {#if !appActive}
         <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">
@@ -11,12 +12,6 @@
             <span>{user:userAppDeactivatedBanner()}</span>
         </div>
         {/if}
-
-        <div class="d-flex align-items-center mb-4 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="dry-run-title">{pageHeading}</h1>
-        </div>
-
-        {#import-steps importJobId=importJobId filterable=filterable mappable=mappable readyForDryRun=readyForDryRun activeStep="dry-run" /}
 
         <div id="dry-run-message" class="d-none mb-4" role="alert"></div>
 

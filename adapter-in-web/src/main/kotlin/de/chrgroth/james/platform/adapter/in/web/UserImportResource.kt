@@ -323,6 +323,9 @@ class UserImportResource {
   private lateinit var userMsg: UserMessages
 
   @Inject
+  private lateinit var navLabels: NavLabels
+
+  @Inject
   private lateinit var userImportFilterMsg: UserImportFilterMessages
 
   @Inject
@@ -436,7 +439,7 @@ class UserImportResource {
     )
     val entityCount = info.installedVersion.dataEntities.size
     val connection = importConnectionPort.listConnections(userId).getOrNull().orEmpty().firstOrNull { it.id == view.importDefinition.connectionId }
-    val connectionName = connection?.name.orEmpty()
+    val head = jobHead(connection?.name.orEmpty(), info.appName, view.targetEntityDefinition.name)
     Response.ok(
       UserTemplates.`import-job`(
         job = view.importJob.toRow(
@@ -447,12 +450,12 @@ class UserImportResource {
         ),
         targetEntityName = view.targetEntityDefinition.name,
         targetEntityUrl = entityListUrl(info.installedAppId, view.targetEntityDefinition.id.value, entityCount),
-        pageHeading = userMsg.userImportPageHeading(connectionName, info.appName, view.targetEntityDefinition.name),
+        pageHeading = head.first,
         sourceUrl = connection?.let { resolveImportUrl(it.baseUrl, view.importDefinition.urlPostfix) }.orEmpty(),
         structureRows = buildJsonStructureRows(view.importJob, view.importDefinition.selectedDataPath),
         schemaPanelRows = buildSchemaPanelRows(view.importJob.detectedSchema),
         appActive = info.appActive,
-      ),
+      ).data("nav", head.second),
     ).build()
   }
 
@@ -460,11 +463,14 @@ class UserImportResource {
   private fun entityListUrl(installedAppId: String, entityTypeId: String, entityCount: Int): String =
     if (entityCount <= 1) "/ui/user/apps/$installedAppId" else "/ui/user/apps/$installedAppId/entities/$entityTypeId"
 
-  /** Constant heading shown on the Quelle/Mapping/Dry-Run pages of an import job: "$connection: $app $entity". */
-  private fun pageHeading(userId: String, connectionId: ImportConnectionId, installedAppName: String, targetEntityName: String): String {
+  /** Title of every step page of an import job (the job: "$app $entity", constant while clicking through) and its page head (‹ Importe, connection as context). */
+  private fun jobHead(userId: String, connectionId: ImportConnectionId, installedAppName: String, targetEntityName: String): Pair<String, PageNav> {
     val connectionName = importConnectionPort.listConnections(userId).getOrNull().orEmpty().firstOrNull { it.id == connectionId }?.name.orEmpty()
-    return userMsg.userImportPageHeading(connectionName, installedAppName, targetEntityName)
+    return jobHead(connectionName, installedAppName, targetEntityName)
   }
+
+  private fun jobHead(connectionName: String, installedAppName: String, targetEntityName: String): Pair<String, PageNav> =
+    navLabels.user().userImportJobTitle(installedAppName, targetEntityName) to ImportNav.toJob(navLabels.user().userImportsTitle(), connectionName)
 
   @POST
   @Path("/{importJobId}/select-path")
@@ -499,11 +505,12 @@ class UserImportResource {
     )
     val targetEntityName = installedTargetEntityName(info, view.importDefinition.targetEntityDefinitionId.value)
 
+    val head = jobHead(userId, view.importDefinition.connectionId, info.appName, targetEntityName)
     Response.ok(
       UserTemplates.`import-filter`(
         importJobId = importJobId,
         targetEntityName = targetEntityName,
-        pageHeading = pageHeading(userId, view.importDefinition.connectionId, info.appName, targetEntityName),
+        pageHeading = head.first,
         filterRuleRows = view.importDefinition.filterRules.map { it.toRow() },
         schemaFieldOptions = view.importJob.detectedSchema.map { SchemaFieldOptionRow(it.path, schemaFieldLabel(it), dominantSchemaType(it)?.name.orEmpty()) },
         schemaPanelRows = buildSchemaPanelRows(view.importJob.detectedSchema),
@@ -518,7 +525,7 @@ class UserImportResource {
         mappable = view.importJob.status == ImportStatus.DATA_IDENTIFIED || view.importJob.status == ImportStatus.READY,
         readyForDryRun = view.importDefinition.mapping != null,
         appActive = info.appActive,
-      ),
+      ).data("nav", head.second),
     ).build()
   }
 
@@ -628,12 +635,13 @@ class UserImportResource {
       ifRight = { it },
     )
 
+    val head = jobHead(userId, view.importDefinition.connectionId, info.appName, view.targetEntityDefinition.name)
     Response.ok(
       UserTemplates.`import-mapping`(
         importJobId = importJobId,
         isReady = view.importJob.status == ImportStatus.READY,
         targetEntityName = view.targetEntityDefinition.name,
-        pageHeading = pageHeading(userId, view.importDefinition.connectionId, info.appName, view.targetEntityDefinition.name),
+        pageHeading = head.first,
         propertyRows = buildPropertyRows(view.targetEntityDefinition, view.importDefinition.mapping, view),
         schemaFieldOptions = view.importJob.detectedSchema.map { SchemaFieldOptionRow(it.path, schemaFieldLabel(it), dominantSchemaType(it)?.name.orEmpty()) },
         schemaPanelRows = buildSchemaPanelRows(view.importJob.detectedSchema),
@@ -643,7 +651,7 @@ class UserImportResource {
         mappable = view.importJob.status == ImportStatus.DATA_IDENTIFIED || view.importJob.status == ImportStatus.READY,
         readyForDryRun = view.importDefinition.mapping != null,
         appActive = info.appActive,
-      ),
+      ).data("nav", head.second),
     ).build()
   }
 
@@ -731,11 +739,12 @@ class UserImportResource {
       ifRight = { it },
     )
 
+    val head = jobHead(userId, view.importDefinition.connectionId, info.appName, view.targetEntityDefinition.name)
     Response.ok(
       UserTemplates.`import-dry-run`(
         importJobId = importJobId,
         targetEntityName = view.targetEntityDefinition.name,
-        pageHeading = pageHeading(userId, view.importDefinition.connectionId, info.appName, view.targetEntityDefinition.name),
+        pageHeading = head.first,
         totalCount = report.totalCount,
         validCount = report.validCount,
         skippedCount = report.skippedCount,
@@ -749,7 +758,7 @@ class UserImportResource {
         mappable = view.importJob.status == ImportStatus.DATA_IDENTIFIED || view.importJob.status == ImportStatus.READY,
         readyForDryRun = view.importDefinition.mapping != null,
         appActive = info.appActive,
-      ),
+      ).data("nav", head.second),
     ).build()
   }
 
