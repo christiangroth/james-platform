@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.AppMessages
 import io.quarkus.qute.TemplateInstance
 import io.quarkus.security.Authenticated
 import jakarta.enterprise.context.ApplicationScoped
@@ -23,6 +24,7 @@ data class UiLogGroup(
 class LogsResource(
   private val logBuffer: UiLogBuffer,
   private val httpResponseMetrics: HttpResponseMetrics,
+  private val msg: AppMessages,
 ) {
 
   @GET
@@ -31,7 +33,7 @@ class LogsResource(
   fun logs(@QueryParam("view") view: String?): TemplateInstance = httpResponseMetrics.timed("page.logs.view") {
     val entries = logBuffer.getRecent()
     val isGroupedView = view == "grouped"
-    Templates.logs(entries, isGroupedView, entries.toGroupedView())
+    Templates.logs(entries, isGroupedView, entries.toGroupedView()).data("nav", TechnicalNav.toTechnical(msg.layoutNavTechnicalTitle()))
   }
 
   private fun List<UiLogEntry>.toGroupedView(): List<UiLogGroup> =

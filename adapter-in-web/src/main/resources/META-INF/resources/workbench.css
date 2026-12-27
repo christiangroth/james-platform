@@ -157,3 +157,4 @@ a.app-wizard-link:hover { color: var(--text); }
 .workbench .diff-lines span.add { background: var(--diff-add-bg); color: var(--diff-add); }
 .workbench .diff-lines span.del { background: var(--diff-del-bg); color: var(--diff-del); }
 .workbench #reportPreviewInstallation { flex: 1 1 0; min-width: 0; max-width: 100%; }
+[data-testid="log-group-class"], [data-testid="log-group-class"] + span { overflow-wrap: anywhere; }

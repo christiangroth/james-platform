@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.AppMessages
 import de.chrgroth.james.platform.domain.port.`in`.infra.HealthPort
 import io.quarkus.qute.TemplateInstance
 import io.quarkus.security.Authenticated
@@ -19,13 +20,16 @@ class HealthResource {
   private lateinit var health: HealthPort
 
   @Inject
+  private lateinit var msg: AppMessages
+
+  @Inject
   private lateinit var httpResponseMetrics: HttpResponseMetrics
 
   @GET
   @Authenticated
   @Produces(MediaType.TEXT_HTML)
   fun health(): TemplateInstance = httpResponseMetrics.timed("page.health.view") {
-    Templates.health(health.getStats())
+    Templates.health(health.getStats()).data("nav", TechnicalNav.toTechnical(msg.layoutNavTechnicalTitle()))
   }
 
   @GET

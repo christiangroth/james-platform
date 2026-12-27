@@ -417,104 +417,9 @@
         .histogram-bar:hover {
             opacity: 0.7;
         }
-        .docs-content h1, .docs-content h2, .docs-content h3 {
-            color: var(--color-text-primary);
-            border-bottom: 1px solid var(--color-border);
-            padding-bottom: 0.3em;
-            margin-top: 1.5em;
-        }
-        .docs-content code {
-            background-color: var(--color-bg-card);
-            padding: 0.1em 0.4em;
-            border-radius: 3px;
-            font-family: monospace;
-        }
-        .docs-content pre {
-            background-color: var(--color-bg-card);
-            padding: 1em;
-            border-radius: 4px;
-            overflow-x: auto;
-        }
-        .docs-content pre code {
-            background: none;
-            padding: 0;
-        }
-        .docs-content table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 1em;
-        }
-        .docs-content th, .docs-content td {
-            border: 1px solid var(--color-border);
-            padding: 0.5em 0.75em;
-        }
-        .docs-content th {
-            background-color: var(--color-bg-card);
-        }
-        .docs-content a {
-            color: var(--color-action);
-        }
-        .docs-content .mermaid {
-            overflow-x: auto;
-            text-align: center;
-            margin-bottom: 1em;
-        }
-        .docs-content .mermaid svg {
-            max-width: 100%;
-            height: auto;
-        }
         .form-control::placeholder {
             color: var(--color-text-muted);
             opacity: 1;
-        }
-        /* Breadcrumb navigation */
-        .breadcrumb-item + .breadcrumb-item::before {
-            color: var(--color-text-muted);
-        }
-        .breadcrumb-link {
-            color: var(--color-action);
-            text-decoration: none;
-        }
-        .breadcrumb-link:hover {
-            color: var(--color-action-hover);
-            text-decoration: underline;
-        }
-        .breadcrumb-item.active {
-            color: var(--color-text-muted);
-        }
-        .breadcrumb-ellipsis {
-            color: var(--color-text-muted);
-        }
-        /* OBJECT property value in data entry forms - bordered card so nested structure is recognizable */
-        .object-property-fields {
-            border: 1px solid var(--color-border);
-            border-radius: 4px;
-            background-color: var(--color-bg-nested);
-            padding: 0.75rem;
-        }
-        /* Local "you are here" navigation for the currently active nesting level */
-        .object-breadcrumb {
-            background-color: var(--color-bg-card);
-            border: 1px solid var(--color-border-muted);
-            border-radius: 4px;
-            padding: 0.375rem 0.75rem;
-        }
-        .object-breadcrumb .breadcrumb {
-            margin-bottom: 0;
-        }
-        /* Each deeper nesting level gets its own bordered card, alternating two depth colors so depth stays
-           visually distinguishable however many levels deep an OBJECT property is structured. */
-        .object-level[data-depth="1"] {
-            background-color: var(--color-bg-depth-albums);
-            border: 1px solid var(--color-border-depth-albums);
-            border-radius: 4px;
-            padding: 0.75rem;
-        }
-        .object-level[data-depth="2"] {
-            background-color: var(--color-bg-depth-tracks);
-            border: 1px solid var(--color-border-depth-tracks);
-            border-radius: 4px;
-            padding: 0.75rem;
         }
         /* Dark modal */
         .app-modal-content {
@@ -829,9 +734,7 @@
         <a href="/" class="d-flex align-items-center text-decoration-none me-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 32 32" aria-label="{msg:commonAppName()} {msg:layoutLogoLabel()}"><use href="#icon-nav-app"/></svg>
         </a>
-        {#insert appVersion}<a href="/release-notes" class="app-version me-2 text-decoration-none" data-testid="version-link">{appBuildVersion}</a>{/insert}
-        {#insert leftNavLinks}
-        <a href="/ui/profile" class="nav-link text-white me-3" data-testid="profile-link" title="{msg:layoutNavProfileTitle()}" aria-label="{msg:layoutNavProfileAriaLabel()}"><i class="bi bi-person-circle" style="font-size:18px;" aria-hidden="true"></i></a>
+        <span class="app-version me-auto">{appBuildVersion}</span>
         <button type="button" id="language-toggle" class="nav-link text-white me-3 bg-transparent border-0 p-0 fw-bold" data-testid="language-toggle-button" title="{msg:layoutLanguageToggleLabel()}" aria-label="{msg:layoutLanguageToggleLabel()}"{#if !isMonitoring} disabled{/if}>
             <span class="language-toggle-label-de" aria-hidden="true">DE</span>
             <span class="language-toggle-label-xx" aria-hidden="true">_</span>
@@ -840,57 +743,12 @@
             <i class="bi bi-sun theme-toggle-icon-sun" style="font-size:18px;" aria-hidden="true"></i>
             <i class="bi bi-moon theme-toggle-icon-moon" style="font-size:18px;" aria-hidden="true"></i>
         </button>
-        <span class="me-auto"></span>
-        {/insert}
-        {#insert navLinks}
-        <a href="/ui/notifications" class="nav-link text-white me-3 position-relative" data-testid="notifications-link" title="{notification:notificationBellLabel()}" aria-label="{notification:notificationBellLabel()}">
-            <i class="bi bi-bell" style="font-size:18px;" aria-hidden="true"></i>
-            <span id="navbar-notifications-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger{#if unreadNotificationCount == 0} d-none{/if}" style="font-size:.6rem;" data-count="{unreadNotificationCount}" data-testid="notifications-badge">{unreadNotificationCount}</span>
-        </a>
-        {#if !isAdmin}
-        <a href="/ui/user/app-store" class="nav-link text-white me-3" data-testid="app-store-link" title="{msg:layoutNavAppStoreTitle()}" aria-label="{msg:layoutNavAppStoreAriaLabel()}"><i class="bi bi-cart" style="font-size:18px;" aria-hidden="true"></i></a>
-        {/if}
-        {#if isAdmin || isMonitoring}
-        <div class="dropdown me-3">
-            <button type="button" class="nav-link text-white dropdown-toggle bg-transparent border-0 p-0" data-bs-toggle="dropdown" aria-expanded="false" data-testid="technical-menu" title="{msg:layoutNavTechnicalTitle()}"><i class="bi bi-tools" style="font-size:18px;"></i></button>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                <li><a href="/health" class="dropdown-item" data-testid="health-link"><i class="bi bi-activity me-2"></i>{msg:layoutNavHealthLabel()}</a></li>
-                <li><a href="/config" class="dropdown-item" data-testid="config-link"><i class="bi bi-gear me-2"></i>{msg:layoutNavConfigLabel()}</a></li>
-                <li><a href="/logs" class="dropdown-item" data-testid="logs-ui-link"><i class="bi bi-tools me-2"></i>{msg:layoutNavLogsUiLabel()}</a></li>
-                <li><a href="/mongodb-viewer" class="dropdown-item" data-testid="mongodb-viewer-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 16 16"><use href="#icon-nav-mongodb"/></svg>{msg:layoutNavMongodbViewerLabel()}</a></li>
-                <li><a href="https://cloud.mongodb.com/v2/69d66ace6a6c9a904f96cdd5#/explorer/69d66c21f8472632259bde5d" target="_blank" rel="noopener noreferrer" class="dropdown-item" data-testid="mongodb-atlas-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 16 16"><use href="#icon-nav-mongodb"/></svg>{msg:layoutNavMongodbAtlasLabel()}</a></li>
-                <li><a href="/docs/arc42/arc42.md" class="dropdown-item" data-testid="docs-link"><i class="bi bi-book me-2"></i>{msg:layoutNavDocsLabel()}</a></li>
-                <li><a href="/release-notes" class="dropdown-item" data-testid="release-notes-link"><i class="bi bi-clock-history me-2"></i>{msg:layoutNavReleaseNotesLabel()}</a></li>
-                <li><a href="https://github.com/christiangroth/james-platform" target="_blank" rel="noopener noreferrer" class="dropdown-item" data-testid="github-link"><i class="bi bi-github me-2"></i>{msg:layoutNavGithubLabel()}</a></li>
-            </ul>
-        </div>
-        {/if}
-        <a href="/logout" class="btn btn-sm btn-app-secondary" data-testid="logout-link" title="{msg:commonLogout()}" aria-label="{msg:commonLogout()}">
-            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-            <span class="d-none d-sm-inline ms-1">{msg:commonLogout()}</span>
-        </a>
-        {/insert}
     </nav>
     <script src="/webjars/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="/webjars/marked/lib/marked.umd.js"></script>
-    <script src="/sse-utils.js?v={assetVersion}"></script>
-    <script src="/breadcrumb-utils.js?v={assetVersion}"></script>
     <script src="/theme-utils.js?v={assetVersion}"></script>
     <script src="/language-utils.js?v={assetVersion}"></script>
     <script src="/sw-register.js?v={assetVersion}"></script>
     <script src="/notification-badge.js?v={assetVersion}"></script>
-    {#insert navbarSse}
-    <script>
-        (function() {
-            const path = window.location.pathname;
-            document.querySelectorAll('.dropdown-menu a.dropdown-item[href]').forEach(function(link) {
-                if (link.getAttribute('href') === path) {
-                    link.classList.add('active');
-                }
-            });
-        })();
-    </script>
-    {/insert}
     {#insert content /}
     {#insert scripts}{/insert}
 </body>

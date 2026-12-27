@@ -100,45 +100,13 @@ class ConfigPageTests {
   }
 
   @Test
-  fun `config page contains health link in navbar`() {
+  fun `config page shows a back link to Technik`() {
     given()
       .`when`()
       .get("/config")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="health-link""""))
-  }
-
-  @Test
-  fun `config page contains config link in navbar`() {
-    given()
-      .`when`()
-      .get("/config")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="config-link""""))
-  }
-
-  @Test
-  fun `config page contains logs ui link in navbar`() {
-    given()
-      .`when`()
-      .get("/config")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="logs-ui-link""""))
-  }
-
-  @Test
-  fun `config page contains breadcrumb with admin home and active config item`() {
-    given()
-      .`when`()
-      .get("/config")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/technical""""))
-      .body(containsString("""data-testid="breadcrumb-config""""))
+      .body(containsString("""<a href="/ui/technical" class="back" data-testid="back-link""""))
       .body(containsString("Konfiguration"))
   }
 }

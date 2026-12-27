@@ -1,19 +1,10 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {monitoring:monitoringLogsTitle()}{/title}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#if isAdmin}
-                {#breadcrumb-home homeUrl="/ui/technical" homeLabel=msg:layoutNavTechnicalTitle() /}
-                {#else}
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                {/if}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-logs">{msg:layoutNavLogsUiLabel()}</li>
-            </ol>
-        </nav>
+    <div class="app-page-container workbench">
+        {#page-head nav=nav title=monitoring:monitoringLogsTitle() /}
 
-        <h1 class="mb-1 fs-4 fw-semibold">{monitoring:monitoringLogsTitle()}</h1>
         <p class="app-section-label mb-4">{monitoring:monitoringLogsSubtitle()}</p>
 
         <div class="card h-100 app-card">
@@ -121,11 +112,5 @@
             </div>
         </div>
     </div>
-    <style>
-        .app-badge-warn {
-            background-color: #ff9800;
-            color: #111111;
-        }
-    </style>
     {/content}
 {/include}

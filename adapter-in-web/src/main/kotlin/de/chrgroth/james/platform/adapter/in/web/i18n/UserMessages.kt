@@ -7,9 +7,6 @@ import io.quarkus.qute.i18n.MessageBundle
 interface UserMessages {
 
   // shared across ui/user pages
-  @Message
-  fun userBreadcrumbDashboardLabel(): String
-
   // user dashboard
   @Message
   fun userMyAppsHeading(): String
@@ -683,9 +680,6 @@ interface UserMessages {
   // app data new / edit (shared form fields)
   @Message
   fun userNewEntityTitle(name: String): String
-
-  @Message
-  fun userNewEntityBreadcrumbLabel(): String
 
   @Message
   fun userNoPropertiesDefinedMessage(): String

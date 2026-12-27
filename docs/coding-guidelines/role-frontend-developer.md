@@ -170,7 +170,6 @@ All app-specific CSS classes are defined in the `<style>` block in `layout.html`
 | `.app-select` | Dark-themed select dropdown – add alongside Bootstrap `.form-select` |
 | `.app-modal-content` | Dark-themed modal dialog – use on `<div class="modal-content">` |
 | `.app-accordion-item` | Dark-themed accordion item – use on `<div class="accordion-item">` |
-| `.breadcrumb-link` | Breadcrumb navigation link – use on `<a>` inside breadcrumb items |
 | `.app-readonly-banner` | Muted alert banner for published/read-only content – use on `<div class="alert">` |
 | `.app-alert-success` | Theme-aware success alert banner – use on `<div class="alert">` |
 | `.app-alert-danger` | Theme-aware danger alert banner – use on `<div class="alert">` |
@@ -325,7 +324,7 @@ its `nav` parameter in the resource with the area's builder (`UserNav`, `ImportN
   The hierarchy lives in the builders, not in the templates; building it must not cost extra database queries.
 - **Test ids**: `back-link`, `page-context`, `page-context-link`, `page-title` (or the page's own title test id via `titleTestid`).
 
-`layout.html` is only used by the remaining monitoring pages (health, configuration, logs, MongoDB viewer, docs, error page). Pages still on `layout.html` and not yet moved to the page head keep the Bootstrap breadcrumb (`{#breadcrumb-home}` + `.breadcrumb-link`) until they are migrated.
+`layout.html` is only used by the login page. Every other page, including the monitoring pages (health, configuration, logs, MongoDB viewer, docs) and the error page, includes `shell.html` and shows a page head; there is no breadcrumb trail anywhere. The monitoring pages go back to Technik (`TechnicalNav`), the other documents go back to the arc42 document, the error page back to Mein Tag (admins: Technik). Nested OBJECT fields in record forms show their own path line (`.object-path`, built by `object-property-fields.js`, styled with the context line classes).
 
 Lists use `.group` with `.li` rows, section heads `.sec` (with an optional text action), status labels `.pill`, hints `.banner`. Page-level forms and editors sit
 directly on the page (no enclosing card).
@@ -407,9 +406,9 @@ row template used by JS to clone new rows, too, not just the server-rendered row
 
 Modals are appropriate for **flat, single-level** interactions: a short create/edit form, a confirmation dialog, a password change. They become a poor fit once content can nest
 (an entity property of type `OBJECT` containing a property list, which itself contains an `OBJECT` property, ...) – stacking modals or growing one modal to host arbitrary depth
-breaks usability and breaks the breadcrumb navigation concept described below.
+breaks usability and breaks the page hierarchy described in "Navigation Concept".
 
-- **Prefer breadcrumb-navigated pages** (dedicated route per level, see "Navigation Concept") over modals whenever the content being edited can contain further nested levels of
+- **Prefer pages with their own route** (dedicated route per level, see "Navigation Concept") over modals whenever the content being edited can contain further nested levels of
   the same kind – this is what keeps deeply nested entity/property structures navigable instead of needing to be crammed into one dialog.
 - **Modals remain the right tool** for actions that are inherently one level deep and self-contained: confirmation dialogs, simple create/rename forms, password/secret changes.
 - When introducing a new editable structure, decide up front whether it can ever nest. If it can, design it as a navigable page from the start rather than a modal that gets
@@ -507,7 +506,7 @@ All reusable HTML fragments are stored in `templates/tags/` and invoked with the
 
 | Tag | Purpose |
 |---|---|
-| `{#breadcrumb-home homeUrl="..." homeLabel="..." /}` | Home icon as the first breadcrumb item |
+| `{#page-head nav=nav title=... /}` | Page head of `shell.html` pages: back link, context line, title (see "Navigation Concept") |
 | `{#btn-icon-add testId="..." bsTarget="..." entityId=... extraClass="..." /}` | Secondary icon button that opens an "add" modal |
 | `{#btn-icon-edit testId="..." title="..." bsTarget="..." username=... extraClass="..." /}` | Secondary icon button that opens an "edit" modal |
 | `{#btn-icon-key testId="..." title="..." bsTarget="..." username=... extraClass="..." /}` | Secondary icon button (key icon) that opens a "set password" modal |
@@ -540,7 +539,7 @@ Create a new tag in `templates/tags/` when:
 
 ## Shared JavaScript Utilities
 
-Two utility files are always available because they are included unconditionally from `layout.html`:
+The utility files below are available on the login page (`layout.html`); `shell.html` pages load `sse-utils.js` themselves in `{#scripts}` when they need live updates (health):
 
 | File | Included via |
 |---|---|
