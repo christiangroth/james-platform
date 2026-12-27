@@ -16,7 +16,7 @@
 
 .workbench .head { padding-bottom: 14px; }
 .workbench .page-breadcrumb + .d-flex h1, .workbench h1.fs-4 { font-size: 24px; }
-.workbench .card.app-card + .card.app-card { margin-top: 0; }
+.workbench .card.app-card + .card.app-card { margin-top: 14px; }
 .workbench pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .workbench code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; color: var(--color-code-text); }
 .workbench h2.fs-6, .workbench h3.fs-6 { overflow-wrap: anywhere; }
