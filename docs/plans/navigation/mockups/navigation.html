@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Navigation statt Breadcrumbs</title>
+<style>
+:root, [data-theme="light"] .dev {
+  --bg: #f6f2ea; --surface: #fffdf8; --sunk: #ece6da; --line: #ddd5c6; --text: #211d17; --muted: #6b6356;
+  --accent: #b3471d; --accent-ink: #fff; --accent-soft: #f6e1d6; --done: #3f6b3a; --bad: #a8382f;
+  --app-TEAL: #2f7d6d; --app-BLUE: #3d5a99;
+}
+[data-theme="dark"] {
+  --bg: #1b1916; --surface: #25221d; --sunk: #14120f; --line: #3a352d; --text: #f1ebe0; --muted: #a99f8f;
+  --accent: #ee8a5f; --accent-ink: #2a1206; --accent-soft: #3c2519; --done: #8cc183; --bad: #f08b80;
+  --app-TEAL: #6cc4b0; --app-BLUE: #8aa8e8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--sunk); color: var(--text); padding: 24px; }
+h1, h2, p, ol, ul { margin: 0; }
+a { color: inherit; text-decoration: none; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.top h1 { font-size: 22px; }
+.top button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+section.case { margin: 28px 0 12px; }
+section.case > h2 { font-size: 17px; margin-bottom: 4px; }
+section.case > p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+
+/* devices */
+.dev { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; position: relative; display: flex; }
+.dev.phone { width: 375px; height: 720px; flex-direction: column; zoom: .8; border-radius: 34px; }
+.dev.tablet { width: 820px; height: 680px; zoom: .55; }
+.dev.desk { width: 1280px; height: 760px; zoom: .5; }
+.dev main { flex: 1; overflow: hidden; padding: 0 16px; }
+.dev.tablet main { padding: 0 28px; }
+.dev.tablet main > .in, .dev.desk main > .in { max-width: 760px; margin: 0 auto; }
+.dev.desk main > .in.wide { max-width: 1040px; }
+.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* navigation (same three forms as shell.css) */
+.nav { background: var(--surface); display: flex; }
+.phone .nav { order: 2; border-top: 1px solid var(--line); }
+.phone .nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 60px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.phone .nav .add .i { width: 44px; height: 44px; padding: 10px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); }
+.phone .nav .add span, .phone .nav .brand, .phone .nav .sep, .phone .nav .apps, .phone .nav [data-k=imports], .phone .nav [data-k=developer], .phone .nav [data-k=technical] { display: none; }
+.nav a.cur { color: var(--accent); }
+.tablet .nav { flex-direction: column; width: 88px; border-right: 1px solid var(--line); padding-top: 14px; gap: 6px; }
+.tablet .nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 64px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.tablet .nav .add { margin-bottom: 8px; }
+.tablet .nav .add .i { width: 48px; height: 48px; padding: 12px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); }
+.tablet .nav .add span, .tablet .nav .brand, .tablet .nav .apps small, .tablet .nav .apps span { display: none; }
+.tablet .nav .apps { display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--line); margin: 6px 16px; padding-top: 10px; }
+.tablet .nav .apps a { height: 44px; width: 48px; }
+.desk .nav { flex-direction: column; width: 252px; border-right: 1px solid var(--line); padding: 20px 14px; gap: 2px; }
+.desk .nav a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; font-size: 15px; border-radius: 10px; }
+.desk .nav a .i { width: 20px; height: 20px; color: var(--muted); }
+.desk .nav a.cur { background: var(--accent-soft); color: var(--accent); }
+.desk .nav a.cur .i { color: var(--accent); }
+.desk .nav .brand { font-size: 18px; font-weight: 700; height: auto; padding: 4px 12px 18px; }
+.desk .nav .brand .i { width: 30px; height: 30px; color: var(--accent); }
+.desk .nav .add { background: var(--accent); color: var(--accent-ink); justify-content: center; font-weight: 700; margin-bottom: 12px; }
+.desk .nav .add .i { color: var(--accent-ink); }
+.desk .nav .apps { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
+.desk .nav .apps small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 12px 6px; }
+.nav .apps a .i { stroke: var(--app); }
+
+/* page head: back link, context line, title */
+.back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 16px; min-height: 44px; padding-top: 6px; margin-left: -6px; max-width: 100%; }
+.back .i { width: 20px; height: 20px; }
+.back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head { padding: 2px 4px 4px; display: flex; align-items: flex-end; gap: 10px; }
+.head .t { flex: 1; min-width: 0; }
+.ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); list-style: none; padding: 0; }
+.ctx li + li::before { content: "·"; margin-right: 6px; }
+.ctx .ai { width: 18px; height: 18px; stroke: var(--app); }
+.phone .ctx a { pointer-events: none; }
+.tablet .ctx a, .desk .ctx a { color: var(--text); }
+.tablet .ctx a:hover, .desk .ctx a:hover { color: var(--accent); }
+.head h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.head .act { color: var(--accent); }
+.c-TEAL { --app: var(--app-TEAL); } .c-BLUE { --app: var(--app-BLUE); }
+
+/* wizard steps */
+.steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 14px 0 4px; }
+.steps li { flex: 1; min-width: 0; }
+.steps a, .steps span.s { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--muted); }
+.steps .n { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
+.steps .n .i { width: 14px; height: 14px; stroke-width: 3; }
+.steps .done a { color: var(--done); }
+.steps .done .n { background: var(--done); border-color: var(--done); color: var(--surface); }
+.steps .cur span.s { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.steps .locked span.s { opacity: .55; }
+.steps .lbl2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone .steps li:not(.cur) { flex: 0 0 44px; }
+.phone .steps li:not(.cur) .lbl2 { display: none; }
+.phone .steps a, .phone .steps span.s { justify-content: center; padding: 0; }
+.phone .steps .cur span.s { justify-content: flex-start; padding: 0 12px; }
+.ctx .stepof { display: none; }
+.phone .ctx .stepof { display: list-item; }
+
+/* page bodies */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 16px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.inp { height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 0 12px; display: flex; align-items: center; color: var(--text); }
+.pair { display: flex; gap: 12px; } .pair > * { flex: 1; }
+.btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+.btn { height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; display: inline-flex; align-items: center; }
+.btn.p { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-top: 16px; }
+.list > div { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.list > div:first-child { border-top: 0; }
+.list .grow { flex: 1; min-width: 0; }
+.list small { display: block; color: var(--muted); font-size: 13px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.pill.ok { background: var(--accent-soft); color: var(--accent); }
+.ava { width: 36px; height: 36px; border-radius: 50%; background: var(--sunk); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--muted); font-size: 14px; }
+.hideS { } .phone .hideS { display: none; }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14v6h16v-6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-tech" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M14 7v7.5c0 2-1.3 3.2-3.2 3.2-1.4 0-2.5-.7-3.2-1.9"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+  <symbol id="ai-swim" viewBox="0 0 24 24"><path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M3 21c2 0 2-1.5 4.5-1.5S10 21 12 21s2-1.5 4.5-1.5S19 21 21 21M8 13l3-6 4 2 3-3"/><circle cx="17" cy="4" r="1.5"/></symbol>
+  <symbol id="ai-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></symbol>
+</svg>
+
+<div class="top">
+  <h1>Navigation statt Breadcrumbs</h1>
+  <button type="button" id="theme">Dunkel</button>
+</div>
+
+<section class="case" data-nav="developer">
+  <h2>Entwicklung: Property in verschachteltem Objekt bearbeiten</h2>
+  <p>Hierarchie Entwicklung › Schwimmen › Entwurf › Training › Bahnen › Property. Zurück zum Objekt, Kontext darüber, ab Tablet als Links.</p>
+  <template>
+    <div class="in">
+      <a class="back" href="#"><svg class="i"><use href="#i-back"/></svg><span>Bahnen</span></a>
+      <div class="head c-TEAL">
+        <div class="t">
+          <ol class="ctx"><li><svg class="ai"><use href="#ai-swim"/></svg><a href="#">Schwimmen</a></li><li><a href="#">Entwurf</a></li><li><a href="#">Training</a></li></ol>
+          <h1>Dauer bearbeiten</h1>
+        </div>
+        <span class="act"><svg class="i"><use href="#i-dots"/></svg></span>
+      </div>
+      <div class="card">
+        <div class="field"><label>Name</label><div class="inp">Dauer</div></div>
+        <div class="pair">
+          <div class="field"><label>Typ</label><div class="inp">Dauer (mm:ss)</div></div>
+          <div class="field hideS"><label>Einheit</label><div class="inp">Minuten</div></div>
+        </div>
+        <div class="field"><label>Pflichtfeld</label><div class="inp">Ja</div></div>
+        <div class="btns"><span class="btn">Abbrechen</span><span class="btn p">Speichern</span></div>
+      </div>
+    </div>
+  </template>
+  <div class="row"></div>
+</section>
+
+<section class="case" data-nav="imports">
+  <h2>Import: Schritt Filter</h2>
+  <p>Schritte sind Geschwister: zurück geht zu Importe. Titel = Job, Schrittleiste darunter; Handy zeigt nur den aktuellen Schrittnamen.</p>
+  <template>
+    <div class="in">
+      <a class="back" href="#"><svg class="i"><use href="#i-back"/></svg><span>Importe</span></a>
+      <div class="head">
+        <div class="t">
+          <ol class="ctx"><li>Garmin</li><li class="stepof">Schritt 2 von 4</li></ol>
+          <h1>Schwimmtrainings</h1>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="done"><a href="#"><span class="n"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl2">Datenpfad</span></a></li>
+        <li class="cur"><span class="s"><span class="n">2</span><span class="lbl2">Filter</span></span></li>
+        <li class="locked"><span class="s"><span class="n">3</span><span class="lbl2">Mapping</span></span></li>
+        <li class="locked"><span class="s"><span class="n">4</span><span class="lbl2">Probelauf</span></span></li>
+      </ol>
+      <div class="card">
+        <div class="pair">
+          <div class="field"><label>Feld</label><div class="inp">activityType</div></div>
+          <div class="field"><label>Wert</label><div class="inp">lap_swimming</div></div>
+        </div>
+        <div class="field"><label>Ab Datum</label><div class="inp">01.01.2025</div></div>
+        <div class="btns"><span class="btn p">Weiter zu Mapping</span></div>
+      </div>
+    </div>
+  </template>
+  <div class="row"></div>
+</section>
+
+<section class="case" data-nav="technical">
+  <h2>Technik: Benutzer</h2>
+  <p>Admin und Monitoring auf dem leichten Layout, eigener Bereich Technik. Werkzeugseiten: zurück zur Übersicht Technik.</p>
+  <template>
+    <div class="in wide">
+      <a class="back" href="#"><svg class="i"><use href="#i-back"/></svg><span>Technik</span></a>
+      <div class="head"><div class="t"><h1>Benutzer</h1></div></div>
+      <div class="list">
+        <div><span class="ava">AK</span><span class="grow">Anna Krüger<small>Entwicklung, Import</small></span><span class="pill ok">aktiv</span></div>
+        <div><span class="ava">BM</span><span class="grow">Ben Meyer<small>Nutzer</small></span><span class="pill ok">aktiv</span></div>
+        <div><span class="ava">CL</span><span class="grow">Clara Lenz<small>Monitoring</small></span><span class="pill">gesperrt</span></div>
+        <div><span class="ava">DS</span><span class="grow">David Schulz<small>Admin</small></span><span class="pill ok">aktiv</span></div>
+      </div>
+    </div>
+  </template>
+  <div class="row"></div>
+</section>
+
+<template id="nav">
+  <nav class="nav">
+    <a class="brand" href="#"><svg class="i"><use href="#i-logo"/></svg>James</a>
+    <a class="add" href="#"><svg class="i"><use href="#i-plus"/></svg><span>Erfassen</span></a>
+    <a data-k="home" href="#"><svg class="i"><use href="#i-home"/></svg>Mein Tag</a>
+    <a data-k="reports" href="#"><svg class="i"><use href="#i-chart"/></svg>Reports</a>
+    <a data-k="imports" href="#"><svg class="i"><use href="#i-import"/></svg>Import</a>
+    <a data-k="developer" href="#"><svg class="i"><use href="#i-code"/></svg>Entwicklung</a>
+    <a data-k="technical" href="#"><svg class="i"><use href="#i-tech"/></svg>Technik</a>
+    <a data-k="more" href="#"><svg class="i"><use href="#i-more"/></svg>Mehr</a>
+    <div class="apps">
+      <small>Apps</small>
+      <a class="c-TEAL" href="#"><svg class="i"><use href="#ai-swim"/></svg><span>Schwimmen</span></a>
+      <a class="c-BLUE" href="#"><svg class="i"><use href="#ai-book"/></svg><span>Lesen</span></a>
+    </div>
+  </nav>
+</template>
+
+<script>
+  var devices = [['phone', 'Handy 375 px'], ['tablet', 'Tablet 820 px (Rail)'], ['desk', 'Desktop 1280 px (Sidebar)']];
+  document.querySelectorAll('section.case').forEach(function (sec) {
+    var row = sec.querySelector('.row');
+    devices.forEach(function (d) {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = '<div class="lbl">' + d[1] + '</div>';
+      var dev = document.createElement('div');
+      dev.className = 'dev ' + d[0];
+      var nav = document.getElementById('nav').content.cloneNode(true);
+      // the section stays marked; phones mark "Mehr" for the tool sections
+      var key = d[0] === 'phone' ? 'more' : sec.dataset.nav;
+      nav.querySelector('[data-k="' + key + '"]').classList.add('cur');
+      dev.appendChild(nav);
+      var main = document.createElement('main');
+      main.appendChild(sec.querySelector('template').content.cloneNode(true));
+      dev.appendChild(main);
+      wrap.appendChild(dev);
+      row.appendChild(wrap);
+    });
+  });
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    this.textContent = dark ? 'Hell' : 'Dunkel';
+  });
+</script>
+</body>
+</html>
