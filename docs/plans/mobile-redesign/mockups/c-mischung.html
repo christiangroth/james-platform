@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+<title>C · Mischung – James Mockup</title>
+<style>
+:root{--bg:#f6f2ea;--surface:#fffdf8;--sunk:#ece6da;--line:#ddd5c6;--text:#211d17;--muted:#6b6356;--accent:#b3471d;--accent-ink:#fff;--accent-soft:#f6e1d6;--done:#3f6b3a;--warn:#9a5a00;--warn-soft:#f6ead2;--bad:#a8382f;--bad-soft:#f6dcd8;--info-soft:#ebe5d8;--bar:#d9cfbe;--bar-now:#b3471d;--goal:#211d17;--h0:#e6dfd2;--h1:#e4a98c;--h2:#b3471d;--skel:#e8e1d4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1916;--surface:#25221d;--sunk:#14120f;--line:#3a352d;--text:#f1ebe0;--muted:#a99f8f;--accent:#ee8a5f;--accent-ink:#2a1206;--accent-soft:#3c2519;--done:#8cc183;--warn:#e9b25c;--warn-soft:#352812;--bad:#f08b80;--bad-soft:#3d1f1b;--info-soft:#2c2822;--bar:#4a4237;--bar-now:#ee8a5f;--goal:#f1ebe0;--h0:#2f2b25;--h1:#7d4a33;--h2:#ee8a5f;--skel:#2c2823}}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+body.locked{overflow:hidden}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent-soft)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+main{padding:0 16px 28px}
+section[data-view]{display:none}
+section[data-view].on{display:block}
+
+/* page head */
+.head{padding:calc(env(safe-area-inset-top) + 12px) 4px 4px;display:flex;align-items:flex-end;gap:10px}
+.head .t{flex:1;min-width:0}
+.head small{display:block;font-size:14px;color:var(--muted)}
+.head h1{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.head a,.head button{font-size:15px;font-weight:600;color:var(--accent);padding:6px 0;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.back{display:flex;align-items:center;color:var(--accent);font-size:16px;padding:calc(env(safe-area-inset-top) + 10px) 0 0;margin-left:-6px}
+.lede{font-size:15px;color:var(--muted);padding:6px 4px 0}
+.lede b{color:var(--text)}
+h2{font-size:13px;font-weight:600;color:var(--muted);margin:22px 4px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 a,h2 button{color:var(--accent);font-weight:600}
+.src{font-size:12px;color:var(--muted);font-weight:500}
+
+/* capture list (dashboard panel) */
+.cap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 10px 10px 12px;min-height:58px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-bottom:6px}
+.cap .t{flex:1;min-width:0}
+.cap b{display:block;font-size:16px;font-weight:600}
+.cap span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap .go{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);flex:none}
+.cap.done{background:transparent}
+.cap.done .go{background:transparent;color:var(--done);border:1.5px solid currentColor}
+.cap.due .t span{color:var(--warn);font-weight:600}
+.cap:hover{border-color:var(--muted)}
+.dotapp{width:10px;height:10px;border-radius:50%;flex:none}
+.pins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pin{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pin small{display:block;font-size:12px;color:var(--muted)}
+.pin strong{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.pin strong em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;margin-left:3px}
+.pin .d{font-size:12px;font-weight:600;color:var(--muted)}
+.pin .d.up{color:var(--done)}.pin .d.down{color:var(--bad)}
+.pin .from{display:block;font-size:11px;color:var(--muted);margin-top:8px;padding-top:6px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:var(--warn-soft);margin-bottom:6px}
+.notice .i{color:var(--warn);width:20px;height:20px;margin-top:1px}
+.notice.info{background:var(--info-soft)}.notice.info .i{color:var(--muted)}
+.notice p{flex:1;font-size:14px}
+.notice p small{display:block;color:var(--muted);font-size:12px}
+.notice button{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+.owner{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);margin:22px 4px 0;line-height:1.45}
+.owner .i{width:16px;height:16px;margin-top:1px}
+
+/* lists */
+.group{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:50px;width:100%;text-align:left;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.row .chev{width:18px;height:18px;color:var(--muted)}
+.row.off{color:var(--muted)}
+.row:hover{background:var(--bg)}
+.row select{font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:none;border:0;-webkit-appearance:none;appearance:none;text-align:right}
+.row .rm{color:var(--muted);width:32px;height:32px;display:grid;place-items:center}
+.row .rm .i{width:18px;height:18px}
+.unread b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.empty{text-align:center;padding:36px 12px}
+.empty b{display:block;font-size:18px;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;margin-top:16px}
+
+/* report page */
+.chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a,.chips button{padding:7px 13px;border-radius:20px;background:var(--sunk);font-size:14px;font-weight:500;white-space:nowrap}
+.chips [aria-current=page]{background:var(--text);color:var(--bg);font-weight:600}
+.var{display:inline-flex;align-items:center;gap:4px;margin-top:14px;font-size:15px;font-weight:600;color:var(--accent);position:relative}
+.var select{position:absolute;inset:0;opacity:0;font-size:16px}
+.var .i{width:16px;height:16px}
+.headline{margin:12px 0 4px;position:relative}
+.headline small{font-size:14px;color:var(--muted)}
+.headline strong{display:block;font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.headline strong em{font-style:normal;font-size:20px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.headline p{font-size:15px;margin-top:6px}
+.headline p b{color:var(--done)}
+.headline p a,.headline p button{color:var(--accent);font-weight:600}
+.pinbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--accent)}
+.pinbtn[aria-pressed=true]{background:var(--accent-soft);border-color:transparent}
+.pinbtn .i{width:16px;height:16px}
+.chart,.heat{display:block;width:100%;height:auto}
+.c-grid{stroke:var(--line)}.c-axis{font-size:10px;fill:var(--muted)}
+.c-bar{fill:var(--bar)}.c-bar-now{fill:var(--bar-now)}
+.c-line{fill:none;stroke:var(--text);stroke-width:1.5;opacity:.55}
+.c-goal{stroke:var(--goal);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.h0{fill:var(--h0)}.h1{fill:var(--h1)}.h2{fill:var(--h2)}
+.heatwrap{max-width:440px}
+.blk{margin-top:26px}
+.blk h3{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.blk h3 a{color:var(--accent)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.trio div{padding:12px 0;min-width:0}
+.trio div+div{padding-left:10px;border-left:1px solid var(--line)}
+.trio small{display:block;font-size:12px;color:var(--muted)}
+.trio b{font-size:20px;letter-spacing:-.01em}
+.trio span{font-size:12px;color:var(--muted);white-space:nowrap}
+.entries .e{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;width:100%;text-align:left}
+.entries .e div{min-width:0}
+.entries .e b{display:block}
+.entries .e span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entries .e time{color:var(--muted);font-size:13px;white-space:nowrap}
+.entries .e.miss b{color:var(--warn)}
+.entries .e.miss .i{color:var(--accent)}
+.entries .e:hover b{color:var(--accent)}
+.skel{background:var(--skel);border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.skel{animation:pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.55}}
+.note{font-size:12px;color:var(--muted);text-align:center;margin:20px 0 0}
+
+/* sheets: picker and form */
+.scrim{position:fixed;inset:0;background:rgba(20,16,10,.38);opacity:0;pointer-events:none;transition:opacity .2s ease-out;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:18px 18px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 12px);transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -6px 24px rgba(0,0,0,.14)}
+.sheet.on{transform:none}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast{transition:none}}
+.grip{width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheet header h2{font-size:19px;font-weight:700;color:var(--text);margin:0;display:block}
+.sheet header small{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.x{width:36px;height:36px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;flex:none}
+.x .i{width:18px;height:18px}
+.search{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:12px;padding:0 12px;height:44px;margin:6px 0 4px}
+.search input{flex:1;font:inherit;font-size:16px;border:0;background:none;color:var(--text);outline:none;min-width:0}
+.search .i{width:18px;height:18px;color:var(--muted)}
+.pk h3{font-size:12px;font-weight:600;color:var(--muted);margin:14px 4px 6px;text-transform:uppercase;letter-spacing:.04em}
+.pk button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 6px;border-top:1px solid var(--line);font-size:16px}
+.pk button:first-of-type{border-top:0}
+.pk button span{flex:1}
+.pk button small{color:var(--muted);font-size:13px}
+.pk button .i{width:18px;height:18px;color:var(--accent)}
+.pk button.off{color:var(--muted)}.pk button.off .i{color:var(--muted)}
+.banner{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:14px;margin:4px 0 6px}
+.banner .i{width:18px;height:18px;margin-top:1px;color:var(--done)}
+.banner.err{background:var(--bad-soft)}.banner.err .i{color:var(--bad)}
+.banner span{flex:1}
+.banner button{font-weight:700;color:var(--accent)}
+.ctx{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.ctx label{display:flex;gap:6px;align-items:center;padding:0 11px;height:36px;border-radius:10px;background:var(--sunk);font-size:14px;position:relative}
+.ctx label b{font-weight:600}
+.ctx select,.ctx input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.big.one{grid-template-columns:1fr}
+.stepper{background:var(--sunk);border-radius:14px;padding:10px 10px 8px;text-align:center}
+.stepper label,.stepper .lab{font-size:12px;font-weight:600;color:var(--muted)}
+.stepper .v{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:2px 0}
+.stepper .v button{flex:1;height:40px;border-radius:10px;background:var(--surface);font-size:22px;line-height:1;font-weight:500;border:1px solid var(--line)}
+.stepper input.val{order:-1;flex-basis:100%;font:inherit;font-size:32px;font-weight:700;letter-spacing:-.02em;text-align:center;background:none;border:0;color:var(--text);width:100%;padding:0}
+.stepper .u{font-size:13px;color:var(--muted)}
+.stepper.wide .v{flex-wrap:nowrap}
+.stepper.wide input.val{order:0;flex:2}
+.stars{display:flex;justify-content:center;gap:2px;margin:6px 0 2px}
+.stars button{width:48px;height:48px;display:grid;place-items:center;color:var(--line)}
+.stars .i{width:34px;height:34px}
+.stars button.on{color:var(--accent)}.stars button.on .i{fill:currentColor}
+.times{display:flex;align-items:center;gap:6px;margin:4px 0}
+.times input{flex:1 1 0;width:0;min-width:0;font:inherit;font-size:28px;font-weight:700;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text);height:52px;-webkit-appearance:none;appearance:none}
+.times span{color:var(--muted)}
+.opts{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.opts.wrap{flex-wrap:wrap;overflow:visible}
+.opts::-webkit-scrollbar{display:none}
+.chip{padding:8px 14px;border-radius:20px;border:1px solid var(--line);font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.chip .i{width:15px;height:15px}
+.fl{font-size:12px;font-weight:600;color:var(--muted);margin:14px 4px -6px;display:flex;justify-content:space-between;gap:8px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 0}
+.switchrow input{width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;-webkit-appearance:none;appearance:none;flex:none}
+.switchrow input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.switchrow input:checked{background:var(--done)}.switchrow input:checked::after{transform:translateX(20px)}
+.derived{display:flex;justify-content:space-between;gap:4px 10px;font-size:14px;color:var(--muted);padding:12px 4px 4px;flex-wrap:wrap}
+.derived b{color:var(--text)}
+details{margin-top:8px;border-top:1px solid var(--line)}
+summary{list-style:none;padding:12px 4px;font-size:15px;font-weight:600;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+details input,details textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin-bottom:8px;resize:none}
+.actions{display:flex;gap:8px;margin-top:12px}
+.save{flex:1;width:100%;height:52px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.save[aria-busy=true]{opacity:.7}
+.del{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);color:var(--bad);display:grid;place-items:center;flex:none}
+
+/* navigation: tab bar with + on phones */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs>a,nav.tabs>button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:10.5px;font-weight:600;color:var(--muted);position:relative}
+nav.tabs>[aria-current=page]{color:var(--accent)}
+nav.tabs>.add .i{width:44px;height:44px;padding:10px;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+nav.tabs>.add span{display:none}
+nav.tabs .badge{position:absolute;top:7px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:17px;text-align:center;padding:0 4px}
+.brand,.navapps{display:none}
+nav.tabs>[data-tab=home]{order:1}nav.tabs>.add{order:2}nav.tabs>[data-tab=reports]{order:3}nav.tabs>[data-tab=more]{order:4}.navapps{order:5}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);background:var(--text);color:var(--bg);padding:13px 16px;border-radius:14px;font-weight:600;display:flex;align-items:center;gap:10px;transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s;z-index:30}
+.toast.on{transform:none;opacity:1;visibility:visible}
+.toast .i{width:18px;height:18px}
+.toast button{margin-left:auto;color:var(--accent-soft);font-weight:700}
+
+/* TABLET: rail on the left, centered content, sheets become dialogs */
+@media (min-width:700px){
+  body{padding-bottom:0;padding-left:88px}
+  nav.tabs{top:0;right:auto;width:88px;flex-direction:column;justify-content:flex-start;gap:6px;padding:calc(env(safe-area-inset-top) + 14px) 0 0;border-top:0;border-right:1px solid var(--line)}
+  nav.tabs>a,nav.tabs>button{flex:none;height:64px}
+  nav.tabs>.add{order:-1;margin-bottom:8px}
+  nav.tabs>.add .i{width:48px;height:48px}
+  main{max-width:760px;margin:0 auto;padding:0 28px 40px}
+  .pins{grid-template-columns:repeat(4,1fr)}
+  .chips{margin:12px 0 0;padding:0}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(500px,calc(100vw - 48px));border-radius:20px;padding-bottom:16px;max-height:88vh;transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .16s}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .grip{display:none}
+  .toast{left:auto;right:24px;bottom:24px;width:380px}
+  .sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+  .sgrid>.wide{grid-column:1/-1}
+}
+
+/* DESKTOP: sidebar with apps, centered two-column content */
+@media (min-width:1024px){
+  body{padding-left:252px}
+  nav.tabs{width:252px;padding:20px 14px;align-items:stretch;gap:2px;overflow:auto}
+  nav.tabs>a,nav.tabs>button{flex-direction:row;justify-content:flex-start;gap:12px;height:42px;padding:0 12px;font-size:15px;border-radius:10px;color:var(--text)}
+  nav.tabs>a .i,nav.tabs>button .i{width:20px;height:20px;color:var(--muted)}
+  nav.tabs>[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+  nav.tabs>[aria-current=page] .i{color:var(--accent)}
+  nav.tabs>a:hover,nav.tabs>button:hover,.navapps a:hover{background:var(--sunk)}
+  nav.tabs>.add{order:-1;margin:0 0 12px;background:var(--accent);color:var(--accent-ink);justify-content:center;font-weight:700}
+  nav.tabs>.add:hover{background:var(--accent)}
+  nav.tabs>.add .i{width:20px;height:20px;padding:0;background:none;color:var(--accent-ink)}
+  nav.tabs>.add span{display:inline}
+  nav.tabs .badge{position:static;margin-left:auto}
+  .brand{order:-2;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;padding:4px 12px 18px}
+  .brand span{width:30px;height:30px;border-radius:8px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:15px}
+  .navapps{display:block;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+  .navapps small{display:block;font-size:12px;font-weight:600;color:var(--muted);padding:0 12px 6px}
+  .navapps a{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:10px;font-size:14px}
+  .navapps i{width:8px;height:8px;border-radius:50%;flex:none}
+  main{max-width:1120px;padding:12px 40px 48px}
+  .head h1{font-size:32px}
+  .dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:start}
+  .pins{grid-template-columns:1fr 1fr}
+  .sgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 40px}
+  .headline strong{font-size:56px}
+  .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
+  .toast{right:40px;bottom:28px}
+}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <div class="brand"><span>J</span>James</div>
+  <button type="button" class="add" data-picker aria-label="Erfassen"></button>
+  <a href="#home" data-tab="home"></a>
+  <a href="#reports" data-tab="reports"></a>
+  <a href="#more" data-tab="more"></a>
+  <div class="navapps" id="navapps"></div>
+</nav>
+<main>
+  <section data-view="home" id="vHome"></section>
+  <section data-view="edit" id="vEdit"></section>
+  <section data-view="reports" id="vReports"></section>
+  <section data-view="report" id="vReport"></section>
+  <section data-view="app" id="vApp"></section>
+  <section data-view="entries" id="vEntries"></section>
+  <section data-view="more" id="vMore"></section>
+  <section data-view="notifications" id="vNotif"></section>
+</main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="shared.js"></script>
+<script>
+(function(){
+var J=window.J,$=function(id){return document.getElementById(id);};
+var state={offline:false,empty:false,unread:2,form:null,vals:null,edit:null};
+
+/* "Mein Tag" is a personal dashboard: owned by the user, it reads the installed apps; no app knows another app. */
+var dash={
+  capture:[
+    {form:'gewicht',rhythm:'täglich',state:'done',sub:'06:55 · 82,4 kg',when:'heute 06:55'},
+    {form:'schwimmen',rhythm:'3× pro Woche',state:'done',sub:'07:10 · 1.500 m in 32 min',when:'heute 07:10'},
+    {form:'journal',rhythm:'täglich',state:'open',sub:'heute noch offen'},
+    {form:'arbeitszeit',rhythm:'werktags',state:'due',sub:'Di, 22.12. fehlt'}
+  ],
+  pins:[
+    {report:'schwimmen',label:'Schwimmen diese Woche',value:'3.250',unit:'m',delta:'Ziel erreicht',dir:1},
+    {report:'arbeit',label:'Saldo',value:'+4:15',unit:'h',delta:'+0:40 h im Dez.',dir:1},
+    {report:'gewicht',label:'Gewicht Ø 7 Tage',value:'82,7',unit:'kg',delta:'−0,6 kg',dir:-1,app:'body',reportName:'Gewichtsverlauf'},
+    {report:'gewohnheiten',label:'Lesen im Dezember',value:'21',unit:'von 27',delta:'78 %',dir:0,app:'journal',reportName:'Gewohnheiten'}
+  ]
+};
+var rhythms=['täglich','werktags','3× pro Woche','wöchentlich','ohne Rhythmus'];
+
+var tabs={home:['home','Mein Tag'],reports:['chart','Reports'],more:['more','Mehr']};
+function renderNav(){
+  document.querySelectorAll('nav.tabs>a[data-tab]').forEach(function(a){var t=tabs[a.dataset.tab];a.innerHTML=J.icon(t[0])+'<span>'+t[1]+'</span>'+(a.dataset.tab==='more'&&state.unread?'<span class="badge">'+state.unread+'</span>':'');});
+  document.querySelector('nav.tabs>.add').innerHTML=J.icon('plus')+'<span>Erfassen</span>';
+  $('navapps').innerHTML='<small>Apps</small>'+J.apps.map(function(a){return '<a href="#app/'+a.id+'"><i style="background:'+a.color+'"></i>'+a.name+'</a>';}).join('');
+}
+function pinSource(p){var R=J.reports[p.report];return {app:J.app(R?R.app:p.app),name:R?R.name:p.reportName};}
+
+/* Mein Tag */
+function renderHome(){
+  if(state.empty){$('vHome').innerHTML='<div class="head"><div class="t"><small>So, 27. Dezember</small><h1>Mein Tag</h1></div></div><div class="empty"><b>Noch nichts eingerichtet</b><p>Installiere eine App aus dem App Store. Danach wählst du hier aus, was du regelmäßig erfasst und welche Kennzahlen du sehen willst.</p><button class="btn" type="button" data-unmocked>Zum App Store</button></div>';return;}
+  var n=dash.capture.filter(function(d){return d.state==='done';}).length,open=dash.capture.filter(function(d){return d.state!=='done';});
+  var h='<div class="head"><div class="t"><small>So, 27. Dezember</small><h1>Mein Tag</h1></div><a href="#edit">Anpassen</a></div>';
+  h+='<p class="lede">'+(open.length?'<b>'+n+' von '+dash.capture.length+' erfasst.</b> '+(open.length===1?J.forms[open[0].form].entity+' fehlt noch.':'Journal und ein Arbeitstag fehlen.'):'<b>Alles erfasst.</b> Schönen Abend.')+'</p>';
+  h+='<div class="dash"><div><h2>Regelmäßig erfassen</h2>';
+  h+=dash.capture.map(function(d,i){var F=J.forms[d.form],a=J.app(F.app);return '<button type="button" class="cap '+d.state+'" data-cap="'+i+'"><span class="dotapp" style="background:'+a.color+'"></span><span class="t"><b>'+(F.title||F.entity)+'</b><span class="num">'+a.name+' · '+d.sub+'</span></span><span class="go">'+J.icon(d.state==='done'?'check':'plus')+'</span></button>';}).join('');
+  h+='</div><div><h2>Angeheftete Kennzahlen</h2><div class="pins">'+dash.pins.map(function(p){var s=pinSource(p),real=!!J.reports[p.report];return '<a class="pin" href="'+(real?'#report/'+p.report:'#home')+'"'+(real?'':' data-unmocked')+'><small>'+p.label+'</small><strong class="num">'+p.value+'<em>'+p.unit+'</em></strong><span class="d '+(p.dir>0?'up':p.dir<0?'down':'')+'">'+p.delta+'</span><span class="from">'+s.app.name+' · '+s.name+'</span></a>';}).join('')+'</div>';
+  h+='<h2>Hinweise aus Reports</h2>'+J.notices.map(function(x){var R=x.app==='arbeit'?'Arbeitszeiten':'Stromverbrauch';return '<div class="notice'+(x.level==='info'?' info':'')+'">'+J.icon(x.level==='info'?'info':'alert')+'<p>'+x.text+'<small>'+J.app(x.app).name+' · '+R+'</small></p>'+(x.form?'<button type="button" data-open-form="'+x.form+'">'+x.action+'</button>':'<button type="button" data-unmocked>'+x.action+'</button>')+'</div>';}).join('')+'</div></div>';
+  h+='<p class="owner">'+J.icon('info')+'<span>Mein Tag ist dein persönliches Dashboard. Es liest deine installierten Apps, gehört aber keiner App: Erfassen und Reports bleiben in den Apps.</span></p>';
+  $('vHome').innerHTML=h;
+}
+
+/* Mein Tag anpassen */
+function renderEdit(){
+  var h='<a class="back" href="#home">'+J.icon('left')+'Mein Tag</a><div class="head"><div class="t"><h1>Mein Tag anpassen</h1></div></div>';
+  h+='<div class="dash"><div><h2>Regelmäßig erfassen <button type="button" data-unmocked>+ Hinzufügen</button></h2><div class="group">'+dash.capture.map(function(d,i){var F=J.forms[d.form],a=J.app(F.app);return '<div class="row"><span class="dotapp" style="background:'+a.color+'"></span><div class="t"><b>'+(F.title||F.entity)+'</b><span>'+a.name+'</span></div><select data-rhythm="'+i+'" aria-label="Rhythmus">'+rhythms.map(function(r){return '<option'+(r===d.rhythm?' selected':'')+'>'+r+'</option>';}).join('')+'</select><button class="rm" type="button" data-unmocked aria-label="Entfernen">'+J.icon('x')+'</button></div>';}).join('')+'</div>';
+  h+='<p class="lede" style="font-size:13px">Der Rhythmus bestimmt, wann ein Eintrag als offen oder fehlend gilt. Er gehört zu deinem Dashboard, nicht zur App.</p></div>';
+  h+='<div><h2>Angeheftete Kennzahlen</h2><div class="group">'+dash.pins.map(function(p){var s=pinSource(p);return '<div class="row"><div class="t"><b>'+p.label+'</b><span>aus '+s.app.name+' · '+s.name+'</span></div><button class="rm" type="button" data-unmocked aria-label="Lösen">'+J.icon('x')+'</button></div>';}).join('')+'</div>';
+  h+='<p class="lede" style="font-size:13px">Kennzahlen heftest du in einem Report an („In Mein Tag anheften“). Sie werden weiter vom Report der App berechnet.</p></div></div>';
+  $('vEdit').innerHTML=h;
+}
+
+/* Reports: grouped by app, each report belongs to its app */
+function renderReports(){
+  var h='<div class="head"><div class="t"><h1>Reports</h1></div></div><div class="rlist">'+J.apps.map(function(a){return '<div><h2><span>'+a.name+'</span><a href="#app/'+a.id+'">App</a></h2><div class="group">'+a.reports.map(function(r){var real=!!J.reports[r.id];return '<a class="row'+(real?'':' off')+'" href="'+(real?'#report/'+r.id:'#reports')+'"'+(real?'':' data-unmocked')+'><div class="t"><b>'+r.name+'</b>'+(real?'<span>'+a.stat.label+': '+a.stat.value+' '+a.stat.unit+'</span>':'<span>im Mockup nicht ausgearbeitet</span>')+'</div>'+J.icon('right','chev')+'</a>';}).join('')+'</div></div>';}).join('')+'</div>';
+  $('vReports').innerHTML=h;
+}
+function renderReport(key){
+  var R=J.reports[key],a=J.app(R.app),hd=R.headline,pinned=dash.pins.some(function(p){return p.report===key;});
+  var h='<a class="back" href="#reports">'+J.icon('left')+'Reports</a><div class="head"><div class="t"><small>'+a.name+'</small><h1>'+R.name+'</h1></div></div>';
+  h+='<div class="chips" aria-label="Reports von '+a.name+'">'+a.reports.map(function(r){var real=!!J.reports[r.id];return '<a href="'+(real?'#report/'+r.id:'#report/'+key)+'"'+(r.id===key?' aria-current="page"':'')+(real?'':' data-unmocked')+'>'+r.name+'</a>';}).join('')+'</div>';
+  h+='<div id="repInner"><div class="skel" style="height:110px;margin-top:20px"></div><div class="skel" style="height:160px;margin-top:26px"></div></div>';
+  $('vReport').innerHTML=h;
+  setTimeout(function(){
+    var sel=R.variable?{label:R.variable.label,options:R.variable.options,value:R.variable.value}:{label:'Zeitraum',options:R.periods,value:R.period};
+    var s='<label class="var">'+sel.options[sel.value]+J.icon('down')+'<select aria-label="'+sel.label+'">'+sel.options.map(function(o,i){return '<option'+(i===sel.value?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>';
+    s+='<div class="sgrid"><div class="wide headline"><small>'+hd.label+'</small><strong class="num">'+hd.value+'<em>'+hd.unit+'</em></strong><p><b>'+hd.note+'</b> · '+(R.notice&&R.notice.form?'<button type="button" data-open-form="'+R.notice.form+'">'+hd.rest+'</button>':hd.rest)+'</p>';
+    s+='<button type="button" class="pinbtn" data-pin="'+key+'" aria-pressed="'+pinned+'">'+J.icon(pinned?'check':'plus')+(pinned?'In Mein Tag angeheftet':'In Mein Tag anheften')+'</button></div>';
+    var c=R.chart;
+    s+='<div class="blk wide"><h3>'+c.title+(c.goalLabel?' · gestrichelt: '+c.goalLabel:'')+'</h3><div data-chart="'+key+'" data-h="170"></div></div>';
+    s+='<div class="blk"><h3>Kennzahlen</h3><div class="trio">'+R.kpis.map(function(k){return '<div><small>'+k.label+'</small><b class="num">'+k.value+'</b> <span>'+k.unit+'</span></div>';}).join('')+'</div>';
+    if(R.heat)s+='<div class="blk"><h3>'+R.heat.title+'</h3><div class="heatwrap">'+J.heatmap(R.heat.values)+'</div></div>';
+    s+='</div><div class="blk"><h3>Letzte Einträge <a href="#entries/'+R.entries+'">Alle</a></h3><div class="entries">'+(key==='arbeit'?'<button type="button" class="e miss" data-open-form="arbeitszeit"><div><b>Di 22.12. fehlt</b><span>Tippen zum Nachtragen</span></div>'+J.icon('plus')+'</button>':'')+(J.entries[R.entries]||[]).slice(0,4).map(function(e){return '<button type="button" class="e" data-edit="'+R.entries+'" data-when="'+e.when+'"><div><b class="num">'+e.title+'</b><span>'+e.sub+'</span></div><time class="num">'+e.when.split(',')[0]+'</time></button>';}).join('')+'</div></div></div>';
+    s+='<p class="note">Berechnet von der App '+a.name+' in 180 ms · Beispieldaten</p>';
+    var inner=$('repInner');if(inner){inner.innerHTML=s;J.mountCharts(inner);}
+  },300);
+}
+
+/* App page: what an app offers - entities to capture, reports */
+function renderApp(id){
+  var a=J.app(id)||J.apps[0];
+  var h='<a class="back" href="#reports">'+J.icon('left')+'Reports</a><div class="head"><div class="t"><small>App · v1.2.0</small><h1>'+a.name+'</h1></div></div><div class="dash"><div>';
+  h+='<h2>Erfassen</h2><div class="group">'+a.entities.map(function(e){return e.form?'<button class="row" type="button" data-open-form="'+e.form+'"><div class="t"><b>'+e.name+'</b></div>'+J.icon('plus','chev')+'</button>':'<button class="row off" type="button" data-unmocked><div class="t"><b>'+e.name+'</b><span>im Mockup nicht ausgearbeitet</span></div></button>';}).join('')+'</div>';
+  h+='<h2>Einträge</h2><div class="group">'+a.entities.map(function(e){return e.form&&J.entries[e.form]?'<a class="row" href="#entries/'+e.form+'"><div class="t"><b>'+e.name+'</b><span>'+J.entries[e.form].length+' von 24 · zuletzt '+J.entries[e.form][0].when.split(',')[0]+'</span></div>'+J.icon('right','chev')+'</a>':'<div class="row off"><div class="t"><b>'+e.name+'</b></div></div>';}).join('')+'</div></div>';
+  h+='<div><h2>Reports</h2><div class="group">'+a.reports.map(function(r){var real=!!J.reports[r.id];return '<a class="row'+(real?'':' off')+'" href="'+(real?'#report/'+r.id:'#app/'+a.id)+'"'+(real?'':' data-unmocked')+'><div class="t"><b>'+r.name+'</b></div>'+J.icon('right','chev')+'</a>';}).join('')+'</div></div></div>';
+  $('vApp').innerHTML=h;
+}
+function renderEntries(key){
+  var F=J.forms[key],a=J.app(F.app),list=J.entries[key]||[];
+  $('vEntries').innerHTML='<a class="back" href="#app/'+a.id+'">'+J.icon('left')+a.name+'</a><div class="head"><div class="t"><small>'+a.name+'</small><h1>'+(F.title||F.entity)+'</h1></div><button type="button" data-open-form="'+key+'">'+J.icon('plus')+'Neu</button></div><div class="entries" style="margin-top:8px">'
+    +list.map(function(e){return '<button type="button" class="e" data-edit="'+key+'" data-when="'+e.when+'"><div><b class="num">'+e.title+'</b><span>'+e.sub+'</span></div><time class="num">'+e.when.split(',')[0]+'</time></button>';}).join('')+'</div><p class="note">'+list.length+' von 24 Einträgen · weitere beim Scrollen</p>';
+}
+function renderMore(){
+  $('vMore').innerHTML='<div class="head"><div class="t"><h1>Mehr</h1></div></div><div class="group">'
+    +'<a class="row'+(state.unread?' unread':'')+'" href="#notifications"><div class="t"><b>Benachrichtigungen</b></div><span class="meta">'+(state.unread?state.unread+' neu':'')+'</span>'+J.icon('right','chev')+'</a>'
+    +'<button class="row" type="button" data-unmocked><div class="t"><b>App Store</b><span>Apps installieren und aktualisieren</span></div>'+J.icon('right','chev')+'</button>'
+    +'<button class="row" type="button" data-unmocked><div class="t"><b>Profil &amp; Tokens</b></div>'+J.icon('right','chev')+'</button>'
+    +'<button class="row" type="button" data-unmocked><div class="t"><b>Sprache</b></div><span class="meta">Deutsch</span></button></div>'
+    +'<h2>Am Desktop</h2><div class="group"><div class="row off"><div class="t"><b>Importe</b><span>Verbindungen, Mapping, Läufe</span></div></div><div class="row off"><div class="t"><b>Entwicklung</b><span>Apps bauen und veröffentlichen</span></div></div></div>'
+    +'<h2>Mockup-Zustände</h2><div class="group"><button class="row" type="button" data-state="offline"><div class="t"><b>Speichern schlägt fehl</b><span>zeigt den Fehlerfall im Blatt</span></div><span class="meta">'+(state.offline?'an':'aus')+'</span></button><button class="row" type="button" data-state="empty"><div class="t"><b>Leeres Dashboard</b><span>keine Apps installiert</span></div><span class="meta">'+(state.empty?'an':'aus')+'</span></button></div>'
+    +'<p class="note">C · Mischung · Beispieldaten</p>';
+}
+function renderNotifications(){
+  $('vNotif').innerHTML='<a class="back" href="#more">'+J.icon('left')+'Mehr</a><div class="head"><div class="t"><h1>Benachrichtigungen</h1></div></div><div class="group">'+J.notifications.map(function(n){return '<div class="row'+(n.unread&&state.unread?' unread':'')+'"><div class="t"><b>'+n.title+'</b><span>'+n.body+'</span></div><span class="meta">'+n.when+'</span></div>';}).join('')+'</div>';
+  state.unread=0;renderNav();
+}
+
+/* Picker: what to capture, grouped by app */
+function renderPicker(q){
+  q=(q||'').toLowerCase();
+  var h='<div class="grip"></div><header><h2 id="sheetTitle">Was erfassen?</h2><button class="x" type="button" data-close aria-label="Schließen">'+J.icon('x')+'</button></header>';
+  h+='<label class="search">'+J.icon('search')+'<input id="pq" placeholder="Suchen, z. B. Gewicht" autocomplete="off" value="'+J.esc(q)+'" aria-label="Suchen"></label><div class="pk" id="pkList">';
+  if(!q)h+='<h3>Mein Tag</h3>'+dash.capture.filter(function(d){return d.state!=='done';}).map(function(d){var F=J.forms[d.form];return '<button type="button" data-open-form="'+d.form+'"><span>'+(F.title||F.entity)+' <small>'+J.app(F.app).name+'</small></span>'+J.icon('plus')+'</button>';}).join('');
+  J.apps.forEach(function(a){
+    var es=a.entities.filter(function(e){return !q||e.name.toLowerCase().indexOf(q)>=0||a.name.toLowerCase().indexOf(q)>=0;});
+    if(!es.length)return;
+    h+='<h3>'+a.name+'</h3>'+es.map(function(e){return e.form?'<button type="button" data-open-form="'+e.form+'"><span>'+e.name+'</span>'+J.icon('plus')+'</button>':'<button type="button" class="off" data-unmocked><span>'+e.name+' <small>nicht ausgearbeitet</small></span>'+J.icon('plus')+'</button>';}).join('');
+  });
+  return h+'</div>';
+}
+
+/* Form sheet, generic from the entity definition (same as B) */
+function stepper(f,v,wide){return '<div class="stepper'+(wide?' wide':'')+'"><label for="f-'+f.id+'">'+f.label+'</label><div class="v"><button type="button" data-step="'+f.id+'" data-d="-1" aria-label="weniger">−</button><input class="val num" id="f-'+f.id+'" inputmode="decimal" value="'+J.fmt(v[f.id],f.dec)+'" data-k="'+f.id+'"><button type="button" data-step="'+f.id+'" data-d="1" aria-label="mehr">+</button></div><span class="u">'+f.unit+'</span></div>';}
+function heroHtml(f,v,count){
+  if(f.type==='number')return stepper(f,v,count===1);
+  if(f.type==='rating'){var s='';for(var i=1;i<=f.max;i++)s+='<button type="button" class="'+(i<=v[f.id]?'on':'')+'" data-rate="'+f.id+'" data-v="'+i+'" aria-label="'+i+' von '+f.max+'">'+J.icon('star')+'</button>';return '<div class="stepper"><span class="lab">'+f.label+(v[f.id]?' · '+v[f.id]+' von '+f.max:'')+'</span><div class="stars" role="group" aria-label="'+f.label+'">'+s+'</div></div>';}
+  if(f.type==='timerange')return '<div class="stepper"><span class="lab">'+f.label+'</span><div class="times"><input type="time" class="num" value="'+v[f.id+'From']+'" data-k="'+f.id+'From" aria-label="Von"><span>–</span><input type="time" class="num" value="'+v[f.id+'To']+'" data-k="'+f.id+'To" aria-label="Bis"></div></div>';
+  return '';
+}
+function small(i){return i.replace('class="i"','class="i" style="width:16px;height:16px"');}
+function renderForm(err){
+  var F=J.forms[state.form],v=state.vals,a=J.app(F.app),heroes=F.fields.filter(function(f){return f.hero;});
+  var h='<div class="grip"></div><header><h2 id="sheetTitle">'+(F.title||F.entity)+' <small>App '+a.name+(state.edit?' · bearbeiten':'')+'</small></h2><button class="x" type="button" data-close aria-label="Schließen">'+J.icon('x')+'</button></header>';
+  if(err)h+='<div class="banner err">'+J.icon('wifi')+'<span><b>Nicht gespeichert.</b> Keine Verbindung. Deine Eingaben bleiben erhalten.</span><button type="button" data-save>Erneut</button></div>';
+  else if(state.edit)h+='<div class="banner">'+J.icon('check')+'<span>Erfasst '+state.edit+'. Du änderst diesen Eintrag.</span></div>';
+  h+='<div class="ctx">';
+  F.fields.forEach(function(f){
+    if(f.type==='date'){var p=f.value.split(',');h+='<label>'+small(J.icon('clock'))+'<b>'+p[0]+'</b>'+(p[1]||'')+'<input type="date" value="'+(f.value.indexOf('22.12.')>=0?'2026-12-22':'2026-12-27')+'" aria-label="Datum"></label>';}
+    if(f.type==='select')h+='<label>'+f.label+': <b>'+v[f.id]+'</b><select data-k="'+f.id+'" aria-label="'+f.label+'">'+f.options.map(function(o){return '<option'+(o===v[f.id]?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>';
+  });
+  h+='</div>';
+  if(heroes.length)h+='<div class="big'+(heroes.length===1?' one':'')+'">'+heroes.map(function(f){return heroHtml(f,v,heroes.length);}).join('')+'</div>';
+  var rest='',hidden='';
+  F.fields.forEach(function(f){
+    if(f.hero||f.type==='date'||f.type==='select')return;
+    if(f.type==='number')rest+='<div class="fl">'+f.label+'</div><div class="opts">'+f.quick.map(function(q){return '<button type="button" class="chip num" aria-pressed="'+(q===v[f.id])+'" data-fill="'+f.id+'" data-v="'+q+'">'+J.fmt(q)+' '+f.unit+'</button>';}).join('')+'</div>';
+    if(f.type==='chips')rest+='<div class="fl">'+f.label+'</div><div class="opts" role="group" aria-label="'+f.label+'">'+f.options.map(function(o){return '<button type="button" class="chip" aria-pressed="'+(o===v[f.id])+'" data-single="'+f.id+'" data-v="'+o+'">'+o+'</button>';}).join('')+'</div>';
+    if(f.type==='multi')rest+='<div class="fl">'+f.label+'</div><div class="opts wrap" role="group" aria-label="'+f.label+'">'+f.options.map(function(o){var on=v[f.id].indexOf(o)>=0;return '<button type="button" class="chip" aria-pressed="'+on+'" data-multi="'+f.id+'" data-v="'+o+'">'+(on?J.icon('check'):'')+o+'</button>';}).join('')+'</div>';
+    if(f.type==='toggle')rest+='<label class="switchrow">'+f.label+'<input type="checkbox" data-toggle="'+f.id+'"'+(v[f.id]?' checked':'')+'></label>';
+    if(f.type==='text')hidden+=f.multiline?'<textarea rows="3" placeholder="'+f.label+' (optional)" aria-label="'+f.label+'"></textarea>':'<input placeholder="'+f.label+' (optional)" aria-label="'+f.label+'">';
+  });
+  h+=rest+'<div class="derived" id="derived"></div>';
+  if(hidden)h+='<details><summary>Notiz '+J.icon('down').replace('class="i"','class="i" style="width:18px"')+'</summary>'+hidden+'</details>';
+  h+='<div class="actions">'+(state.edit?'<button class="del" type="button" data-delete aria-label="Eintrag löschen">'+J.icon('trash')+'</button>':'')+'<button class="save" type="button" data-save>'+J.icon('check')+'<span>Speichern</span></button></div>';
+  $('sheet').innerHTML=h;renderDerived();
+}
+function renderDerived(){var d=$('derived');if(d)d.innerHTML=J.forms[state.form].computed(state.vals).map(function(c){return '<span>'+c[0]+' <b class="num">'+c[1]+'</b></span>';}).join('');}
+function showSheet(){$('sheet').classList.add('on');$('scrim').classList.add('on');document.body.classList.add('locked');$('sheet').scrollTop=0;}
+function openPicker(){state.form=null;$('sheet').innerHTML=renderPicker('');showSheet();}
+function openForm(form,edit){state.form=form;state.vals=J.defaults(form);state.edit=edit||null;renderForm();showSheet();}
+function close(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.classList.remove('locked');}
+function save(){
+  var b=document.querySelector('.actions .save');if(b){b.setAttribute('aria-busy','true');b.lastChild.textContent='Speichert …';}
+  setTimeout(function(){
+    if(state.offline){renderForm(true);$('sheet').scrollTop=0;return;}
+    var F=J.forms[state.form];close();
+    dash.capture.forEach(function(d){if(d.form===state.form&&d.state!=='done'){d.state='done';d.sub='gerade eben · '+F.summary(state.vals);d.when='gerade eben';}});
+    renderHome();toast((F.title||F.entity)+(state.edit?' aktualisiert':' gespeichert'),'<button type="button" data-undo>Rückgängig</button>');
+  },450);
+}
+document.addEventListener('input',function(e){
+  if(e.target.id==='pq'){$('pkList').outerHTML=renderPicker(e.target.value).split('<div class="pk" id="pkList">')[1].replace(/^/,'<div class="pk" id="pkList">');return;}
+  var k=e.target.dataset.k;if(!k||!state.vals)return;
+  var f=J.forms[state.form].fields.filter(function(x){return x.id===k;})[0];
+  state.vals[k]=f&&f.type==='number'?parseFloat(e.target.value.replace(/\./g,'').replace(',','.')):e.target.value;
+  if(e.target.tagName==='SELECT'){renderForm();return;}renderDerived();
+});
+document.addEventListener('change',function(e){
+  if(e.target.dataset.toggle)state.vals[e.target.dataset.toggle]=e.target.checked;
+  if(e.target.dataset.rhythm!==undefined){dash.capture[+e.target.dataset.rhythm].rhythm=e.target.value;toast('Rhythmus: '+e.target.value);}
+  if(e.target.closest('.var'))renderReport(curArg);
+});
+document.addEventListener('focusin',function(e){if(e.target.classList.contains('val'))setTimeout(function(){e.target.select();},0);});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button,a');if(!b)return;
+  if(b.hasAttribute('data-picker'))openPicker();
+  if(b.dataset.cap!==undefined){var d=dash.capture[+b.dataset.cap];openForm(d.form,d.state==='done'?d.when:null);}
+  if(b.dataset.openForm){e.preventDefault();openForm(b.dataset.openForm);}
+  if(b.dataset.edit)openForm(b.dataset.edit,b.dataset.when);
+  if(b.hasAttribute('data-close'))close();
+  if(b.hasAttribute('data-save'))save();
+  if(b.hasAttribute('data-delete')){var F=J.forms[state.form];close();toast((F.title||F.entity)+' gelöscht','<button type="button" data-undo>Rückgängig</button>');}
+  if(b.hasAttribute('data-undo')){hideToast();setTimeout(function(){toast('Rückgängig gemacht');},200);}
+  if(b.hasAttribute('data-unmocked')){e.preventDefault();toast('Im Mockup nicht ausgearbeitet');}
+  if(b.dataset.step){var f=J.forms[state.form].fields.filter(function(x){return x.id===b.dataset.step;})[0];state.vals[f.id]=Math.max(0,Math.round(((+state.vals[f.id]||0)+f.step*(+b.dataset.d))*100)/100);$('f-'+f.id).value=J.fmt(state.vals[f.id],f.dec);renderDerived();}
+  if(b.dataset.fill){state.vals[b.dataset.fill]=+b.dataset.v;renderForm();}
+  if(b.dataset.single){state.vals[b.dataset.single]=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b);});}
+  if(b.dataset.multi){var arr=state.vals[b.dataset.multi],i=arr.indexOf(b.dataset.v);if(i>=0)arr.splice(i,1);else arr.push(b.dataset.v);renderForm();}
+  if(b.dataset.rate){state.vals[b.dataset.rate]=+b.dataset.v;renderForm();}
+  if(b.dataset.pin){var k=b.dataset.pin,idx=-1;dash.pins.forEach(function(p,i){if(p.report===k)idx=i;});
+    if(idx>=0){dash.pins.splice(idx,1);toast('Aus Mein Tag gelöst');}else{var R=J.reports[k];dash.pins.unshift({report:k,label:R.headline.label,value:R.headline.value,unit:R.headline.unit,delta:R.headline.note,dir:1});toast('In Mein Tag angeheftet');}
+    var on=idx<0;b.setAttribute('aria-pressed',on);b.innerHTML=J.icon(on?'check':'plus')+(on?'In Mein Tag angeheftet':'In Mein Tag anheften');}
+  if(b.dataset.state){state[b.dataset.state]=!state[b.dataset.state];renderMore();}
+});
+$('scrim').onclick=close;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+var tt;
+function toast(t,action){var el=$('toast');el.innerHTML=J.icon('check')+'<span>'+t+'</span>'+(action||'');el.classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,action?4000:1800);}
+function hideToast(){$('toast').classList.remove('on');}
+
+var curArg;
+function route(){
+  close();
+  var p=(location.hash||'#home').slice(1).split('/'),v=p[0];curArg=p[1];
+  if(['home','edit','reports','report','app','entries','more','notifications'].indexOf(v)<0)v='home';
+  if(v==='home')renderHome();
+  if(v==='edit')renderEdit();
+  if(v==='reports')renderReports();
+  if(v==='report'){if(!J.reports[curArg])curArg='schwimmen';renderReport(curArg);}
+  if(v==='app')renderApp(curArg);
+  if(v==='entries')renderEntries(J.forms[curArg]?curArg:'schwimmen');
+  if(v==='more')renderMore();
+  if(v==='notifications')renderNotifications();
+  document.querySelectorAll('section[data-view]').forEach(function(s){s.classList.toggle('on',s.dataset.view===v);});
+  var tab={edit:'home',report:'reports',app:'reports',entries:'reports',notifications:'more'}[v]||v;
+  document.querySelectorAll('nav.tabs>a[data-tab]').forEach(function(a){if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+renderNav();route();
+})();
+</script>
+</body>
+</html>

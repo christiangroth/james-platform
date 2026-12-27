@@ -42,7 +42,7 @@ section[data-view].on{display:flex;flex-direction:column}
 .cap .go{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
 .cap.done{background:transparent}
 .cap.done .go{background:transparent;color:var(--done);border:1.5px solid currentColor}
-.cap.due span{color:var(--warn);font-weight:600}
+.cap.due .t span{color:var(--warn);font-weight:600}
 .dotapp{width:10px;height:10px;border-radius:50%;flex:none}
 .others{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}
 .others button{padding:9px 13px;border-radius:20px;background:var(--sunk);font-size:14px;font-weight:500}
@@ -193,13 +193,14 @@ details input,details textarea{width:100%;font:inherit;font-size:16px;padding:10
 
 /* DESKTOP: the daily list stays on the left, reports and lists open on the right */
 @media (min-width:1024px){
-  body{display:grid;grid-template-columns:400px minmax(0,1fr);align-items:start}
+  body{display:grid;grid-template-columns:400px minmax(0,1000px);justify-content:center;align-items:start}
   body>section[data-view]{grid-column:2;grid-row:1}
   body>section[data-view=home]{display:flex;flex-direction:column;grid-column:1;position:sticky;top:0;height:100vh;overflow:auto;max-width:none;margin:0;border-right:1px solid var(--line);background:var(--bg)}
   body[data-view=home]>section[data-view=stats]{display:flex}
   section[data-view=home] .spacer{flex:0 0 8px}
   .deskhide{display:none!important}
-  .page{max-width:1040px;margin:0;padding:28px 44px 40px}
+  .page{max-width:1000px;margin:0;padding:28px 44px 40px}
+  body>section[data-view]:not([data-view=home]){border-right:1px solid var(--line);min-height:100vh}
   .headline strong{font-size:56px}
   .cap:hover{border-color:var(--muted)}
   .entries .e:hover b,.more button:hover{color:var(--accent)}

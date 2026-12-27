@@ -83,7 +83,7 @@
       fields: [
         { id: 'datum', label: 'Datum', type: 'date', value: 'Heute, 27.12.' },
         { id: 'stimmung', label: 'Stimmung', type: 'rating', max: 5, value: 0, hero: true },
-        { id: 'gewohnheiten', label: 'Gewohnheiten', type: 'multi', options: ['Lesen', 'Meditation', 'Sport', 'Kein Alkohol', 'Früh ins Bett'], value: ['Sport'], hint: 'Sport vom Schwimmen' },
+        { id: 'gewohnheiten', label: 'Gewohnheiten', type: 'multi', options: ['Lesen', 'Meditation', 'Sport', 'Kein Alkohol', 'Früh ins Bett'], value: [] },
         { id: 'arbeitstag', label: 'Arbeitstag', type: 'toggle', value: false },
         { id: 'notiz', label: 'Notiz', type: 'text', optional: true, multiline: true }
       ],

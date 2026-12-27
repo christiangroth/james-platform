@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>James Mobile – A oder B</title>
+<title>James Mobile – A, B oder C</title>
 <style>
 :root{--bg:#f5f5f4;--surface:#fff;--line:#e2e2df;--text:#1a1a19;--muted:#636360;--accent:#1f6a86;--b:#b3471d;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#121212;--surface:#1c1c1c;--line:#2e2e2e;--text:#ececea;--muted:#a3a3a0;--accent:#5fb3d3;--b:#ee8a5f}}
@@ -28,7 +28,7 @@ li b{color:var(--text)}
 </head>
 <body>
 <h1>James auf dem iPhone SE</h1>
-<p class="lede">Zwei ausgearbeitete Richtungen. Beide zeigen dieselben Beispieldaten und dieselben vier Formulare. Sie unterscheiden sich darin, wie man hinkommt und wie erfasst wird. Alle Daten sind erfunden. Beide passen sich an: Handy (unter 700 px), Tablet (700–1023 px) und Desktop (ab 1024 px). Zum Ausprobieren das Browserfenster schmaler und breiter ziehen.</p>
+<p class="lede">Drei ausgearbeitete Richtungen. Alle zeigen dieselben Beispieldaten und dieselben vier Formulare. Sie unterscheiden sich darin, wie man hinkommt und wie erfasst wird. Alle Daten sind erfunden. Alle passen sich an: Handy (unter 700 px), Tablet (700–1023 px) und Desktop (ab 1024 px). Zum Ausprobieren das Browserfenster schmaler und breiter ziehen.</p>
 
 <a class="dir" href="a-tableiste.html"><b>A · Tab-Leiste <span>Öffnen</span></b>
 <p>Feste Leiste unten (Heute, Erfassen, Reports, Mehr), gruppierte Listen, Formular als eigene Seite mit Speichern über dem Daumen. Vertraut und ordentlich, nah an der heutigen Seitenstruktur.</p></a>
@@ -36,7 +36,10 @@ li b{color:var(--text)}
 <a class="dir b" href="b-schnellerfassung.html"><b>B · Schnellerfassung <span>Öffnen</span></b>
 <p>Die Startseite ist eine Tagesliste: was heute schon erfasst ist und was fehlt. Erfasst wird in einem Blatt über der Liste, mit großen Zählern. Auswertungen sind eine eigene, ruhige Seite.</p></a>
 
-<h2>Zum Ausprobieren in beiden</h2>
+<a class="dir b" href="c-mischung.html"><b>C · Mischung <span>Öffnen</span></b>
+<p>Erfassen wie in B (Blatt mit großen Zählern), Navigation wie in A (Tab-Leiste mit „+“, ab Tablet Seitenleiste). Trennt sichtbar: Erfassen und Reports gehören den Apps, „Mein Tag“ ist dein persönliches Dashboard mit Rhythmen und angehefteten Kennzahlen. Was dafür umgebaut werden müsste, steht in <code>docs/plans/mobile-redesign/umbau.md</code>.</p></a>
+
+<h2>Zum Ausprobieren in allen</h2>
 <ol>
 <li><b>Gewicht wie gestern</b>: in B auf „Gewicht“ tippen und speichern. In A über Erfassen → Gewicht.</li>
 <li><b>Journal nachtragen</b>: Sterne, Gewohnheiten als Mehrfachauswahl, Schalter, Notiz.</li>
@@ -48,7 +51,7 @@ li b{color:var(--text)}
 
 <h2>Unterschiede auf einen Blick</h2>
 <table>
-<thead><tr><th></th><th>A · Tab-Leiste</th><th>B · Schnellerfassung</th></tr></thead>
+<thead><tr><th></th><th>A · Tab-Leiste</th><th>B · Schnellerfassung</th></tr></thead><!-- C kombiniert: Navigation aus A, Erfassen und Reports aus B, Startseite als persönliches Dashboard -->
 <tbody>
 <tr><td>Täglicher Eintrag</td><td>3 Tipps (Erfassen, Eintrag, Speichern)</td><td>2 Tipps (Eintrag, Speichern)</td></tr>
 <tr><td>Seltene Einträge</td><td>Alle Apps aufklappbar unter Erfassen</td><td>Chips „Sonst erfassen“, später eine Suche</td></tr>
