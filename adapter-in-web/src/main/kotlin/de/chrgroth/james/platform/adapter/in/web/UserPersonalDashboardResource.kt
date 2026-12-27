@@ -82,6 +82,7 @@ class UserPersonalDashboardResource(
   private val personalDashboard: PersonalDashboardPort,
   private val userAppStore: UserAppStorePort,
   private val templateGlobals: AppTemplateGlobals,
+  private val navLabels: NavLabels,
   private val httpResponseMetrics: HttpResponseMetrics,
 ) {
 
@@ -114,7 +115,7 @@ class UserPersonalDashboardResource(
       TodayPinRow(pin.id, pin.panelTitle, "", "", "", false, "${info.appName} · ${report.name}", info.appColor.name, reportUrl(info.installedAppId, pin.reportId), info.appIcon.name)
     }
     val options = apps.flatMap { info -> info.installedVersion.dataEntities.map { CaptureOption(info.installedAppId, it.id.value, "${info.appName} · ${it.name}") } }
-    Response.ok(UserTemplates.`dashboard-customize`(captures, pins, options)).build()
+    Response.ok(UserTemplates.`dashboard-customize`(captures, pins, options).data("nav", UserNav.toHome(navLabels.ui().uiNavHome()))).build()
   }
 
   @POST

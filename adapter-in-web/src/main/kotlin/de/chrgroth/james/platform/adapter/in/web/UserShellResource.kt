@@ -75,7 +75,7 @@ class UserShellResource(
   fun appearance(@PathParam("installedAppId") installedAppId: String): Response = httpResponseMetrics.timed("page.user-shell.app-appearance") {
     userAppStore.getInstalledApp(securityIdentity.principal.name, installedAppId).fold(
       ifLeft = { Response.seeOther(URI.create("/ui/user/dashboard")).build() },
-      ifRight = { Response.ok(UserTemplates.`app-appearance`(it)).build() },
+      ifRight = { Response.ok(UserTemplates.`app-appearance`(it).data("nav", UserNav.toApp(installedAppId, it.appName))).build() },
     )
   }
 

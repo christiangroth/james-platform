@@ -2,18 +2,7 @@
     {#title}{msg:commonAppName()} – {info.appName} – {user:userEditDataTitle()}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/user/apps/{info.installedAppId}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{info.appName}</a></li>
-                {#if detail.configuration}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-settings">{appConfig:appConfigSettingsHeading()}</li>
-                {#else}
-                <li class="breadcrumb-item"><a href="{entityListUrl}" class="breadcrumb-link" data-testid="breadcrumb-entity-link">{detail.entityTypeName}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-data">{detail.displayText}</li>
-                {/if}
-            </ol>
-        </nav>
+        {#if !embed}{#page-head nav=nav appColor=info.appColor.name appIcon=info.appIcon.name /}{/if}
 
         {#if !info.appActive}
         <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">

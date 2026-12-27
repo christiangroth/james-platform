@@ -204,7 +204,8 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 - **List view** – shows all objects of an Entity; supports deletion, sorting by any column, and user-defined sort parameters. A Developer may configure default sort parameters; the User may override them at runtime.
 - **Navigation (user pages)** – all user pages use the light layout `shell.html`: on phones (< 700 px) a tab bar with *Mein Tag*, *+* (capture), *Reports* and *Mehr*;
   for users with the import role *Import* and for developers *Entwicklung* are own entries of the rail and the sidebar (on phones as tiles on top of *Mehr*,
-  which stays marked on these pages);
+  which stays marked on these pages); pages below these entries show a back link to their parent page with a small context line above the title instead of a
+  breadcrumb trail (record forms always lead back to their entity list);
   on tablets the same items as a rail (with the installed Apps as icons); on desktops (>= 1024 px) a sidebar that also lists the installed Apps with icon and accent
   color. Color (`AppColor`, fixed palette) and icon (`AppIcon`, fixed set of inline SVG line icons, symbols `ai-<NAME>` in `tags/app-icon-sprite.html`) are picked by
   the developer as the App's default and can be overridden by every user per installation (page "Farbe und Icon" of the App, stored at the installation, "Auf
@@ -1213,9 +1214,10 @@ Node.js, or build steps are required.
 `.app-table`, `.app-modal-content`, `.app-accordion-item`, `.breadcrumb-link`) instead of inline styles. See `docs/coding-guidelines/role-frontend-developer.md` for the full
 class reference.
 
-**Navigation concept:** Each page deeper than the dashboard root uses a breadcrumb trail at the top of the content area. The breadcrumb always starts with a home icon
-(`{#breadcrumb-home ...}` tag) pointing to the role-specific dashboard, followed by intermediate items as `<a class="breadcrumb-link">` links, and ends with the current
-page as a non-clickable `<li class="breadcrumb-item active">` item.
+**Navigation concept:** Pages below the entry level show a page head (`{#page-head}` tag): a back link to the logical parent page (never the browser history),
+a context line with the levels above the parent (plain text on phones, links from tablet width on, at most three members) and the title. The page hierarchy is built
+per area by small builders (`PageNav.kt`, e.g. `UserNav`) from the models a page loads anyway, so the navigation costs no extra queries. Pages still on `layout.html`
+keep the older breadcrumb trail (`{#breadcrumb-home ...}`) until they are moved.
 
 ## Documentation and Release Notes Serving
 

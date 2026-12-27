@@ -1,10 +1,7 @@
 {#include shell.html}
     {#title}{msg:commonAppName()} – {info.appName}{/title}
     {#content}
-    <a href="/ui/user/apps/{info.installedAppId}" class="back" data-testid="appearance-back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>{info.appName}</span></a>
-    <div class="head">
-        <div class="t"><h1 data-testid="appearance-title">{ui:uiAppAppearance()}</h1></div>
-    </div>
+    {#page-head nav=nav title=ui:uiAppAppearance() titleTestid="appearance-title" /}
     <form method="post" action="/ui/user/apps/{info.installedAppId}/appearance" data-testid="appearance-form">
         <div class="group appearance-preview c-{info.appColor.name}" id="appearance-preview" data-testid="appearance-preview">
             {#app-icon icon=info.appIcon.name /}<span>{info.appName}</span>

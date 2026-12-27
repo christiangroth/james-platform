@@ -155,7 +155,7 @@ class AppConfigPageTests {
     given().`when`().get("/ui/user/apps/$installedAppId/data/$dataId")
       .then()
       .statusCode(200)
-      .body(containsString("data-testid=\"breadcrumb-settings\""))
+      .body(containsString("href=\"/ui/user/apps/$installedAppId\" class=\"back\""))
       .body(containsString("value=\"100\""))
       .body(not(containsString("data-testid=\"delete-button\"")))
 

@@ -2,12 +2,7 @@
     {#title}{msg:commonAppName()} – {info.appName} – {reportName}{/title}
     {#content}
     <div class="app-page-container">
-        <a href="/ui/user/apps/{info.installedAppId}" class="back" data-testid="breadcrumb-app-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{info.appName}</a>
-        <div class="head c-{info.appColor.name}">
-            <div class="t">
-                <small class="d-flex align-items-center gap-2">{#app-icon icon=info.appIcon.name /}{info.appName}{#if info.installedApp.test} <span class="pill" data-testid="test-installation-badge">{user:userTestInstallationBadge()}</span>{/if}</small>
-                <h1 data-testid="report-title">{reportName}</h1>
-            </div>
+        {#page-head nav=nav title=reportName titleTestid="report-title" appColor=info.appColor.name actions=true}
             {#if errors.isEmpty}
             <button type="button" class="x position-relative" id="report-notices-button"
                     data-bs-toggle="modal" data-bs-target="#report-notices-modal" data-level="none" data-testid="report-notices-button"
@@ -16,7 +11,8 @@
                 <span class="badge rounded-pill d-none position-absolute" style="top:-4px;right:-6px;background:var(--bad);color:#fff" id="report-notices-count" data-testid="report-notices-count"></span>
             </button>
             {/if}
-        </div>
+        {/page-head}
+        {#if info.installedApp.test}<div class="mt-1"><span class="pill" data-testid="test-installation-badge">{user:userTestInstallationBadge()}</span></div>{/if}
         {#if info.installedVersion.reports.size > 1}
         <nav class="chips" aria-label="{ui:uiNavReports()}" data-testid="report-chips">
             {#for rep in info.installedVersion.sortedReports}

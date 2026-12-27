@@ -113,7 +113,7 @@ class UserAppDetailPageTests {
       .find(dashboardHtml)?.groupValues?.get(1) ?: ""
   }
 
-  private fun createDataAndGetId(installedAppId: String, entityId: String): String {
+  private fun createDataAndGetId(installedAppId: String, entityId: String, listUrl: String = "/ui/user/apps/$installedAppId"): String {
     given()
       .contentType("application/x-www-form-urlencoded")
       .formParam("entityTypeId", entityId)
@@ -125,7 +125,7 @@ class UserAppDetailPageTests {
 
     val html = given()
       .`when`()
-      .get("/ui/user/apps/$installedAppId")
+      .get(listUrl)
       .then()
       .statusCode(200)
       .extract().body().asString()
@@ -203,7 +203,7 @@ class UserAppDetailPageTests {
   }
 
   @Test
-  fun `entity detail page shows breadcrumbs and data table for the selected entity`() {
+  fun `entity detail page shows a back link to the app and the data table for the selected entity`() {
     val appName = "Entity Nav App ${System.nanoTime()}"
     val (appId, versionId) = createApp(appName)
     val entity1Id = addEntity(appId, versionId, "Entity One")
@@ -217,7 +217,7 @@ class UserAppDetailPageTests {
       .statusCode(200)
       .extract().body().asString()
 
-    assertTrue(html.contains("data-testid=\"breadcrumb-entity\""), "Expected an entity breadcrumb entry")
+    assertTrue(html.contains("data-testid=\"back-link\" aria-label=\"Zurück zu ") && html.contains("href=\"/ui/user/apps/$installedAppId\" class=\"back\""), "Expected a back link to the app")
     assertTrue(html.contains("Entity One"), "Expected the entity name to be rendered")
     assertTrue(html.contains("data/new?entityId=$entity1Id"), "Expected the add button to link to the new-data form for this entity")
   }
@@ -256,10 +256,11 @@ class UserAppDetailPageTests {
   }
 
   @Test
-  fun `new data page breadcrumb includes the entity name`() {
-    val appName = "New Data Breadcrumb App ${System.nanoTime()}"
+  fun `new data page goes back to the entity`() {
+    val appName = "New Data Back App ${System.nanoTime()}"
     val (appId, versionId) = createApp(appName)
     val entityId = addEntity(appId, versionId, "Entity One")
+    addEntity(appId, versionId, "Entity Two")
     val installedAppId = publishAndInstall(appId, appName)
 
     val html = given()
@@ -269,8 +270,8 @@ class UserAppDetailPageTests {
       .statusCode(200)
       .extract().body().asString()
 
-    val breadcrumbEntityLink = Regex("""data-testid="breadcrumb-entity-link">([^<]*)<""").find(html)?.groupValues?.get(1)?.trim()
-    assertTrue(breadcrumbEntityLink == "Entity One", "Expected breadcrumb to show the entity name, but was: $breadcrumbEntityLink")
+    val backLink = Regex("""data-testid="back-link"[^>]*>.*?<span>([^<]*)<""").find(html)?.groupValues?.get(1)?.trim()
+    assertTrue(backLink == "Entity One", "Expected the back link to name the entity, but was: $backLink")
   }
 
   @Test
@@ -326,12 +327,13 @@ class UserAppDetailPageTests {
   }
 
   @Test
-  fun `edit data page breadcrumb includes both the entity name and the display text`() {
-    val appName = "Edit Breadcrumb App ${System.nanoTime()}"
+  fun `edit data page goes back to the entity with the app as context`() {
+    val appName = "Edit Back App ${System.nanoTime()}"
     val (appId, versionId) = createApp(appName)
     val entityId = addEntity(appId, versionId, "Entity One")
+    addEntity(appId, versionId, "Entity Two")
     val installedAppId = publishAndInstall(appId, appName)
-    val dataId = createDataAndGetId(installedAppId, entityId)
+    val dataId = createDataAndGetId(installedAppId, entityId, "/ui/user/apps/$installedAppId/entities/$entityId")
 
     val html = given()
       .`when`()
@@ -340,11 +342,9 @@ class UserAppDetailPageTests {
       .statusCode(200)
       .extract().body().asString()
 
-    val breadcrumbEntityLink = Regex("""data-testid="breadcrumb-entity-link">([^<]*)<""").find(html)?.groupValues?.get(1)?.trim()
-    assertTrue(breadcrumbEntityLink == "Entity One", "Expected breadcrumb to show the entity name, but was: $breadcrumbEntityLink")
-
-    val breadcrumbData = Regex("""data-testid="breadcrumb-data">([^<]*)<""").find(html)?.groupValues?.get(1)?.trim()
-    assertTrue(breadcrumbData != "Daten bearbeiten", "Expected breadcrumb to show the entry's display text, but was: $breadcrumbData")
+    val backLink = Regex("""data-testid="back-link"[^>]*>.*?<span>([^<]*)<""").find(html)?.groupValues?.get(1)?.trim()
+    assertTrue(backLink == "Entity One", "Expected the back link to name the entity, but was: $backLink")
+    assertTrue(html.contains("data-testid=\"page-context-link\""), "Expected the app in the context line")
   }
 
   @Test

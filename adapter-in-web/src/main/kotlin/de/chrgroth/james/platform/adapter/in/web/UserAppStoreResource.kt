@@ -199,6 +199,9 @@ data class InstalledAppStatusResponse(
 class UserAppStoreResource {
 
   @Inject
+  private lateinit var navLabels: NavLabels
+
+  @Inject
   private lateinit var securityIdentity: SecurityIdentity
 
   @Inject
@@ -245,7 +248,7 @@ class UserAppStoreResource {
     val allApps = userAppStore.listAllPublishedApps()
     val installedAppIds = userAppStore.getInstalledApps(userId).map { it.installedApp.appId.value }.toSet()
     Response.ok(
-      UserTemplates.`app-store`(allApps, installedAppIds),
+      UserTemplates.`app-store`(allApps, installedAppIds).data("nav", UserNav.toMore(navLabels.ui().uiNavMore())),
     ).build()
   }
 
@@ -260,7 +263,7 @@ class UserAppStoreResource {
         val installedApps = userAppStore.getInstalledApps(userId)
         val installed = installedApps.find { it.installedApp.appId.value == appId }
         Response.ok(
-          UserTemplates.`app-store-detail`(detail, installed),
+          UserTemplates.`app-store-detail`(detail, installed).data("nav", UserNav.toAppStore(navLabels.user().userAppStoreTitle())),
         ).build()
       },
     )
@@ -303,7 +306,7 @@ class UserAppStoreResource {
     val entityTabs = info.installedVersion.dataEntities.map { entityDef -> buildEntityTab(entityDef, entityById, allAppData) }
 
     Response.ok(
-      UserTemplates.`app-detail`(info, entityTabs, PAGE_SIZE),
+      UserTemplates.`app-detail`(info, entityTabs, PAGE_SIZE).data("nav", UserNav.toHome(navLabels.ui().uiNavHome())),
     ).build()
   }
 
@@ -331,7 +334,7 @@ class UserAppStoreResource {
     val aggregations = buildAggregationViews(entityDef, installedAppId, entityById, allAppData)
 
     Response.ok(
-      UserTemplates.`app-entity-detail`(info, entityTab, aggregations, PAGE_SIZE),
+      UserTemplates.`app-entity-detail`(info, entityTab, aggregations, PAGE_SIZE).data("nav", UserNav.toApp(installedAppId, info.appName)),
     ).build()
   }
 
@@ -404,7 +407,7 @@ class UserAppStoreResource {
         referenceOptionsJson = referenceOptionsJsonFor(referenceOptions + lookups.referenceOptions),
         referenceLookupsJson = RawString(ObjectMapper().writeValueAsString(lookups.lookups)),
         smartDefaultDependenciesJson = RawString(ObjectMapper().writeValueAsString(smartDefault.formDependencies(entityDef))),
-      ),
+      ).data("nav", UserNav.toEntity(installedAppId, info.appName, entityDef.name, entityListUrl(installedAppId, entityDef.id.value, info.installedVersion))),
     ).build()
   }
 
@@ -595,7 +598,7 @@ class UserAppStoreResource {
             objectValuesJson = objectValuesJsonFor(entityDef.properties, appDataItem.data),
             referenceOptionsJson = referenceOptionsJsonFor(referenceOptions + lookups.referenceOptions),
             referenceLookupsJson = RawString(ObjectMapper().writeValueAsString(lookups.lookups)),
-          ),
+          ).data("nav", UserNav.toEntity(installedAppId, info.appName, entityDef.name, entityListUrl(installedAppId, entityDef.id.value, info.installedVersion))),
         ).build()
       },
     )

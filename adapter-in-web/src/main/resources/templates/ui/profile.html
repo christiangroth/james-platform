@@ -2,18 +2,8 @@
     {#title}{msg:commonAppName()} – {msg:profileHeading()}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#if isAdmin}
-                {#breadcrumb-home homeUrl="/ui/admin/dashboard" homeLabel=admin:adminDashboardTitle() /}
-                {#else}
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                {/if}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-profile">{msg:profileHeading()}</li>
-            </ol>
-        </nav>
+        {#page-head nav=nav title=msg:profileHeading() /}
 
-        <h1 class="mb-4 fs-4 fw-semibold">{msg:profileHeading()}</h1>
 
         {#if successMessage}
         <div class="alert alert-success alert-dismissible mb-4" role="alert" data-testid="success-message">

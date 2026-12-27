@@ -36,6 +36,9 @@ import java.time.Instant
 class NotificationsResource {
 
   @Inject
+  private lateinit var navLabels: NavLabels
+
+  @Inject
   private lateinit var securityIdentity: SecurityIdentity
 
   @Inject
@@ -62,7 +65,7 @@ class NotificationsResource {
     val rows = notifications.listRecent(username).map { it.toRow(language) }
     val types = NotificationType.entries.filter { it.configurable }.map { PushTypeRow(it.name, typeLabel(it), settings.isPushEnabled(it)) }
     val devices = pushSettings.listSubscriptions(username).sortedBy { it.createdAt }.map { PushDeviceRow(it.endpoint, it.deviceLabel, it.language, it.createdAt) }
-    return UiTemplates.notifications(rows, types, devices)
+    return UiTemplates.notifications(rows, types, devices).data("nav", UserNav.toMore(navLabels.ui().uiNavMore()))
   }
 
   @GET
