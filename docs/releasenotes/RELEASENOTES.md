@@ -1,3 +1,13 @@
+# 0.149.0 (2026.12.27)
+
+## New Features
+* Der Entwicklungsbereich ist im neuen Design: Seitenköpfe mit Zurück-Link, Apps, Versionen und Test-Installationen als Listen, Aktionen im Menü.
+* Kürzere Hilfetexte in den Editoren für Entitäten, Eigenschaften, Aggregationen und Reports.
+
+
+
+---
+
 # 0.148.1 (2026.12.27)
 
 ## Bugfixes / Chore
