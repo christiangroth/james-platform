@@ -1,3 +1,13 @@
+# 0.147.0 (2026.12.27)
+
+## New Features
+* Import und Entwicklung sind eigene Menüpunkte (auf dem Handy als Kacheln oben auf „Mehr“).
+* Die Import-Seiten nutzen das neue, leichte Layout in Hell und Dunkel.
+
+
+
+---
+
 # 0.146.0 (2026.12.27)
 
 ## New Features
