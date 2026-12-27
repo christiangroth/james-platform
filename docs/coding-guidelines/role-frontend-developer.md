@@ -302,7 +302,25 @@ columns at `md` and up:
 
 ## Navigation Concept
 
-The platform uses a **breadcrumb trail** to show the user's location within the hierarchy and to enable backward navigation.
+Pages on the user layout (`shell.html`) navigate back with a single **back link** to the parent level instead of a breadcrumb trail. The page head names the
+current location, the back link names its parent (e.g. "< Import", "< Entwicklung", "< app name", "< Entwurf"):
+
+```html
+<a href="/ui/developer/apps/{app.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{app.name}</a>
+<div class="head c-{app.effectiveColor.name}">
+    <div class="t">
+        <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name}</small>
+        <h1>Current page</h1>
+    </div>
+    <!-- optional: primary action as <a class="act">, further actions in a "..." dropdown (<button class="x">) -->
+</div>
+```
+
+Lists use `.group` with `.li` rows, section heads `.sec` (with an optional text action), status labels `.pill`, hints `.banner`. Page-level forms and editors sit
+directly on the page (no enclosing card). The import and developer area follow this; the breadcrumb trail below remains for the pages still on `layout.html`
+(admin and monitoring) and the remaining older user pages.
+
+The **breadcrumb trail** shows the user's location within the hierarchy and enables backward navigation on those pages.
 
 ### Breadcrumb structure
 
