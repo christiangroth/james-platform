@@ -1,3 +1,13 @@
+# 0.154.0 (2026.12.27)
+
+## New Features
+* System status, configuration, logs, MongoDB viewer and documentation now use the light design as well.
+* Every page below the entry level shows a back link to its parent page instead of breadcrumbs; the error page goes back to "Mein Tag" (admins: "Technik").
+
+
+
+---
+
 # 0.153.0 (2026.12.27)
 
 ## New Features
