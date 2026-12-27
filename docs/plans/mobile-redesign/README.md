@@ -1,16 +1,14 @@
 # Mobile-Redesign (iPhone SE first)
 
-Status: Konzept, nicht umgesetzt. Vier klickbare Richtungen für die Alltagsarbeit am Handy: Daten erfassen, Reports und Kennzahlen ansehen.
+Status: Konzept, nicht umgesetzt. Zwei klickbare Richtungen (C und D wurden verworfen) für die Alltagsarbeit am Handy: Daten erfassen, Reports und Kennzahlen ansehen.
 Produktkontext für die Design-Arbeit steht in [PRODUCT.md](../../../PRODUCT.md).
 
 | Datei | Richtung |
 |---|---|
 | [mockups/a-tableiste.html](mockups/a-tableiste.html) | A · Tab-Leiste: feste Leiste unten (Heute, Erfassen, Reports, Mehr), gruppierte Listen |
 | [mockups/b-schnellerfassung.html](mockups/b-schnellerfassung.html) | B · Schnellerfassung: Tagesliste mit offenen Einträgen, Erfassen im Blatt mit Zählern und letztem Wert |
-| [mockups/c-verlauf.html](mockups/c-verlauf.html) | C · Verlauf: Zeitstrahl über alle Apps, Erfassen als Satz aus dem Anzeigetext |
-| [mockups/d-kennzahlen.html](mockups/d-kennzahlen.html) | D · Kennzahlen: Anzeigetafel pro App, Befehlszeile zum Suchen und Erfassen |
 
-Alle Varianten teilen [mockups/shared.js](mockups/shared.js) (erfundene Beispieldaten, Icons, SVG-Diagramme). „Jetzt“ ist fest auf Sonntag, 27.12.2026, 18:20 gesetzt.
+Beide Varianten teilen [mockups/shared.js](mockups/shared.js) (erfundene Beispieldaten, Icons, SVG-Diagramme). „Jetzt“ ist fest auf Sonntag, 27.12.2026, 18:20 gesetzt.
 
 ## Ansehen
 
