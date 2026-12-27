@@ -1,7 +1,8 @@
-{#include layout.html}
+{#include shell.html}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#title}{msg:commonAppName()} – {app.name}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
+    <div class="app-page-container workbench">
         <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
             <ol class="breadcrumb mb-0">
                 {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
@@ -17,7 +18,7 @@
         </div>
         {/if}
 
-        <div class="d-flex align-items-start mb-4 gap-3">
+        <div class="d-flex flex-wrap align-items-start mb-4 gap-3">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
                     <h1 class="fs-4 fw-semibold mb-0" data-testid="app-name">{app.name}</h1>
@@ -29,7 +30,7 @@
                 <p class="app-section-label mb-0" data-testid="app-description">{app.description}</p>
                 {/if}
             </div>
-            <div class="d-flex gap-2 ms-auto mt-1">
+            <div class="d-flex flex-wrap gap-2 ms-auto mt-1">
                 {#if app.status.name == 'ACTIVE'}
                 <button type="button" class="btn btn-app-secondary btn-sm" id="deactivateAppButton"
                         data-bs-toggle="modal" data-bs-target="#deactivateAppModal"

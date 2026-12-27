@@ -150,7 +150,7 @@ User pages include `shell.html`, not `layout.html`. Rules for these pages:
 - Building blocks: `.head` (page title), `.sec` (section label), `.group` + `.li` (list rows), `.cap` (capture row), `.tile`, `.chips`, `.pill`, `.banner`, `.empty`.
 - Forms open in the capture sheet: a link with `data-sheet` (plus `data-sheet-title`/`data-sheet-subtitle`) opens its page with `embed=1` in the sheet;
   `JamesShell.openForm(url, title, subtitle)` does the same from script. Embedded form pages call `JamesShell.saved(message)` / `JamesShell.requestDelete(url, id)`.
-- Import (and other workbench) pages additionally load `workbench.css` in `{#head}`; it holds the wizard, table, filter rule and editor building blocks.
+- Import and developer pages additionally load `workbench.css` in `{#head}`; it holds the wizard, table, filter rule and editor building blocks.
 - A page query costs a database round trip each: load what a page needs in batch queries, never per App or per object.
 
 ## CSS Component Classes

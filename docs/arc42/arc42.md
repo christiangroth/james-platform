@@ -1198,9 +1198,9 @@ Node.js, or build steps are required.
 
 - Templates: Qute (Quarkus SSR)
 - CSS: user pages use the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, icons as inline SVG or CSS masks) and
-  `shell.js` (capture sheet, toasts, and a small stand-in for the Bootstrap modal/collapse/tab/dropdown behaviour the shared page markup relies on); the import pages add `workbench.css`
-  (wizard, tables, filter rules and the other building blocks of the workbench markup); developer, admin and
-  monitoring pages keep `layout.html` with Bootstrap 5 via WebJar. echarts and marked load only on report pages.
+  `shell.js` (capture sheet, toasts, and a small stand-in for the Bootstrap modal/collapse/tab/dropdown behaviour the shared page markup relies on); the import and developer pages add
+  `workbench.css` (wizard, tables, filter rules, editor and the other building blocks of the workbench markup); admin and monitoring pages keep
+  `layout.html` with Bootstrap 5 via WebJar. echarts and marked load only on report pages.
 - Interactivity: Vanilla JS (fetch API)
 - Icons: Bootstrap Icons via WebJar
 - Live Updates: Server-Sent Events via native `EventSource` API
