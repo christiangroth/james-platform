@@ -1,8 +1,7 @@
 {#include shell.html}
     {#title}{msg:commonAppName()} – {ui:uiCustomizeTitle()}{/title}
     {#content}
-    <a href="/ui/user/dashboard" class="back" data-testid="breadcrumb-home-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{ui:uiNavHome()}</a>
-    <div class="head"><div class="t"><h1 data-testid="customize-title">{ui:uiCustomizeTitle()}</h1></div></div>
+    {#page-head nav=nav title=ui:uiCustomizeTitle() titleTestid="customize-title" /}
     <div class="cols">
         <div>
             <h2 class="sec">{ui:uiTodayRegular()}</h2>

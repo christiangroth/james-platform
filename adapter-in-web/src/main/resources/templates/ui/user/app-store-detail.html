@@ -2,13 +2,7 @@
     {#title}{msg:commonAppName()} – {detail.appName}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/user/app-store" class="breadcrumb-link" data-testid="back-link">{user:userAppStoreTitle()}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="app-name">{detail.appName}</li>
-            </ol>
-        </nav>
+        {#page-head nav=nav title=detail.appName titleTestid="app-name" /}
 
         <div id="detail-message" class="d-none mb-4" role="alert"></div>
 

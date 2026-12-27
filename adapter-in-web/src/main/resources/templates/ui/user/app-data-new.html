@@ -2,14 +2,7 @@
     {#title}{msg:commonAppName()} – {info.appName} – {user:userNewEntityTitle(entity.name)}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/user/apps/{info.installedAppId}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{info.appName}</a></li>
-                <li class="breadcrumb-item"><a href="{entityListUrl}" class="breadcrumb-link" data-testid="breadcrumb-entity-link">{entity.name}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-entity">{user:userNewEntityBreadcrumbLabel()}</li>
-            </ol>
-        </nav>
+        {#if !embed}{#page-head nav=nav appColor=info.appColor.name appIcon=info.appIcon.name /}{/if}
 
         {#if !info.appActive}
         <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">

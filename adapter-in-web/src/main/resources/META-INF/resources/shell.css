@@ -49,10 +49,20 @@ main { padding: 0 16px 28px; }
 .head small { display: block; font-size: 14px; color: var(--muted); }
 .head h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
 .head .act { font-size: 15px; font-weight: 600; color: var(--accent); padding: 6px 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 16px; padding: calc(env(safe-area-inset-top) + 10px) 0 0; margin-left: -6px; }
+.back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 16px; min-height: 44px; padding: calc(env(safe-area-inset-top) + 6px) 0 0; margin-left: -6px; }
 .back .i { width: 20px; height: 20px; }
 .back span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .back:has(span) { max-width: calc(100% + 6px); }
+.back + .head { padding-top: 2px; }
+/* page head (tags/page-head.html): context line = levels above the back target, plain text on phones, links from tablet on */
+.ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 14px; color: var(--muted); list-style: none; padding: 0; margin: 0 0 2px; }
+.ctx li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.ctx li + li::before { content: "\00b7"; }
+.ctx a, .ctx span:not(.pill) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx a { color: inherit; pointer-events: none; }
+.ctx .ai { width: 18px; height: 18px; }
+.head h1 .ai { width: 26px; height: 26px; margin-right: 8px; vertical-align: -3px; }
+@media (min-width: 700px) { .ctx a { color: var(--text); pointer-events: auto; } .ctx a:hover { color: var(--accent); } }
 .sec { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .sec a, .sec button { color: var(--accent); font-weight: 600; }
 .muted { color: var(--muted); }

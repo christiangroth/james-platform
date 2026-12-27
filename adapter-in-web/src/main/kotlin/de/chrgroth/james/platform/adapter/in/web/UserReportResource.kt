@@ -49,15 +49,17 @@ class UserReportResource(
       val report = info.installedVersion.reports.find { it.id.value == reportId }
         ?: return@timed Response.seeOther(URI.create("/ui/user/apps/$installedAppId")).build()
       val selections = ApiReportDtoMapper.variableSelections(uriInfo.queryParameters)
+      val nav = UserNav.toApp(installedAppId, info.appName)
       reports.renderReport(userId, installedAppId, reportId, selections).fold(
         ifLeft = { error ->
           val errors = (error as? InvalidReportDefinitionError)?.let { reportTexts.errors(it.errors) }
             ?: return@timed Response.seeOther(URI.create("/ui/user/apps/$installedAppId")).build()
-          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, RawString("null"), RawString("[]"), errors)).build()
+          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, RawString("null"), RawString("[]"), errors).data("nav", nav)).build()
         },
         ifRight = { view ->
           val pinned = personalDashboard.dashboard(userId).pins.filter { it.installedAppId == installedAppId && it.reportId == reportId }.map { it.panelTitle }
-          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, reportTexts.json(ApiReportDtoMapper.view(view)), RawString(PINNED_MAPPER.writeValueAsString(pinned).replace("<", "\\u003c")), emptyList()))
+          val pinnedJson = RawString(PINNED_MAPPER.writeValueAsString(pinned).replace("<", "\\u003c"))
+          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, reportTexts.json(ApiReportDtoMapper.view(view)), pinnedJson, emptyList()).data("nav", nav))
             .build()
         },
       )

@@ -302,58 +302,39 @@ columns at `md` and up:
 
 ## Navigation Concept
 
-Pages on the user layout (`shell.html`) navigate back with a single **back link** to the parent level instead of a breadcrumb trail. The page head names the
-current location, the back link names its parent (e.g. "< Import", "< Entwicklung", "< app name", "< Entwurf"):
+Pages below the entry level (the targets of tab bar, rail and sidebar) show a **page head** instead of a breadcrumb trail: a back link `‹ Parent` to the
+logical parent page, a context line with the levels above that parent, and the title. Render it with the `{#page-head}` tag (`tags/page-head.html`) and build
+its `nav` parameter in the resource with the area's builder in `PageNav.kt` (e.g. `UserNav.toEntity(...)`), passed as `.data("nav", ...)`:
 
 ```html
-<a href="/ui/developer/apps/{app.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{app.name}</a>
-<div class="head c-{app.effectiveColor.name}">
-    <div class="t">
-        <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name}</small>
-        <h1>Current page</h1>
-    </div>
-    <!-- optional: primary action as <a class="act">, further actions in a "..." dropdown (<button class="x">) -->
-</div>
+{#page-head nav=nav title=entity.entityName titleTestid="entity-title" appColor=info.appColor.name actions=true}
+    <a href="..." class="x" data-testid="add-data-button" aria-label="...">...</a>
+{/page-head}
 ```
+
+### Page head rules
+
+- **Back = logical parent**, never `history.back()`: a plain `<a href>` that works without JavaScript, in new tabs and after a reload. Pages with several entry
+  points (e.g. record forms opened from Mein Tag, a report table or the entity list) still go back to their parent in the hierarchy (record → entity list).
+- **Entry-level pages** (Mein Tag, Reports, Mehr, Importe, Entwicklung) have no back link. Pages inside the capture sheet (`embed=1`) render no page head
+  (`{#if !embed}`); the sheet has its own close button.
+- **Context line** (`PageNav.context`): the levels above the back target, separated by "·", at most three members (more: the first, "…", the last two —
+  `PageNav.shorten`). Plain text on phones (no touch targets below 44 px), links from 700 px on. With `appColor`/`appIcon` it carries the App's color and icon.
+- **Title**: the `h1`; it is never repeated as the last member of the context line. Optional actions go right of it (`actions=true`), extra content under it (`below=true`).
+- **Labels**: data names (App, entity) come from the already loaded models, static labels (Mein Tag, Mehr, App-Store) from `NavLabels` in the request's language.
+  The hierarchy lives in the builders, not in the templates; building it must not cost extra database queries.
+- **Test ids**: `back-link`, `page-context`, `page-context-link`, `page-title` (or the page's own title test id via `titleTestid`).
+
+Pages still on `layout.html` and not yet moved to the page head keep the Bootstrap breadcrumb (`{#breadcrumb-home}` + `.breadcrumb-link`) until they are migrated.
 
 Lists use `.group` with `.li` rows, section heads `.sec` (with an optional text action), status labels `.pill`, hints `.banner`. Page-level forms and editors sit
-directly on the page (no enclosing card). The import and developer area follow this; the breadcrumb trail below remains for the pages still on `layout.html`
-(admin and monitoring) and the remaining older user pages.
-
-The **breadcrumb trail** shows the user's location within the hierarchy and enables backward navigation on those pages.
-
-### Breadcrumb structure
-
-Each page with a depth greater than 1 must include a Bootstrap breadcrumb immediately below the navbar at the top of the page content:
-
-```html
-<nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-    <ol class="breadcrumb mb-0">
-        {#breadcrumb-home homeUrl="/ui/<role>/dashboard" homeLabel="<Role> Dashboard" /}
-        <!-- intermediate clickable items: -->
-        <li class="breadcrumb-item"><a href="..." class="breadcrumb-link" data-testid="breadcrumb-...">Label</a></li>
-        <!-- current page (non-clickable): -->
-        <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-...">Current Page</li>
-    </ol>
-</nav>
-```
-
-### Breadcrumb rules
-
-| Element | Class | Note |
-|---|---|---|
-| Home icon (first item) | `{#breadcrumb-home ...}` Qute tag | Always uses the role-specific dashboard as root |
-| Intermediate link | `class="breadcrumb-link"` | Active link styled via `.breadcrumb-link` CSS class |
-| Current page | `class="breadcrumb-item active"` | No `style=` attribute needed; color set by `.breadcrumb-item.active` CSS rule |
-
-**Never** use `style="color:var(--color-action);"` on breadcrumb links – use `.breadcrumb-link` instead.
-**Never** use `style="color:var(--color-text-muted);"` on active breadcrumb items – Bootstrap's `.breadcrumb-item.active` is styled globally.
+directly on the page (no enclosing card).
 
 ### Depth map
 
 | User role | Root | Level 1 | Level 2 | Level 3 | Level 4 |
 |---|---|---|---|---|---|
-| User | `/ui/user/dashboard` | App detail, App Store | App Store detail | – | – |
+| User | `/ui/user/dashboard` (Mein Tag), `/ui/user/more` (Mehr) | App detail, customize Mein Tag; App Store, profile, notifications | entity list, report, color and icon; App Store detail | record new / edit | – |
 | Developer | `/ui/developer/dashboard` | App overview | Version editor | Entity / Report editor / Publish | Add / Edit Property |
 | Admin | `/ui/admin/dashboard` | Users | – | – | – |
 

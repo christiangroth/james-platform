@@ -60,6 +60,9 @@ data class ApiTokenAppOption(
 class ProfileResource {
 
   @Inject
+  private lateinit var navLabels: NavLabels
+
+  @Inject
   private lateinit var securityIdentity: SecurityIdentity
 
   @Inject
@@ -200,7 +203,7 @@ class ProfileResource {
     val username = securityIdentity.principal.name
     return userProfileService.getProfile(username).fold(
       ifLeft = {
-        UiTemplates.profile(username, null, null, successMsg, errorMsg, emptyList(), emptyList(), emptyList(), null)
+        UiTemplates.profile(username, null, null, successMsg, errorMsg, emptyList(), emptyList(), emptyList(), null).data("nav", UserNav.toMore(navLabels.ui().uiNavMore()))
       },
       ifRight = { user ->
         val appOptions = appOptions(user)
@@ -214,7 +217,7 @@ class ProfileResource {
           apiTokenScopes = ApiTokenScope.entries.filter { it.requiredRole in user.roles }.map { ApiTokenScopeOption(it.name, scopeLabel(it), scopeDescription(it)) },
           apiTokenApps = appOptions,
           createdApiToken = createdToken,
-        )
+        ).data("nav", UserNav.toMore(navLabels.ui().uiNavMore()))
       },
     )
   }

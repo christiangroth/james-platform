@@ -28,6 +28,12 @@ interface UiMessages {
   @Message
   fun uiNavApps(): String
 
+  @Message
+  fun uiNavBack(target: String): String
+
+  @Message
+  fun uiNavContext(): String
+
   // capture picker, capture sheet and toasts
 
   @Message

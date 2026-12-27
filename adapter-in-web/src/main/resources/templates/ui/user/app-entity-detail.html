@@ -2,13 +2,15 @@
     {#title}{msg:commonAppName()} – {info.appName} – {entity.entityName}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/user/apps/{info.installedAppId}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{info.appName}</a></li>
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-entity">{entity.entityName}</li>
-            </ol>
-        </nav>
+        {#page-head nav=nav title=entity.entityName titleTestid="entity-title" appColor=info.appColor.name actions=true}
+            <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={entity.entityId}" data-sheet data-sheet-title="{entity.entityName}" data-sheet-subtitle="{info.appName}"
+               class="x"
+               data-testid="add-data-button"
+               title="{msg:commonAdd()}"
+               aria-label="{user:userAddMoreDataAriaLabel()}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </a>
+        {/page-head}
 
         {#if !info.appActive}
         <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">
@@ -16,17 +18,6 @@
             <span>{user:userAppDeactivatedBanner()}</span>
         </div>
         {/if}
-
-        <div class="d-flex align-items-center mb-4 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="entity-title">{entity.entityName}</h1>
-            <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={entity.entityId}" data-sheet data-sheet-title="{entity.entityName}" data-sheet-subtitle="{info.appName}"
-               class="btn btn-app-secondary btn-sm ms-auto"
-               data-testid="add-data-button"
-               title="{msg:commonAdd()}"
-               aria-label="{user:userAddMoreDataAriaLabel()}">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            </a>
-        </div>
 
         {#if !aggregations.isEmpty}
         <div class="card app-card p-4 mb-4" data-testid="aggregation-panel">
