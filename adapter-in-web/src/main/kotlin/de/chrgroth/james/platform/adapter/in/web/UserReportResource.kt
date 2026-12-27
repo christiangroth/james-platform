@@ -50,10 +50,10 @@ class UserReportResource(
         ifLeft = { error ->
           val errors = (error as? InvalidReportDefinitionError)?.let { reportTexts.errors(it.errors) }
             ?: return@timed Response.seeOther(URI.create("/ui/user/apps/$installedAppId")).build()
-          Response.ok(UserTemplates.`app-report`(info, report.name, RawString("null"), errors)).build()
+          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, RawString("null"), errors)).build()
         },
         ifRight = { view ->
-          Response.ok(UserTemplates.`app-report`(info, report.name, reportTexts.json(ApiReportDtoMapper.view(view)), emptyList())).build()
+          Response.ok(UserTemplates.`app-report`(info, reportId, report.name, reportTexts.json(ApiReportDtoMapper.view(view)), emptyList())).build()
         },
       )
     }

@@ -1,0 +1,27 @@
+{#include shell.html}
+    {#title}{msg:commonAppName()} – {ui:uiNavReports()}{/title}
+    {#content}
+    <div class="head">
+        <div class="t"><h1 data-testid="reports-title">{ui:uiNavReports()}</h1></div>
+    </div>
+    {#if apps.isEmpty}
+    <div class="empty" data-testid="reports-empty"><b>{ui:uiReportsEmpty()}</b></div>
+    {#else}
+    <div class="cols">
+        {#for info in apps}
+        <section class="c-{info.appColor.name}" data-testid="reports-app">
+            <h2 class="sec"><a href="/ui/user/apps/{info.installedAppId}" class="d-flex align-items-center gap-2" style="color:var(--text)"><i class="dot" aria-hidden="true"></i>{info.appName}</a></h2>
+            <div class="group">
+                {#for rep in info.installedVersion.sortedReports}
+                <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}" class="li" data-testid="reports-report-link">
+                    <div class="t"><b>{rep.name}</b></div>
+                    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                </a>
+                {/for}
+            </div>
+        </section>
+        {/for}
+    </div>
+    {/if}
+    {/content}
+{/include}

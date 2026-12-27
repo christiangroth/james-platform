@@ -46,7 +46,7 @@
                 {/if}
                 <button type="button" class="btn btn-app-secondary btn-sm {#if app.status.name != 'ACTIVE'}app-editor-disabled{/if}" id="editAppButton"
                         data-bs-toggle="modal" data-bs-target="#editAppModal"
-                        data-app-name="{app.name}" data-app-description="{app.description}"
+                        data-app-name="{app.name}" data-app-description="{app.description}" data-app-color="{app.effectiveColor.name}"
                         title="{#if app.status.name != 'ACTIVE'}{developer:developerAppInactiveEditingNotice()}{#else}{msg:commonEdit()}{/if}"
                         aria-label="{developer:developerEditAppAriaLabel()}"
                         aria-disabled="{#if app.status.name != 'ACTIVE'}true{#else}false{/if}"
@@ -221,6 +221,14 @@
                             <label for="editAppDescription" class="form-label">{developer:developerDescriptionLabel()}</label>
                             <textarea class="form-control app-form-control" id="editAppDescription" name="description" rows="3" autocomplete="off" data-testid="edit-app-description-input"></textarea>
                         </div>
+                        <div class="mb-3">
+                            <label for="editAppColor" class="form-label">{ui:uiAppColorLabel()}</label>
+                            <select class="form-select app-form-control" id="editAppColor" name="color" data-testid="edit-app-color-select">
+                                {#for color in appColors}
+                                <option value="{color.name}">{#app-color-name color=color /}</option>
+                                {/for}
+                            </select>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-app-secondary" data-bs-dismiss="modal">{msg:commonCancel()}</button>
@@ -301,6 +309,7 @@
                     var btn = event.relatedTarget;
                     document.getElementById('editAppName').value = btn ? btn.getAttribute('data-app-name') || '' : '';
                     document.getElementById('editAppDescription').value = btn ? btn.getAttribute('data-app-description') || '' : '';
+                    document.getElementById('editAppColor').value = btn ? btn.getAttribute('data-app-color') || '' : '';
                 });
                 editAppModalEl.addEventListener('hidden.bs.modal', function () {
                     document.getElementById('editAppForm').reset();

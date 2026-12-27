@@ -78,7 +78,7 @@ class LanguageSwitchMonitoringTests {
   fun `language toggle button is enabled for users with monitoring permission`() {
     given()
       .`when`()
-      .get("/ui/user/dashboard")
+      .get("/ui/user/more")
       .then()
       .statusCode(200)
       .body(containsString("""data-testid="language-toggle-button""""))
@@ -91,12 +91,12 @@ class LanguageSwitchMonitoringTests {
 class LanguageSwitchUserTests {
 
   @Test
-  fun `language toggle button is disabled for users without monitoring permission`() {
+  fun `language toggle button is not shown for users without monitoring permission`() {
     given()
       .`when`()
-      .get("/ui/user/dashboard")
+      .get("/ui/user/more")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="language-toggle-button" title="Sprache wechseln" aria-label="Sprache wechseln" disabled>"""))
+      .body(not(containsString("""data-testid="language-toggle-button"""")))
   }
 }

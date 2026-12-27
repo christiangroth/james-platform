@@ -138,6 +138,20 @@ mechanism therefore differs from the client-only theme toggle:
   do not hand-author or commit an `*_xx.properties` file.
 - Registered as a supported locale via `quarkus.locales=de,xx` (both `adapter-in-web` and `application-quarkus` `application.properties`).
 
+## User Layout (shell.html)
+
+User pages include `shell.html`, not `layout.html`. Rules for these pages:
+
+- No Bootstrap, no icon font, no marked: system font, icons as inline SVG (`<svg class="i"><use href="#i-plus"/></svg>`, symbols in `shell.html`) or as
+  `<i class="bi bi-...">` (rendered as CSS masks by `shell.css`). echarts and marked only on report pages.
+- No explanatory hint texts; every text comes from a message bundle (new texts of the layout in `ui_de.properties` / `UiMessages`).
+- Every element works in light and dark mode: use the variables of `shell.css` (`--bg`, `--surface`, `--line`, `--text`, `--muted`, `--accent`, ...), never fixed colors.
+  App accents use the class `c-<AppColor>` which sets `--app`.
+- Building blocks: `.head` (page title), `.sec` (section label), `.group` + `.li` (list rows), `.cap` (capture row), `.tile`, `.chips`, `.pill`, `.banner`, `.empty`.
+- Forms open in the capture sheet: a link with `data-sheet` (plus `data-sheet-title`/`data-sheet-subtitle`) opens its page with `embed=1` in the sheet;
+  `JamesShell.openForm(url, title, subtitle)` does the same from script. Embedded form pages call `JamesShell.saved(message)` / `JamesShell.requestDelete(url, id)`.
+- A page query costs a database round trip each: load what a page needs in batch queries, never per App or per object.
+
 ## CSS Component Classes
 
 All app-specific CSS classes are defined in the `<style>` block in `layout.html`. Use these instead of inline styles or Bootstrap utility-class combinations.

@@ -132,8 +132,9 @@ class NotificationsPageTests {
   }
 
   @Test
-  fun `navbar shows the notifications bell`() {
-    given().`when`().get("/ui/profile").then().statusCode(200).body(containsString("""data-testid="notifications-link""""))
+  fun `navigation shows the unread badge and the more page links to the notifications`() {
+    given().`when`().get("/ui/profile").then().statusCode(200).body(containsString("""data-testid="notifications-badge""""))
+    given().`when`().get("/ui/user/more").then().statusCode(200).body(containsString("""data-testid="notifications-link""""))
   }
 
   companion object {

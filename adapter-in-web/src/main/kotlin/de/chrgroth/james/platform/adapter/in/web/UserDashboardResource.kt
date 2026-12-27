@@ -1,7 +1,5 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
-import de.chrgroth.james.platform.domain.model.app.AppVersion
-import de.chrgroth.james.platform.domain.model.app.InstallationUpdateState
 import de.chrgroth.james.platform.domain.port.`in`.app.UserAppStorePort
 import de.chrgroth.james.platform.domain.port.out.user.UserRepositoryPort
 import io.quarkus.security.Authenticated
@@ -13,22 +11,6 @@ import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.Produces
 import jakarta.ws.rs.core.MediaType
-
-data class DashboardInstalledApp(
-  val installedAppId: String,
-  val appName: String,
-  val appActive: Boolean,
-  val installedVersion: AppVersion,
-  val latestVersion: AppVersion,
-) {
-  private val updateState: InstallationUpdateState get() = InstallationUpdateState.of(installedVersion.versionNumber, latestVersion.versionNumber)
-
-  /** See [de.chrgroth.james.platform.domain.port.`in`.app.InstalledAppInfo.autoUpdatePending]. */
-  val autoUpdatePending: Boolean get() = updateState == InstallationUpdateState.AUTO_UPDATE_PENDING
-
-  /** See [de.chrgroth.james.platform.domain.port.`in`.app.InstalledAppInfo.manualUpdateRequired]. */
-  val manualUpdateRequired: Boolean get() = updateState == InstallationUpdateState.MANUAL_UPDATE_REQUIRED
-}
 
 @Path("/ui")
 @ApplicationScoped
@@ -55,17 +37,7 @@ class UserDashboardResource {
   fun userDashboard(): Any = httpResponseMetrics.timed("page.dashboard.user") {
     val userId = securityIdentity.principal.name
     val installedApps = userAppStore.getInstalledApps(userId)
-    // Tiles show the app and its reports only - no entity object counts, so no app data is loaded for the dashboard.
-    val dashboardApps = installedApps.map { info ->
-      DashboardInstalledApp(
-        installedAppId = info.installedAppId,
-        appName = info.appName,
-        appActive = info.appActive,
-        installedVersion = info.installedVersion,
-        latestVersion = info.latestVersion,
-      )
-    }
-    UserTemplates.dashboard(userId, dashboardApps)
+    UserTemplates.dashboard(userId, installedApps)
   }
 
   @GET

@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.domain.model.app.AppColor
 import arrow.core.Either
 import de.chrgroth.james.platform.domain.error.DomainError
 import de.chrgroth.james.platform.domain.model.app.App
@@ -122,7 +123,7 @@ class ApiDeveloperResource(
   @RolesAllowed(ApiTokenRoles.DEVELOPER_WRITE)
   fun updateApp(@PathParam("appId") appId: String, request: ApiAppRequest?): Response = httpResponseMetrics.timed("api.developer.app-update") {
     owned(appId) {
-      appManagement.updateApp(appId, request?.name?.trim().orEmpty(), request?.description, apiRequest.userId()).fold(
+      appManagement.updateApp(appId, request?.name?.trim().orEmpty(), request?.description, apiRequest.userId(), AppColor.fromName(request?.color)).fold(
         ifLeft = { ApiResponses.domainError(it) },
         ifRight = { ApiResponses.ok(ApiDtoMapper.app(it)) },
       )

@@ -1,4 +1,4 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {info.appName} – {entity.entityName}{/title}
     {#content}
     <div class="app-page-container py-4 px-3 px-md-4">
@@ -19,7 +19,7 @@
 
         <div class="d-flex align-items-center mb-4 gap-2">
             <h1 class="fs-4 fw-semibold mb-0" data-testid="entity-title">{entity.entityName}</h1>
-            <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={entity.entityId}"
+            <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={entity.entityId}" data-sheet data-sheet-title="{entity.entityName}" data-sheet-subtitle="{info.appName}"
                class="btn btn-app-secondary btn-sm ms-auto"
                data-testid="add-data-button"
                title="{msg:commonAdd()}"
@@ -93,7 +93,7 @@
                 <table class="table table-sm mb-0 app-table" data-testid="app-data-table" data-entity-id="{entity.entityId}">
                     <tbody>
                         {#for item in entity.rows}
-                        <tr data-testid="app-data-row" class="app-clickable-row" data-href="/ui/user/apps/{info.installedAppId}/data/{item.id}">
+                        <tr data-testid="app-data-row" class="app-clickable-row" data-object-id="{item.id}" data-href="/ui/user/apps/{info.installedAppId}/data/{item.id}">
                             <td data-testid="app-data-index">{item_count}</td>
                             <td class="text-truncate" style="max-width:400px;" title="{item.displayText}" data-testid="app-data-display-text">{item.displayText}</td>
                         </tr>
@@ -115,9 +115,8 @@
 
             // Clickable rows
             document.querySelectorAll('.app-clickable-row').forEach(function (row) {
-                row.style.cursor = 'pointer';
                 row.addEventListener('click', function () {
-                    window.location.href = this.dataset.href;
+                    JamesShell.openForm(this.dataset.href, '{entity.entityName}', '{info.appName}');
                 });
             });
 

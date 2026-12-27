@@ -31,7 +31,7 @@ dependencies {
 }
 
 // Bundle qualifiers to pseudo-localize, matching the `messages/<qualifier>_de.properties` files (see AppMessages, DeveloperMessages, UserMessages, AdminMessages, MonitoringMessages).
-val pseudoLocaleBundleQualifiers = listOf("msg", "developer", "user", "admin", "monitoring")
+val pseudoLocaleBundleQualifiers = listOf("msg", "developer", "user", "admin", "monitoring", "ui")
 val pseudoLocaleOutputDir = layout.buildDirectory.dir("generated/resources/pseudoLocale")
 
 sourceSets {

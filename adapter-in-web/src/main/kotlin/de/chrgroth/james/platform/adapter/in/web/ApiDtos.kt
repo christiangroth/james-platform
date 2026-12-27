@@ -43,6 +43,7 @@ data class ApiAppDto(
   val status: String,
   val createdAt: Instant,
   val updatedAt: Instant,
+  val color: String,
 )
 
 data class ApiVersionSummaryDto(
@@ -230,7 +231,7 @@ object ApiDtoMapper {
   fun tokenInfo(username: String, tokenId: String, scopes: Set<ApiTokenScope>, appIds: Set<String>) =
     ApiTokenInfoDto(username, tokenId, scopes.map { it.name }.sorted(), appIds.sorted())
 
-  fun app(app: App) = ApiAppDto(app.id.value, app.name.value, app.description, app.status.name, app.createdAt, app.updatedAt)
+  fun app(app: App) = ApiAppDto(app.id.value, app.name.value, app.description, app.status.name, app.createdAt, app.updatedAt, app.effectiveColor.name)
 
   fun versionSummary(version: AppVersion) =
     ApiVersionSummaryDto(version.id.value, version.versionNumber?.value, version.status.name, version.releaseNotes, version.createdAt)

@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.app
 
+import de.chrgroth.james.platform.domain.port.`in`.app.NavigationApp
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
@@ -30,8 +31,10 @@ import de.chrgroth.james.platform.domain.port.out.readmodel.AggregationRepositor
 import de.chrgroth.james.platform.domain.port.out.user.UserRepositoryPort
 import jakarta.enterprise.context.ApplicationScoped
 import mu.KLogging
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 @ApplicationScoped
 @Suppress("Unused")
@@ -102,6 +105,25 @@ class UserAppStoreService(
     ).right()
   }
 
+  // The navigation of every page lists the installed Apps; cached per user so a page view costs no extra database round trips.
+  private val navigationCache = ConcurrentHashMap<String, Pair<Instant, List<NavigationApp>>>()
+
+  override fun getNavigationApps(userId: String): List<NavigationApp> {
+    val now = Instant.now()
+    navigationCache[userId]?.let { (loadedAt, apps) -> if (loadedAt.plus(NAVIGATION_CACHE_TTL).isAfter(now)) return apps }
+    val installed = installedAppRepository.findAllByUserId(userId).filter { !it.isTest }
+    val appsById = if (installed.isEmpty()) emptyMap() else appRepository.findAllByIds(installed.map { it.appId }.distinct()).associateBy { it.id }
+    val apps = installed.mapNotNull { installedApp ->
+      appsById[installedApp.appId]?.let { app -> NavigationApp(installedApp.id.value, app.name.value, app.effectiveColor) }
+    }.sortedBy { it.name.lowercase() }
+    navigationCache[userId] = now to apps
+    return apps
+  }
+
+  private fun invalidateNavigation(userId: String) {
+    navigationCache.remove(userId)
+  }
+
   override fun getInstalledApps(userId: String): List<InstalledAppInfo> {
     // Test installations are excluded from this normal User-facing listing.
     val installed = installedAppRepository.findAllByUserId(userId).filter { !it.isTest }
@@ -131,6 +153,7 @@ class UserAppStoreService(
         appActive = app.status == AppStatus.ACTIVE,
         installedVersion = installedVersion,
         latestVersion = latestVersion,
+        appColor = app.effectiveColor,
       )
     }.sortedBy { it.appName }
   }
@@ -157,6 +180,7 @@ class UserAppStoreService(
       appActive = app.status == AppStatus.ACTIVE,
       installedVersion = installedVersion,
       latestVersion = latestVersion,
+      appColor = app.effectiveColor,
     ).right()
   }
 
@@ -182,6 +206,7 @@ class UserAppStoreService(
     )
     installedAppRepository.save(installedApp)
     appConfiguration.ensureConfiguration(installedApp.id)
+    invalidateNavigation(userId)
     logger.info { "App installed: appId=$appId for user=$userId (version ${latestVersion.versionNumber!!.value})" }
     return installedApp.right()
   }
@@ -237,6 +262,7 @@ class UserAppStoreService(
     appDataRepository.deleteAllByInstalledAppId(existing.id)
     aggregationRepository.deleteAllByInstalledAppId(existing.id)
     installedAppRepository.delete(existing.id)
+    invalidateNavigation(event.userId)
     logger.info { "App uninstalled: installedAppId=${event.installedAppId} for user=${event.userId}" }
     return Unit.right()
   }
@@ -255,5 +281,7 @@ class UserAppStoreService(
     }
   }
 
-  companion object : KLogging()
+  companion object : KLogging() {
+    private val NAVIGATION_CACHE_TTL: Duration = Duration.ofMinutes(5)
+  }
 }

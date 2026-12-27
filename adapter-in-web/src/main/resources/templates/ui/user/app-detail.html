@@ -1,124 +1,81 @@
-{#include layout.html}
+{#include shell.html}
     {#title}{msg:commonAppName()} – {info.appName}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="app-name">{info.appName}</li>
-            </ol>
-        </nav>
-
-        {#if !info.appActive}
-        <div class="alert app-readonly-banner mb-4 py-2 px-3 d-flex align-items-center gap-2" role="alert" data-testid="app-deactivated-banner">
-            <i class="bi bi-info-circle" aria-hidden="true"></i>
-            <span>{user:userAppDeactivatedBanner()}</span>
+    <a href="/ui/user/dashboard" class="back" data-testid="breadcrumb-home-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{ui:uiNavHome()}</a>
+    <div class="head c-{info.appColor.name}">
+        <div class="t">
+            <h1 class="d-flex align-items-center gap-2" data-testid="app-title"><i class="dot" aria-hidden="true"></i><span data-testid="app-name">{info.appName}</span></h1>
         </div>
-        {/if}
-
-        <div class="d-flex align-items-center mb-4 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="app-title">{info.appName}</h1>
-            {#if info.installedApp.test}
-            <span class="badge app-badge-muted" data-testid="test-installation-badge">{user:userTestInstallationBadge()}</span>
-            {/if}
-            {#if info.autoUpdatePending}
-            <span class="badge app-badge-muted" data-testid="update-pending-hint">
-                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> {userAppUpdate:userAppUpdatePendingHint(info.latestVersion.versionNumber)}
-            </span>
-            {/if}
-            {#if info.installedVersion.configurationEntity != null}
-            <a href="/ui/user/apps/{info.installedAppId}/settings" class="btn btn-app-secondary btn-sm ms-auto" data-testid="settings-button" title="{appConfig:appConfigSettingsButtonLabel()}" aria-label="{appConfig:appConfigSettingsButtonLabel()}">
-                <i class="bi bi-gear" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline ms-1">{appConfig:appConfigSettingsButtonLabel()}</span>
-            </a>
-            {/if}
-            {#if isDataImport}
-            <a href="/ui/user/imports" class="btn btn-app-secondary btn-sm {#if info.installedVersion.configurationEntity == null}ms-auto{#else}ms-1{/if}" data-testid="import-button" title="{user:userImportButtonLabel()}" aria-label="{user:userImportButtonLabel()}">
-                <i class="bi bi-cloud-upload" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline ms-1">{user:userImportButtonLabel()}</span>
-            </a>
-            {/if}
-            {#btn-icon-delete testId="delete-installed-app-button" title=msg:commonDelete() extraClass="{#if isDataImport || info.installedVersion.configurationEntity != null}ms-1{#else}ms-auto{/if}" bsTarget="#deleteInstalledAppModal" action="" entityId="" propertyId="" reportId="" username="" /}
+        <div class="dropdown">
+            <button type="button" class="x" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{ui:uiAppMore()}" title="{ui:uiAppMore()}" data-testid="app-actions-button"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
+            <ul class="dropdown-menu">
+                {#if info.installedVersion.configurationEntity != null}
+                <li><a href="/ui/user/apps/{info.installedAppId}/settings" class="dropdown-item" data-testid="settings-button">{appConfig:appConfigSettingsButtonLabel()}</a></li>
+                {/if}
+                {#if isDataImport}
+                <li><a href="/ui/user/imports" class="dropdown-item" data-testid="import-button">{user:userImportButtonLabel()}</a></li>
+                {/if}
+                <li><button type="button" class="dropdown-item" style="color:var(--bad)" data-bs-toggle="modal" data-bs-target="#deleteInstalledAppModal" data-testid="delete-installed-app-button">{msg:commonDelete()}</button></li>
+            </ul>
         </div>
-
-        <div id="app-detail-message" class="d-none mb-4" role="alert"></div>
-
-        {#if !info.installedVersion.reports.isEmpty}
-        <div class="card app-card p-4 mb-4" data-testid="app-reports">
-            <div class="row g-3">
-                {#for rep in info.installedVersion.sortedReports}
-                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                    <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}" class="text-decoration-none" data-testid="report-tile" aria-label="{report:reportOpenAriaLabel(rep.name)}">
-                        <div class="card app-card p-3 h-100 d-flex flex-row align-items-center gap-2" style="cursor:pointer;">
-                            <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
-                            <span class="fw-semibold" data-testid="report-tile-name">{rep.name}</span>
-                        </div>
-                    </a>
-                </div>
-                {/for}
-            </div>
-        </div>
-        {/if}
-
-        <div class="card app-card p-4">
-            {#if entityTabs.isEmpty}
-            <p class="mb-0 app-section-label" data-testid="no-data-message">{user:userNoEntitiesDefinedMessage()}</p>
-            {#else if entityTabs.size == 1}
-            {! Single entity: no tabs, table shown directly !}
-            {#let tab=entityTabs.get(0)}
-            <div class="d-flex align-items-center mb-3 gap-2">
-                <h2 class="fs-6 fw-semibold mb-0" data-testid="entity-heading">{tab.entityName}</h2>
-                <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={tab.entityId}"
-                   class="btn btn-app-secondary btn-sm ms-auto"
-                   data-testid="add-data-button"
-                   title="{msg:commonAdd()}"
-                   aria-label="{user:userAddMoreDataAriaLabel()}">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                </a>
-            </div>
-            {#if tab.rows.isEmpty}
-            <p class="mb-0 app-section-label" data-testid="no-data-message">{user:userNoDataYetMessage()}</p>
-            {#else}
-            <div class="table-responsive">
-                <table class="table table-sm mb-0 app-table" data-testid="app-data-table" data-entity-id="{tab.entityId}">
-                    <tbody>
-                        {#for item in tab.rows}
-                        <tr data-testid="app-data-row" class="app-clickable-row" data-href="/ui/user/apps/{info.installedAppId}/data/{item.id}">
-                            <td data-testid="app-data-index">{item_count}</td>
-                            <td class="text-truncate" style="max-width:400px;" title="{item.displayText}" data-testid="app-data-display-text">{item.displayText}</td>
-                        </tr>
-                        {/for}
-                    </tbody>
-                </table>
-            </div>
-            {/if}
-            {/let}
-            {#else}
-            {! Multiple entities: tile overview (consistent with dashboard app tiles) !}
-            <div class="row g-3" data-testid="entity-tiles">
-                {#for tab in entityTabs}
-                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                    {! The whole tile opens the entity (stretched link); the plus button sits above it, so no links are nested !}
-                    <div class="card app-card p-3 h-100 d-flex flex-column position-relative" data-testid="entity-tile-card">
-                        <a href="/ui/user/apps/{info.installedAppId}/entities/{tab.entityId}" class="text-decoration-none stretched-link" data-testid="entity-tile" aria-label="{user:userOpenEntityAriaLabel(tab.entityName)}">
-                            <span class="d-block fw-semibold fs-6 mb-1 pe-5 app-tile-title" data-testid="entity-tile-name">{tab.entityName}</span>
-                        </a>
-                        <div class="app-section-label" data-testid="entity-tile-count">{user:userEntityDataCountLabel(tab.rows.size)}</div>
-                        <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={tab.entityId}&returnUrl=/ui/user/apps/{info.installedAppId}"
-                           class="btn btn-app-secondary btn-sm app-tile-link position-absolute top-0 end-0 m-2"
-                           data-testid="entity-tile-add-button"
-                           title="{msg:commonAdd()}"
-                           aria-label="{user:userAddMoreDataAriaLabel()}">
-                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                        </a>
-                    </div>
-                </div>
-                {/for}
-            </div>
-            {/if}
-        </div>
-
     </div>
+    {#if info.installedApp.test || info.autoUpdatePending}
+    <div class="d-flex gap-2 flex-wrap mt-1">
+        {#if info.installedApp.test}<span class="pill" data-testid="test-installation-badge">{user:userTestInstallationBadge()}</span>{/if}
+        {#if info.autoUpdatePending}<span class="pill" data-testid="update-pending-hint">{userAppUpdate:userAppUpdatePendingHint(info.latestVersion.versionNumber)}</span>{/if}
+    </div>
+    {/if}
+    {#if !info.appActive}
+    <div class="banner warn" role="alert" data-testid="app-deactivated-banner">{user:userAppDeactivatedBanner()}</div>
+    {/if}
+
+    {#if !info.installedVersion.reports.isEmpty}
+    <div class="chips" data-testid="app-reports">
+        {#for rep in info.installedVersion.sortedReports}
+        <a href="/ui/user/apps/{info.installedAppId}/reports/{rep.id}" data-testid="report-tile" aria-label="{report:reportOpenAriaLabel(rep.name)}"><svg class="i" aria-hidden="true" style="width:16px;height:16px"><use href="#i-chart"/></svg><span data-testid="report-tile-name">{rep.name}</span></a>
+        {/for}
+    </div>
+    {/if}
+
+    {#if entityTabs.isEmpty}
+    <p class="empty muted" data-testid="no-data-message">{user:userNoEntitiesDefinedMessage()}</p>
+    {#else}
+    <h2 class="sec">{ui:uiAppCapture()}</h2>
+    <div data-testid="{#if entityTabs.size > 1}entity-tiles{#else}entity-capture{/if}">
+        {#for tab in entityTabs}
+        <div class="cap" data-testid="entity-tile-card">
+            <a href="/ui/user/apps/{info.installedAppId}/entities/{tab.entityId}" class="t" data-testid="entity-tile" aria-label="{user:userOpenEntityAriaLabel(tab.entityName)}">
+                <b data-testid="entity-tile-name">{tab.entityName}</b>
+                <span data-testid="entity-tile-count">{user:userEntityDataCountLabel(tab.rows.size)}</span>
+            </a>
+            <a href="/ui/user/apps/{info.installedAppId}/data/new?entityId={tab.entityId}&returnUrl=/ui/user/apps/{info.installedAppId}" class="go" data-sheet
+               data-sheet-title="{tab.entityName}" data-sheet-subtitle="{info.appName}" data-testid="entity-tile-add-button" aria-label="{ui:uiCaptureEntity(tab.entityName)}">
+                <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>
+            </a>
+        </div>
+        {/for}
+    </div>
+    {#if entityTabs.size == 1}
+    {#let tab=entityTabs.get(0)}
+    <h2 class="sec" data-testid="entity-heading">{ui:uiAppEntries()}</h2>
+    {#if tab.rows.isEmpty}
+    <p class="muted" data-testid="no-data-message">{user:userNoDataYetMessage()}</p>
+    {#else}
+    <div class="group">
+        <table class="table mb-0 app-table" data-testid="app-data-table" data-entity-id="{tab.entityId}">
+            <tbody>
+                {#for item in tab.rows}
+                <tr data-testid="app-data-row" class="app-clickable-row" data-object-id="{item.id}" data-href="/ui/user/apps/{info.installedAppId}/data/{item.id}" data-sheet-title="{tab.entityName}">
+                    <td class="text-truncate" style="max-width:400px;" title="{item.displayText}" data-testid="app-data-display-text">{item.displayText}</td>
+                </tr>
+                {/for}
+            </tbody>
+        </table>
+    </div>
+    {/if}
+    {/let}
+    {/if}
+    {/if}
 
     <!-- Delete Installed App Modal -->
     <div class="modal fade" id="deleteInstalledAppModal" tabindex="-1" aria-labelledby="deleteInstalledAppModalLabel" aria-hidden="true">
@@ -149,19 +106,8 @@
             var networkErrorMessage = '{msg:commonNetworkError()}';
             var installedAppId = '{info.installedAppId}';
 
-            var messagePanel = document.getElementById('app-detail-message');
-            var messageTimer = null;
-
             function showMessage(ok, message) {
-                if (messageTimer) { clearTimeout(messageTimer); }
-                messagePanel.className = 'alert alert-dismissible mb-4 ' + (ok ? 'alert-success' : 'alert-danger');
-                messagePanel.setAttribute('data-testid', ok ? 'success-message' : 'error-message');
-                messagePanel.innerHTML = message
-                    + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{msg:commonClose()}"></button>';
-                messageTimer = setTimeout(function () {
-                    messagePanel.className = 'd-none mb-4';
-                    messagePanel.removeAttribute('data-testid');
-                }, 5000);
+                JamesShell.toast(message, { error: !ok });
             }
 
             // Delete installed app confirmation
@@ -212,9 +158,8 @@
 
             // Clickable rows
             document.querySelectorAll('.app-clickable-row').forEach(function (row) {
-                row.style.cursor = 'pointer';
                 row.addEventListener('click', function () {
-                    window.location.href = this.dataset.href;
+                    JamesShell.openForm(this.dataset.href, this.dataset.sheetTitle, '{info.appName}');
                 });
             });
 
