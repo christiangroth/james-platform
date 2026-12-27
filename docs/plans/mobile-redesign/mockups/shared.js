@@ -227,15 +227,15 @@
   // Bars with optional goal line and moving average line. Colors come from CSS classes.
   function bars(c, opts) {
     opts = opts || {};
-    var w = 320, h = opts.h || 150, padL = 32, padB = 18, padT = 8, vals = c.values;
-    var cw = (w - padL) / vals.length, bw = Math.min(28, Math.max(6, cw - 8));
+    var w = Math.max(280, Math.round(opts.w || 320)), h = opts.h || 150, padL = 32, padB = 18, padT = 8, vals = c.values;
+    var cw = (w - padL) / vals.length, bw = Math.min(40, Math.max(6, cw - 8));
     var y = function (v) { return padT + (h - padT - padB) * (1 - v / c.max); };
     var s = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + c.title + (c.goalLabel ? ', ' + c.goalLabel : '') + '">';
     c.ticks.forEach(function (g) {
       s += '<line x1="' + padL + '" x2="' + w + '" y1="' + y(g) + '" y2="' + y(g) + '" class="c-grid"/>';
       s += '<text x="' + (padL - 6) + '" y="' + (y(g) + 3.5) + '" text-anchor="end" class="c-axis">' + c.tick(g) + '</text>';
     });
-    var every = vals.length > 6 ? 3 : 1;
+    var every = cw < 34 ? 3 : 1;
     vals.forEach(function (v, i) {
       var x = padL + i * cw + (cw - bw) / 2, last = i === vals.length - 1;
       s += '<rect x="' + x + '" y="' + y(v) + '" width="' + bw + '" height="' + (y(0) - y(v)) + '" rx="2" class="' + (last ? 'c-bar c-bar-now' : 'c-bar') + '"><title>' + c.labels[i] + ': ' + c.tip(v) + '</title></rect>';
@@ -261,10 +261,26 @@
     return s + '</svg>';
   }
 
+  // Charts render with the real container width, so text stays at its pixel size on phones, tablets and desktops.
+  // Markup: <div data-chart="<report key>" data-h="150"></div>; re-rendered on resize.
+  function mountCharts(root) {
+    (root || document).querySelectorAll('[data-chart]').forEach(function (el) {
+      var w = el.clientWidth || 320;
+      if (el._w === w && el.firstChild) return;
+      el._w = w;
+      el.innerHTML = bars(reports[el.dataset.chart].chart, { w: w, h: +(el.dataset.h || 150), line: el.dataset.line !== 'off' });
+    });
+  }
+  var resizeFrame;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(function () { mountCharts(document); });
+  });
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   window.J = {
     apps: apps, app: function (id) { return byId[id]; }, recent: recent, dayNames: dayNames, notices: notices, notifications: notifications,
-    forms: forms, defaults: defaults, entries: entries, reports: reports, icon: icon, bars: bars, heatmap: heatmap, fmt: fmt, hm: hm, esc: esc
+    forms: forms, defaults: defaults, entries: entries, reports: reports, icon: icon, bars: bars, heatmap: heatmap, mountCharts: mountCharts, fmt: fmt, hm: hm, esc: esc
   };
 })();

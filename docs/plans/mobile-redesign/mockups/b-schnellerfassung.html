@@ -170,10 +170,41 @@ details input,details textarea{width:100%;font:inherit;font-size:16px;padding:10
 .toggle{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .toggle span{color:var(--muted);font-size:14px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:var(--text);color:var(--bg);padding:13px 16px;border-radius:14px;font-weight:600;display:flex;align-items:center;gap:10px;transform:translateY(160%);transition:transform .24s cubic-bezier(.2,.8,.2,1);z-index:10}
-.toast.on{transform:none}
+.toast{opacity:0;visibility:hidden}.toast.on{transform:none;opacity:1;visibility:visible}
 .toast .i{width:18px;height:18px}
 .toast button{margin-left:auto;color:var(--accent-soft);font-weight:700}
 .note{font-size:12px;color:var(--muted);text-align:center;margin:18px 0 0}
+
+.heatwrap{max-width:440px}
+
+/* TABLET: centered column, the sheet becomes a dialog */
+@media (min-width:700px){
+  section[data-view=home]{max-width:560px;width:100%;margin:0 auto}
+  section[data-view=home] .spacer{flex:0 0 16px}
+  section[data-view=home]{min-height:0}
+  .page{max-width:720px;width:100%;margin:0 auto;padding-left:32px;padding-right:32px}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(500px,calc(100vw - 48px));border-radius:20px;padding-bottom:16px;max-height:88vh;transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .16s}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .grip{display:none}
+  .toast{left:auto;right:24px;bottom:24px;width:380px}
+  .sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+  .sgrid>.wide{grid-column:1/-1}
+}
+
+/* DESKTOP: the daily list stays on the left, reports and lists open on the right */
+@media (min-width:1024px){
+  body{display:grid;grid-template-columns:400px minmax(0,1fr);align-items:start}
+  body>section[data-view]{grid-column:2;grid-row:1}
+  body>section[data-view=home]{display:flex;flex-direction:column;grid-column:1;position:sticky;top:0;height:100vh;overflow:auto;max-width:none;margin:0;border-right:1px solid var(--line);background:var(--bg)}
+  body[data-view=home]>section[data-view=stats]{display:flex}
+  section[data-view=home] .spacer{flex:0 0 8px}
+  .deskhide{display:none!important}
+  .page{max-width:1040px;margin:0;padding:28px 44px 40px}
+  .headline strong{font-size:56px}
+  .cap:hover{border-color:var(--muted)}
+  .entries .e:hover b,.more button:hover{color:var(--accent)}
+  .sgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 40px}
+}
 </style>
 </head>
 <body>
@@ -182,7 +213,7 @@ details input,details textarea{width:100%;font:inherit;font-size:16px;padding:10
   <div class="top">
     <span class="date">So, 27. Dezember</span>
     <a href="#notifications" class="bell" id="bell"></a>
-    <a href="#stats/schwimmen" id="statsLink"></a>
+    <a href="#stats/schwimmen" id="statsLink" class="deskhide"></a>
   </div>
   <div id="homeBody" style="display:contents"></div>
 </section>
@@ -288,20 +319,20 @@ document.addEventListener('focusin',function(e){if(e.target.classList.contains('
 function renderStats(){
   var key=state.report,R=J.reports[key],hd=R.headline;
   var tabs=[['schwimmen','Schwimmen'],['arbeit','Arbeitszeiten'],['','Gewicht'],['','Gewohnheiten'],['','Fahrrad'],['','Strom']];
-  var h='<div class="nav"><a href="#home">'+J.icon('left')+'Erfassen</a></div><div class="apps" role="group" aria-label="Report">'+tabs.map(function(t){return '<button type="button" '+(t[0]?'data-report="'+t[0]+'"':'data-unmocked')+' aria-pressed="'+(t[0]===key)+'">'+t[1]+'</button>';}).join('')+'</div>';
+  var h='<div class="nav deskhide"><a href="#home">'+J.icon('left')+'Erfassen</a></div><div class="apps" role="group" aria-label="Report">'+tabs.map(function(t){return '<button type="button" '+(t[0]?'data-report="'+t[0]+'"':'data-unmocked')+' aria-pressed="'+(t[0]===key)+'">'+t[1]+'</button>';}).join('')+'</div>';
   h+='<div id="statsInner"><div class="skel" style="height:110px;margin-top:20px"></div><div class="skel" style="height:150px;margin-top:26px"></div><div class="skel" style="height:60px;margin-top:26px"></div></div>';
   $('statsBody').innerHTML=h;
   setTimeout(function(){
     var s='',sel=R.variable?{label:R.variable.label,options:R.variable.options,value:R.variable.value}:{label:'Zeitraum',options:R.periods,value:R.period};
     s+='<label class="var">'+sel.options[sel.value]+J.icon('down')+'<select aria-label="'+sel.label+'">'+sel.options.map(function(o,i){return '<option'+(i===sel.value?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>';
-    s+='<div class="headline"><small>'+hd.label+'</small><strong class="num">'+hd.value+'<em>'+hd.unit+'</em></strong><p><b>'+hd.note+'</b> · '+(R.notice&&R.notice.form?'<a href="#" data-open-form="'+R.notice.form+'">'+hd.rest+'</a>':hd.rest)+'</p></div>';
+    s+='<div class="sgrid"><div class="wide headline"><small>'+hd.label+'</small><strong class="num">'+hd.value+'<em>'+hd.unit+'</em></strong><p><b>'+hd.note+'</b> · '+(R.notice&&R.notice.form?'<a href="#" data-open-form="'+R.notice.form+'">'+hd.rest+'</a>':hd.rest)+'</p></div>';
     var c=R.chart;
-    s+='<div class="blk"><h3>'+c.title+(c.goalLabel?' · gestrichelt: '+c.goalLabel:'')+'</h3>'+J.bars(c,{h:140})+'</div>';
+    s+='<div class="blk wide"><h3>'+c.title+(c.goalLabel?' · gestrichelt: '+c.goalLabel:'')+'</h3><div data-chart="'+key+'" data-h="170"></div></div>';
     s+='<div class="blk"><h3>Kennzahlen</h3><div class="trio">'+R.kpis.map(function(k){return '<div><small>'+k.label+'</small><b class="num">'+k.value+'</b> <span>'+k.unit+'</span></div>';}).join('')+'</div></div>';
-    if(R.heat)s+='<div class="blk"><h3>'+R.heat.title+'</h3>'+J.heatmap(R.heat.values)+'</div>';
+    if(R.heat)s+='<div class="blk"><h3>'+R.heat.title+'</h3><div class="heatwrap">'+J.heatmap(R.heat.values)+'</div></div>';
     s+='<div class="blk"><h3>Letzte Einträge <a href="#entries/'+R.entries+'">Alle</a></h3><div class="entries">'+(key==='arbeit'?'<button type="button" class="e miss" data-open-form="arbeitszeit"><div><b>Di 22.12. fehlt</b><span>Tippen zum Nachtragen</span></div>'+J.icon('plus')+'</button>':'')+(J.entries[R.entries]||[]).slice(0,4).map(function(e){return '<button type="button" class="e" data-edit="'+R.entries+'" data-when="'+e.when+'"><div><b class="num">'+e.title+'</b><span>'+e.sub+'</span></div><time class="num">'+e.when.split(',')[0]+'</time></button>';}).join('')+'</div></div>';
-    s+='<div class="blk"><h3>Mehr</h3><div class="more"><button type="button" data-unmocked>Alle Reports von '+J.app(R.app).name+chev+'</button><button type="button" data-unmocked class="off">App Store, Profil, Sprache'+chev+'</button></div></div><p class="note">Berechnet in 180 ms · Beispieldaten</p>';
-    var inner=$('statsInner');if(inner)inner.innerHTML=s;
+    s+='<div class="blk"><h3>Mehr</h3><div class="more"><button type="button" data-unmocked>Alle Reports von '+J.app(R.app).name+chev+'</button><button type="button" data-unmocked class="off">App Store, Profil, Sprache'+chev+'</button></div></div></div><p class="note">Berechnet in 180 ms · Beispieldaten</p>';
+    var inner=$('statsInner');if(inner){inner.innerHTML=s;J.mountCharts(inner);}
   },300);
 }
 function renderEntries(key){
@@ -349,7 +380,9 @@ function route(){
   close();
   var p=(location.hash||'#home').slice(1).split('/'),v=p[0];
   if(['home','stats','entries','notifications','mock'].indexOf(v)<0)v='home';
-  if(v==='home')renderHome();
+  document.body.dataset.view=v;
+  renderHome();
+  if(v==='home')renderStats();
   if(v==='stats'){state.report=J.reports[p[1]]?p[1]:'schwimmen';renderStats();}
   if(v==='entries')renderEntries(J.forms[p[1]]?p[1]:'schwimmen');
   if(v==='notifications')renderNotifications();
