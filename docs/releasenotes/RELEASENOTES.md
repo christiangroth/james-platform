@@ -1,3 +1,13 @@
+# 0.142.2 (2026.12.27)
+
+## Bugfixes / Chore
+* Die Startseite mit den installierten Apps und der App Store laden deutlich schneller.
+* Seiten werden komprimiert übertragen, Skripte, Styles und Bilder werden nach dem ersten Besuch aus dem Zwischenspeicher geladen.
+
+
+
+---
+
 # 0.142.1 (2026.12.26)
 
 ## Bugfixes / Chore
