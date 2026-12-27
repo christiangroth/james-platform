@@ -1,7 +1,8 @@
-{#include layout.html}
+{#include shell.html}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#title}{msg:commonAppName()} – {targetEntityName} – {user:userImportMappingTitle()}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
+    <div class="app-page-container workbench">
         <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
             <ol class="breadcrumb mb-0">
                 {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
@@ -21,7 +22,6 @@
         <div class="d-flex align-items-center mb-2 gap-2">
             <h1 class="fs-4 fw-semibold mb-0" data-testid="mapping-title">{pageHeading}</h1>
         </div>
-        <p class="app-section-label mb-4" data-testid="mapping-definition-reuse-hint">{userImportDefinition:userImportDefinitionReuseHint()}</p>
 
         {#import-steps importJobId=importJobId filterable=filterable mappable=mappable readyForDryRun=readyForDryRun activeStep="mapping" /}
 

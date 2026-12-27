@@ -42,6 +42,8 @@
         <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
         <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
         <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+        <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14v6h16v-6"/></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
         <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" stroke="none"/><path d="M19 8v11.6c0 3.1-2 5-5 5-2.3 0-4.1-1.1-5.2-3" style="stroke:var(--bg)" stroke-width="3.2"/><circle cx="23.2" cy="8.4" r="1.8" style="fill:var(--bg)" stroke="none"/></symbol>
     </svg>
     {#app-icon-sprite /}
@@ -51,6 +53,8 @@
         <button type="button" class="add" data-picker data-testid="capture-button" aria-label="{ui:uiNavCapture()}"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>{ui:uiNavCapture()}</span></button>
         <a href="/ui/user/dashboard" data-tab="home" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>{ui:uiNavHome()}</a>
         <a href="/ui/user/reports" data-tab="reports" data-testid="nav-reports"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>{ui:uiNavReports()}</a>
+        {#if isDataImport}<a href="/ui/user/imports" data-tab="imports" data-testid="imports-nav-link"><svg class="i" aria-hidden="true"><use href="#i-import"/></svg>{user:userImportsTitle()}</a>{/if}
+        {#if isDeveloper}<a href="/ui/developer/dashboard" data-tab="developer" data-testid="developer-dashboard-link"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>{user:userDevelopmentLinkLabel()}</a>{/if}
         <a href="/ui/user/more" data-tab="more" data-testid="nav-more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg>{ui:uiNavMore()}<span class="badge" id="navbar-notifications-badge" data-count="{unreadNotificationCount}" data-testid="notifications-badge">{unreadNotificationCount}</span></a>
         {#if !navApps.isEmpty}
         <div class="navapps" data-testid="nav-apps">
@@ -62,8 +66,6 @@
         {/if}
         <div class="navextra">
             {#if !isAdmin}<a href="/ui/user/app-store" data-testid="app-store-link">{msg:layoutNavAppStoreTitle()}</a>{/if}
-            {#if isDataImport}<a href="/ui/user/imports" data-testid="imports-nav-link">{user:userImportsTitle()}</a>{/if}
-            {#if isDeveloper}<a href="/ui/developer/dashboard" data-testid="developer-dashboard-link">{user:userDevelopmentLinkLabel()}</a>{/if}
             {#if isAdmin || isMonitoring}<a href="/health" data-testid="technical-menu">{msg:layoutNavTechnicalTitle()}</a>{/if}
         </div>
     </nav>
@@ -83,10 +85,13 @@
     <script>
         (function () {
             var path = window.location.pathname;
-            var tab = path.indexOf('/reports') >= 0 ? 'reports'
-                : (path === '/ui/user/dashboard' ? 'home' : (path.indexOf('/ui/user/apps/') === 0 ? null : 'more'));
-            var current = tab ? document.querySelector('nav.tabs > [data-tab="' + tab + '"]') : null;
+            var tab = path.indexOf('/ui/user/imports') === 0 ? 'imports' : (path.indexOf('/ui/developer/') === 0 ? 'developer'
+                : (path.indexOf('/reports') >= 0 ? 'reports' : (path === '/ui/user/dashboard' ? 'home' : (path.indexOf('/ui/user/apps/') === 0 ? null : 'more'))));
+            var nav = document.querySelector('nav.tabs');
+            var current = tab ? nav.querySelector(':scope > [data-tab="' + tab + '"]') : null;
             if (current) { current.setAttribute('aria-current', 'page'); }
+            // phones reach Import and Entwicklung via "Mehr", which stays marked there
+            if (tab === 'imports' || tab === 'developer') { nav.setAttribute('data-section', 'tools'); }
             var match = path.match(/^\/ui\/user\/apps\/([^/]+)/);
             var app = match ? document.querySelector('[data-app-link="' + match[1] + '"]') : null;
             if (app) { app.setAttribute('aria-current', 'page'); }

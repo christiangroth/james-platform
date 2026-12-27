@@ -1,7 +1,8 @@
-{#include layout.html}
+{#include shell.html}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#title}{msg:commonAppName()} – {targetEntityName} – {user:userImportsTitle()}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
+    <div class="app-page-container workbench">
         <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
             <ol class="breadcrumb mb-0">
                 {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}

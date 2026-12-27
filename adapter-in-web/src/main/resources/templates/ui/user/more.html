@@ -4,6 +4,12 @@
     <div class="head">
         <div class="t"><h1 data-testid="more-title">{ui:uiNavMore()}</h1></div>
     </div>
+    {#if isDataImport || isDeveloper}
+    <div class="shortcuts" data-testid="more-shortcuts">
+        {#if isDataImport}<a href="/ui/user/imports" data-testid="more-imports-link"><svg class="i" aria-hidden="true"><use href="#i-import"/></svg>{user:userImportsTitle()}</a>{/if}
+        {#if isDeveloper}<a href="/ui/developer/dashboard" data-testid="more-developer-link"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>{user:userDevelopmentLinkLabel()}</a>{/if}
+    </div>
+    {/if}
     <div class="cols">
         <div>
             <h2 class="sec">{ui:uiMoreAccount()}</h2>
@@ -25,19 +31,11 @@
                     <div class="t"><b style="color:var(--bad)">{msg:commonLogout()}</b></div>
                 </a>
             </div>
-            {#if isDataImport || isDeveloper || isMonitoring}
+            {#if isMonitoring}
             <h2 class="sec">{ui:uiMoreTools()}</h2>
             <div class="group">
-                {#if isDataImport}
-                <a href="/ui/user/imports" class="li" data-testid="more-imports-link"><div class="t"><b>{user:userImportsTitle()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
-                {/if}
-                {#if isDeveloper}
-                <a href="/ui/developer/dashboard" class="li" data-testid="more-developer-link"><div class="t"><b>{user:userDevelopmentLinkLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
-                {/if}
-                {#if isMonitoring}
                 <a href="/health" class="li" data-testid="health-link"><div class="t"><b>{msg:layoutNavHealthLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
                 <a href="/logs" class="li" data-testid="logs-ui-link"><div class="t"><b>{msg:layoutNavLogsUiLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
-                {/if}
             </div>
             {/if}
         </div>
