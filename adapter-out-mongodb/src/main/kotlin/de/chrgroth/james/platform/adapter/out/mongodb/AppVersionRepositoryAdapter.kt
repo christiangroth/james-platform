@@ -3,6 +3,7 @@ package de.chrgroth.james.platform.adapter.out.mongodb
 import com.mongodb.MongoNamespace
 import com.mongodb.client.MongoClient
 import com.mongodb.client.model.Filters
+import com.mongodb.client.model.Projections
 import com.mongodb.client.model.ReplaceOptions
 import de.chrgroth.james.platform.domain.model.app.AggregationDefinition
 import de.chrgroth.james.platform.domain.model.app.AggregationDefinitionId
@@ -33,9 +34,11 @@ import de.chrgroth.james.platform.domain.model.app.TimeGranularity
 import de.chrgroth.james.platform.domain.model.app.UnitFamily
 import de.chrgroth.james.platform.domain.model.app.VersionNumber
 import de.chrgroth.james.platform.domain.model.app.granularityByName
+import de.chrgroth.james.platform.domain.port.out.app.AppVersionHeader
 import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.DurationPropertyLocation
 import jakarta.enterprise.context.ApplicationScoped
+import org.bson.Document
 import org.eclipse.microprofile.config.inject.ConfigProperty
 import java.time.Duration
 import java.time.LocalDate
@@ -69,6 +72,33 @@ class AppVersionRepositoryAdapter(
     mongoQueryMetrics.timed("app_version.findAllByAppId") {
       appVersionDocumentRepository.find(APP_ID_FIELD, appId.value).list().map { it.toDomain() }
     }
+
+  override fun findAllByIds(versionIds: Collection<AppVersionId>): List<AppVersion> {
+    if (versionIds.isEmpty()) return emptyList()
+    return mongoQueryMetrics.timed("app_version.findAllByIds") {
+      appVersionDocumentRepository.mongoCollection().find(Filters.`in`(ID_FIELD, versionIds.map { it.value }.distinct())).map { it.toDomain() }.toList()
+    }
+  }
+
+  override fun findHeadersByAppIds(appIds: Collection<AppId>): List<AppVersionHeader> {
+    if (appIds.isEmpty()) return emptyList()
+    return mongoQueryMetrics.timed("app_version.findHeadersByAppIds") {
+      appVersionDocumentRepository.mongoCollection()
+        .withDocumentClass(Document::class.java)
+        .find(Filters.`in`(APP_ID_FIELD, appIds.map { it.value }.distinct()))
+        .projection(Projections.include(APP_ID_FIELD, VERSION_NUMBER_FIELD, STATUS_FIELD, CREATED_AT_FIELD))
+        .map { doc ->
+          AppVersionHeader(
+            id = AppVersionId(doc.getString(ID_FIELD)),
+            appId = AppId(doc.getString(APP_ID_FIELD)),
+            versionNumber = doc.getString(VERSION_NUMBER_FIELD)?.let { VersionNumber(it) },
+            status = AppVersionStatus.valueOf(doc.getString(STATUS_FIELD)),
+            createdAt = doc.getDate(CREATED_AT_FIELD).toInstant(),
+          )
+        }
+        .toList()
+    }
+  }
 
   override fun findAll(): List<AppVersion> =
     mongoQueryMetrics.timed("app_version.findAll") {
@@ -467,6 +497,7 @@ class AppVersionRepositoryAdapter(
     internal const val APP_ID_FIELD = "appId"
     internal const val VERSION_NUMBER_FIELD = "versionNumber"
     internal const val STATUS_FIELD = "status"
+    internal const val CREATED_AT_FIELD = "createdAt"
     private const val OLD_COLLECTION_NAME = "app_version"
     private const val NEW_COLLECTION_NAME = "app_app_version"
   }

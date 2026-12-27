@@ -11,6 +11,8 @@ import de.chrgroth.james.platform.domain.model.app.AggregationDefinitionId
 import de.chrgroth.james.platform.domain.model.app.AggregationFunction
 import de.chrgroth.james.platform.domain.model.app.AppId
 import de.chrgroth.james.platform.domain.model.app.AppStatus
+import de.chrgroth.james.platform.domain.model.app.AppVersion
+import de.chrgroth.james.platform.domain.model.app.AppVersionId
 import de.chrgroth.james.platform.domain.model.app.AppVersionStatus
 import de.chrgroth.james.platform.domain.model.app.EntityDefinition
 import de.chrgroth.james.platform.domain.model.app.EntityDefinitionId
@@ -23,6 +25,7 @@ import de.chrgroth.james.platform.domain.port.`in`.app.AppConfigurationPort
 import de.chrgroth.james.platform.domain.port.`in`.app.AppVersionMigrationPort
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.AppRepositoryPort
+import de.chrgroth.james.platform.domain.port.out.app.AppVersionHeader
 import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.InstalledAppRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.infra.OutboxPort
@@ -60,13 +63,24 @@ class UserAppStoreServiceTests {
   private val v3 = version(id = "ver-3", appId = "app-2", versionNumber = "1.0.0", status = AppVersionStatus.PUBLISHED, createdAt = baseTime.plusSeconds(120))
   private val draft = version(id = "ver-draft", appId = "app-1", versionNumber = null, status = AppVersionStatus.DRAFT, createdAt = baseTime.plusSeconds(180))
 
+  /** Backs the batch lookups (version headers, versions by id) with the given versions. */
+  private fun stubVersions(vararg versions: AppVersion) {
+    every { appVersionRepository.findHeadersByAppIds(any()) } answers {
+      val appIds = firstArg<Collection<AppId>>()
+      versions.filter { it.appId in appIds }.map { AppVersionHeader(it.id, it.appId, it.versionNumber, it.status, it.createdAt) }
+    }
+    every { appVersionRepository.findAllByIds(any()) } answers {
+      val ids = firstArg<Collection<AppVersionId>>()
+      versions.filter { it.id in ids }
+    }
+  }
+
   // region listAllPublishedApps
 
   @Test
   fun `listAllPublishedApps returns apps with latest published version sorted by name`() {
     every { appRepository.findAll() } returns listOf(app2, app1)
-    every { appVersionRepository.findAllByAppId(AppId("app-1")) } returns listOf(v1, v2, draft)
-    every { appVersionRepository.findAllByAppId(AppId("app-2")) } returns listOf(v3)
+    stubVersions(v1, v2, draft, v3)
     every { userRepository.findById(any()) } returns null
 
     val result = service.listAllPublishedApps()
@@ -75,12 +89,14 @@ class UserAppStoreServiceTests {
     assertThat(result[0].appName).isEqualTo("Alpha App")
     assertThat(result[0].latestVersion.id.value).isEqualTo("ver-2")
     assertThat(result[1].appName).isEqualTo("Beta App")
+    // only the latest published versions are loaded in full
+    verify { appVersionRepository.findAllByIds(match { it.toSet() == setOf(AppVersionId("ver-2"), AppVersionId("ver-3")) }) }
   }
 
   @Test
   fun `listAllPublishedApps excludes apps without published versions`() {
     every { appRepository.findAll() } returns listOf(app1)
-    every { appVersionRepository.findAllByAppId(AppId("app-1")) } returns listOf(draft)
+    stubVersions(draft)
 
     val result = service.listAllPublishedApps()
 
@@ -160,12 +176,8 @@ class UserAppStoreServiceTests {
     val installed1 = installedApp(id = "inst-1", userId = "user-1", appId = "app-1", versionNumber = "1.0.0")
     val installed2 = installedApp(id = "inst-2", userId = "user-1", appId = "app-2", versionNumber = "1.0.0")
     every { installedAppRepository.findAllByUserId("user-1") } returns listOf(installed2, installed1)
-    every { appRepository.findById(AppId("app-1")) } returns app1
-    every { appRepository.findById(AppId("app-2")) } returns app2
-    every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns v1
-    every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-2"), VersionNumber("1.0.0")) } returns v3
-    every { appVersionRepository.findAllByAppId(AppId("app-1")) } returns listOf(v1, v2)
-    every { appVersionRepository.findAllByAppId(AppId("app-2")) } returns listOf(v3)
+    every { appRepository.findAllByIds(any()) } returns listOf(app1, app2)
+    stubVersions(v1, v2, v3)
 
     val result = service.getInstalledApps("user-1")
 
@@ -175,6 +187,23 @@ class UserAppStoreServiceTests {
     assertThat(result[0].installedVersion.id.value).isEqualTo("ver-1")
     assertThat(result[0].latestVersion.id.value).isEqualTo("ver-2")
     assertThat(result[1].appName).isEqualTo("Beta App")
+    // one batch query for the needed versions, no per-app version lookups
+    verify(exactly = 1) { appVersionRepository.findAllByIds(match { it.toSet() == setOf(AppVersionId("ver-1"), AppVersionId("ver-2"), AppVersionId("ver-3")) }) }
+    verify(exactly = 0) { appVersionRepository.findAllByAppId(any()) }
+  }
+
+  @Test
+  fun `getInstalledApps resolves a pinned version id before the version number`() {
+    val pinned = installedApp(id = "inst-1", userId = "user-1", appId = "app-1", versionNumber = "1.0.0").copy(installedVersionId = AppVersionId("ver-draft"))
+    every { installedAppRepository.findAllByUserId("user-1") } returns listOf(pinned)
+    every { appRepository.findAllByIds(any()) } returns listOf(app1)
+    stubVersions(v1, v2, draft)
+
+    val result = service.getInstalledApps("user-1")
+
+    assertThat(result).hasSize(1)
+    assertThat(result[0].installedVersion.id.value).isEqualTo("ver-draft")
+    assertThat(result[0].latestVersion.id.value).isEqualTo("ver-2")
   }
 
   @Test
@@ -191,9 +220,8 @@ class UserAppStoreServiceTests {
     val installed1 = installedApp(id = "inst-1", userId = "user-1", appId = "app-1", versionNumber = "1.0.0")
     val testInstalled = installedApp(id = "inst-2", userId = "user-1", appId = "app-2", versionNumber = "1.0.0", isTest = true)
     every { installedAppRepository.findAllByUserId("user-1") } returns listOf(installed1, testInstalled)
-    every { appRepository.findById(AppId("app-1")) } returns app1
-    every { appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0")) } returns v1
-    every { appVersionRepository.findAllByAppId(AppId("app-1")) } returns listOf(v1, v2)
+    every { appRepository.findAllByIds(any()) } returns listOf(app1)
+    stubVersions(v1, v2)
 
     val result = service.getInstalledApps("user-1")
 
