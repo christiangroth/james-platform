@@ -5,7 +5,7 @@
         <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
             <ol class="breadcrumb mb-0">
                 {#if isAdmin}
-                {#breadcrumb-home homeUrl="/ui/admin/dashboard" homeLabel=admin:adminDashboardTitle() /}
+                {#breadcrumb-home homeUrl="/ui/technical" homeLabel=msg:layoutNavTechnicalTitle() /}
                 {#else}
                 {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
                 {/if}

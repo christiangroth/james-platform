@@ -6,15 +6,9 @@ import io.quarkus.qute.i18n.MessageBundle
 @MessageBundle("admin")
 interface AdminMessages {
 
-  // admin dashboard
-  @Message
-  fun adminDashboardTitle(): String
-
+  // technical overview and user management
   @Message
   fun adminUserManagementAriaLabel(): String
-
-  @Message
-  fun adminUsersTileLabel(): String
 
   // admin users page
   @Message

@@ -152,7 +152,7 @@ class AdminUserManagementResource {
 
   private fun renderUsers(): Any {
     val users = adminUserManagement.listUsers()
-    return AdminTemplates.users(users, UserRole.entries)
+    return AdminTemplates.users(users, UserRole.entries).data("nav", TechnicalNav.toTechnical(msg.layoutNavTechnicalTitle()))
   }
 
   private fun renderUsersTable(): Any {

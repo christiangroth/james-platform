@@ -1,0 +1,21 @@
+{#include shell.html}
+    {#title}{msg:commonAppName()} – {msg:layoutNavTechnicalTitle()}{/title}
+    {#content}
+    {#page-head nav=nav title=msg:layoutNavTechnicalTitle() /}
+    <div class="group" data-testid="technical-links">
+        {#if isAdmin}
+        <a href="/ui/admin/users" class="li" data-testid="user-count-tile" aria-label="{admin:adminUserManagementAriaLabel()}">
+            <div class="t"><b>{admin:adminUserManagementTitle()}</b></div>
+            <span class="pill" data-testid="user-count">{userCount}</span>
+            <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+        </a>
+        {/if}
+        <a href="/health" class="li" data-testid="health-link"><div class="t"><b>{msg:layoutNavHealthLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+        <a href="/config" class="li" data-testid="config-link"><div class="t"><b>{msg:layoutNavConfigLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+        <a href="/logs" class="li" data-testid="logs-ui-link"><div class="t"><b>{msg:layoutNavLogsUiLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+        <a href="/mongodb-viewer" class="li" data-testid="mongodb-viewer-link"><div class="t"><b>{msg:layoutNavMongodbViewerLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+        <a href="https://cloud.mongodb.com/v2/69d66ace6a6c9a904f96cdd5#/explorer/69d66c21f8472632259bde5d" target="_blank" rel="noopener noreferrer" class="li" data-testid="mongodb-atlas-link"><div class="t"><b>{msg:layoutNavMongodbAtlasLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+        <a href="/docs/arc42/arc42.md" class="li" data-testid="docs-link"><div class="t"><b>{msg:layoutNavDocsLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+    </div>
+    {/content}
+{/include}

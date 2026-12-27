@@ -23,21 +23,22 @@
                     <div class="t"><b>{ui:uiMoreProfile()}</b></div>
                     <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
                 </a>
+                {#if !isAdmin}
                 <a href="/ui/user/app-store" class="li" data-testid="more-app-store-link">
                     <div class="t"><b>{ui:uiMoreAppStore()}</b></div>
                     <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
                 </a>
+                {/if}
+                {#if isMonitoring && !isAdmin}
+                <a href="/ui/technical" class="li" data-testid="more-technical-link">
+                    <div class="t"><b>{msg:layoutNavTechnicalTitle()}</b></div>
+                    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                </a>
+                {/if}
                 <a href="/logout" class="li" data-testid="logout-link">
                     <div class="t"><b style="color:var(--bad)">{msg:commonLogout()}</b></div>
                 </a>
             </div>
-            {#if isMonitoring}
-            <h2 class="sec">{ui:uiMoreTools()}</h2>
-            <div class="group">
-                <a href="/health" class="li" data-testid="health-link"><div class="t"><b>{msg:layoutNavHealthLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
-                <a href="/logs" class="li" data-testid="logs-ui-link"><div class="t"><b>{msg:layoutNavLogsUiLabel()}</b></div><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
-            </div>
-            {/if}
         </div>
         <div>
             <h2 class="sec">{ui:uiMoreDisplay()}</h2>

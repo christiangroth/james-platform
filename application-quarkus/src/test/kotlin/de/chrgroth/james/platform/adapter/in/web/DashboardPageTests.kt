@@ -36,33 +36,47 @@ class DashboardPageTests {
   }
 
   @Test
-  fun `admin dashboard page is available and displays user count tile`() {
+  fun `old admin dashboard url redirects to the technical page`() {
     given()
+      .redirects().follow(false)
       .`when`()
       .get("/ui/admin/dashboard")
+      .then()
+      .statusCode(303)
+      .header("Location", containsString("/ui/technical"))
+  }
+
+  @Test
+  fun `technical page is available and displays user count tile`() {
+    given()
+      .`when`()
+      .get("/ui/technical")
       .then()
       .statusCode(200)
       .contentType(containsString("text/html"))
       .body(containsString("""data-testid="user-count-tile""""))
+      .body(containsString("""data-testid="user-count""""))
   }
 
   @Test
-  fun `admin dashboard page displays breadcrumb home link pointing to admin dashboard`() {
+  fun `technical page is the start page of admins without back link and marks no mein tag tab`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/technical")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/admin/dashboard""""))
-      .body(not(containsString("""data-testid="breadcrumb-admin"""")))
+      .body(containsString("""data-testid="page-title""""))
+      .body(containsString("""data-testid="nav-technical""""))
+      .body(not(containsString("""data-testid="back-link"""")))
+      .body(not(containsString("""data-testid="nav-home"""")))
+      .body(not(containsString("""data-testid="capture-button"""")))
   }
 
   @Test
-  fun `admin dashboard page does not display profile or app store links`() {
+  fun `technical page does not display profile or app store links`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/technical")
       .then()
       .statusCode(200)
       .body(not(containsString("""data-testid="profile-link"""")))
@@ -70,20 +84,20 @@ class DashboardPageTests {
   }
 
   @Test
-  fun `dashboard pages display logout link`() {
+  fun `more page of admins displays logout link`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/user/more")
       .then()
       .statusCode(200)
       .body(containsString("""data-testid="logout-link""""))
   }
 
   @Test
-  fun `dashboard pages display github link with new repo url`() {
+  fun `more page of admins displays github link with new repo url`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/user/more")
       .then()
       .statusCode(200)
       .body(containsString("""data-testid="github-link""""))
@@ -94,7 +108,7 @@ class DashboardPageTests {
   fun `dashboard pages do not display spotify api link`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/technical")
       .then()
       .statusCode(200)
       .body(not(containsString("""data-testid="spotify-api-link""")))
@@ -104,7 +118,7 @@ class DashboardPageTests {
   fun `dashboard pages show no grafana links`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/technical")
       .then()
       .statusCode(200)
       .body(not(containsString("test.grafana.net")))
@@ -114,7 +128,7 @@ class DashboardPageTests {
   fun `dashboard pages display updated mongodb atlas link`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/technical")
       .then()
       .statusCode(200)
       .body(containsString("cloud.mongodb.com/v2/69d66ace6a6c9a904f96cdd5"))
@@ -124,7 +138,7 @@ class DashboardPageTests {
   fun `dashboard pages do not display playback status badge`() {
     given()
       .`when`()
-      .get("/ui/admin/dashboard")
+      .get("/ui/technical")
       .then()
       .statusCode(200)
       .body(not(containsString("""data-testid="navbar-playback-icon""")))
@@ -195,13 +209,13 @@ class NonDeveloperNavbarLinkTests {
 class MonitoringNavbarLinkTests {
 
   @Test
-  fun `tools menu is shown in navbar for monitoring role`() {
+  fun `technical entry is shown on the more page for monitoring role`() {
     given()
       .`when`()
-      .get("/ui/user/dashboard")
+      .get("/ui/user/more")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="technical-menu""""))
+      .body(containsString("""data-testid="more-technical-link""""))
   }
 }
 

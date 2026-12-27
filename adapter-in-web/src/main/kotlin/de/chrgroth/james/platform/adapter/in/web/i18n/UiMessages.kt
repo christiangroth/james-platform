@@ -102,9 +102,6 @@ interface UiMessages {
   fun uiMoreAppStore(): String
 
   @Message
-  fun uiMoreTools(): String
-
-  @Message
   fun uiMoreDisplay(): String
 
   @Message

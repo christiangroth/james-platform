@@ -304,7 +304,7 @@ columns at `md` and up:
 
 Pages below the entry level (the targets of tab bar, rail and sidebar) show a **page head** instead of a breadcrumb trail: a back link `‹ Parent` to the
 logical parent page, a context line with the levels above that parent, and the title. Render it with the `{#page-head}` tag (`tags/page-head.html`) and build
-its `nav` parameter in the resource with the area's builder in `PageNav.kt` (e.g. `UserNav.toEntity(...)`), passed as `.data("nav", ...)`:
+its `nav` parameter in the resource with the area's builder in `PageNav.kt` (e.g. `UserNav.toEntity(...)`, `TechnicalNav.toTechnical(...)` in `TechnicalNav.kt` for user management), passed as `.data("nav", ...)`:
 
 ```html
 {#page-head nav=nav title=entity.entityName titleTestid="entity-title" appColor=info.appColor.name actions=true}
@@ -325,7 +325,7 @@ its `nav` parameter in the resource with the area's builder in `PageNav.kt` (e.g
   The hierarchy lives in the builders, not in the templates; building it must not cost extra database queries.
 - **Test ids**: `back-link`, `page-context`, `page-context-link`, `page-title` (or the page's own title test id via `titleTestid`).
 
-Pages still on `layout.html` and not yet moved to the page head keep the Bootstrap breadcrumb (`{#breadcrumb-home}` + `.breadcrumb-link`) until they are migrated.
+`layout.html` is only used by the remaining monitoring pages (health, configuration, logs, MongoDB viewer, docs, error page). Pages still on `layout.html` and not yet moved to the page head keep the Bootstrap breadcrumb (`{#breadcrumb-home}` + `.breadcrumb-link`) until they are migrated.
 
 Lists use `.group` with `.li` rows, section heads `.sec` (with an optional text action), status labels `.pill`, hints `.banner`. Page-level forms and editors sit
 directly on the page (no enclosing card).
@@ -336,7 +336,7 @@ directly on the page (no enclosing card).
 |---|---|---|---|---|---|
 | User | `/ui/user/dashboard` (Mein Tag), `/ui/user/more` (Mehr) | App detail, customize Mein Tag; App Store, profile, notifications | entity list, report, color and icon; App Store detail | record new / edit | – |
 | Developer | `/ui/developer/dashboard` | App overview | Version editor | Entity / Report editor / Publish | Add / Edit Property |
-| Admin | `/ui/admin/dashboard` | Users | – | – | – |
+| Admin | `/ui/technical` (Technik, start page) | Users | – | – | – |
 
 ## Table Pattern
 

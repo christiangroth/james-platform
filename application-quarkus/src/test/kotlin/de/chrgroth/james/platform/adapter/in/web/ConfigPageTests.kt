@@ -137,7 +137,7 @@ class ConfigPageTests {
       .then()
       .statusCode(200)
       .body(containsString("""data-testid="breadcrumb-home-link""""))
-      .body(containsString("""href="/ui/admin/dashboard""""))
+      .body(containsString("""href="/ui/technical""""))
       .body(containsString("""data-testid="breadcrumb-config""""))
       .body(containsString("Konfiguration"))
   }
