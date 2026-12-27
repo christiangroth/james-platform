@@ -524,7 +524,7 @@ class UserImportResourceTests {
 
     assertTrue(html.contains("data-testid=\"mapping-property-row\""), "Expected the target entity's property row to be rendered")
     assertTrue(html.contains("data-property-id=\"${app.propertyId}\""), "Expected the property row to reference the created property")
-    assertTrue(html.contains("data-testid=\"breadcrumb-import-name\">Contact<"), "Expected the target entity's name to be part of the breadcrumbs")
+    assertTrue(html.contains("href=\"/ui/user/imports\" class=\"back\" data-testid=\"back-link\""), "Expected the back link to the imports overview instead of breadcrumbs")
   }
 
   @Test
@@ -1003,7 +1003,7 @@ class UserImportResourceTests {
     )
     assertTrue(html.contains("data-testid=\"dry-run-issue\""), "Expected the missing mandatory value issue to be rendered")
     assertTrue(html.contains("data-testid=\"statically-checked-badge\""), "Expected the missing mandatory value issue to be flagged as already checked statically")
-    assertTrue(html.contains("data-testid=\"breadcrumb-import-name\">Contact<"), "Expected the target entity's name to be part of the breadcrumbs")
+    assertTrue(html.contains("href=\"/ui/user/imports\" class=\"back\" data-testid=\"back-link\""), "Expected the back link to the imports overview instead of breadcrumbs")
     assertTrue(html.contains("data-testid=\"invalid-count-toggle\""), "Expected the invalid count card to be a clickable toggle for its details")
     assertTrue(
       html.indexOf("data-testid=\"replace-dry-run-button\"") < html.indexOf("data-testid=\"total-count\"") &&
@@ -1307,7 +1307,7 @@ class UserImportResourceTests {
   }
 
   @Test
-  fun `import job overview page has an explicit Quelle breadcrumb item, the wizard step nav, and no delete button`() {
+  fun `import job overview page has a back link to the imports, the wizard step nav, and no delete button`() {
     val (installedAppId, entityId) = installApp()
     Mockito.`when`(importFetch.fetch(Mockito.anyString(), Mockito.anyString())).thenReturn("""{"foo":"bar"}""".right())
     triggerImport(installedAppId, createConnection(), entityId)
@@ -1320,14 +1320,14 @@ class UserImportResourceTests {
       .statusCode(200)
       .extract().body().asString()
 
-    assertTrue(html.contains("data-testid=\"breadcrumb-source\">Quelle<"), "Expected an explicit, non-implicit Quelle breadcrumb item")
-    assertTrue(html.contains("href=\"/ui/user/imports/$importId\" class=\"breadcrumb-link\" data-testid=\"breadcrumb-import-name\""), "Expected the job breadcrumb item to link to the job root, separately from the Quelle item")
+    assertTrue(html.contains("href=\"/ui/user/imports\" class=\"back\" data-testid=\"back-link\""), "Expected the back link to the imports overview instead of breadcrumbs")
+    assertTrue(!html.contains("breadcrumb"), "Expected no breadcrumbs anymore")
     assertTrue(html.contains("app-wizard"), "Expected the step navigator to render as the full-width wizard progress control")
     assertTrue(!html.contains("data-testid=\"delete-import-button\""), "Expected the delete action to no longer be offered on the job page, only in the imports table")
   }
 
   @Test
-  fun `mapping and dry-run pages no longer nest under a Quelle breadcrumb item, since Quelle is a sibling step, not their parent`() {
+  fun `mapping and dry-run pages show a back link to the imports instead of breadcrumbs`() {
     val app = installAppWithMandatoryStringProperty()
     triggerImportWithSingleDataPath(app.installedAppId, app.entityId)
     val importId = triggerImportAndGetId(app.installedAppId)
@@ -1338,8 +1338,8 @@ class UserImportResourceTests {
       .then()
       .statusCode(200)
       .extract().body().asString()
-    assertTrue(!mappingHtml.contains("data-testid=\"breadcrumb-source\""), "Expected the mapping page breadcrumb to go directly from the job to Mapping, without an intermediate Quelle item")
-    assertTrue(mappingHtml.contains("data-testid=\"breadcrumb-import-name\">Contact<"), "Expected the job breadcrumb item to be present")
+    assertTrue(mappingHtml.contains("href=\"/ui/user/imports\" class=\"back\" data-testid=\"back-link\""), "Expected the back link on the mapping page")
+    assertTrue(!mappingHtml.contains("breadcrumb"), "Expected no breadcrumbs on the mapping page")
 
     given()
       .contentType("application/json")
@@ -1358,7 +1358,7 @@ class UserImportResourceTests {
       .then()
       .statusCode(200)
       .extract().body().asString()
-    assertTrue(!dryRunHtml.contains("data-testid=\"breadcrumb-source\""), "Expected the dry-run page breadcrumb to go directly from the job to Dry-Run, without an intermediate Quelle item")
+    assertTrue(dryRunHtml.contains("href=\"/ui/user/imports\" class=\"back\" data-testid=\"back-link\""), "Expected the back link on the dry-run page")
   }
 
   @Test

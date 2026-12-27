@@ -327,6 +327,9 @@ its `nav` parameter in the resource with the area's builder in `PageNav.kt` (e.g
 
 Pages still on `layout.html` and not yet moved to the page head keep the Bootstrap breadcrumb (`{#breadcrumb-home}` + `.breadcrumb-link`) until they are migrated.
 
+Lists use `.group` with `.li` rows, section heads `.sec` (with an optional text action), status labels `.pill`, hints `.banner`. Page-level forms and editors sit
+directly on the page (no enclosing card).
+
 ### Depth map
 
 | User role | Root | Level 1 | Level 2 | Level 3 | Level 4 |

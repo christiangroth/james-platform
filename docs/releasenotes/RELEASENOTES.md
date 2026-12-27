@@ -1,3 +1,13 @@
+# 0.148.1 (2026.12.27)
+
+## Bugfixes / Chore
+* Die Import-Übersicht und die Import-Historie laden deutlich schneller.
+* Import-Seiten zeigen statt der Pfad-Navigation einen Zurück-Link zu "Import".
+
+
+
+---
+
 # 0.148.0 (2026.12.27)
 
 ## New Features

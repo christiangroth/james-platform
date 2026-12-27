@@ -15,7 +15,7 @@ import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 import java.time.Instant
 
 interface ImportPort {
-  /** Lists all of [userId]'s import jobs across every installed app, newest first. */
+  /** Lists all of [userId]'s import jobs across every installed app, newest first, as headers without payload and schema. */
   fun listAllImportJobs(userId: String): List<ImportJob>
 
   /** Lists all of [userId]'s import definitions, for bulk-joining connection/target entity/mapping data onto [listAllImportJobs] (see [ImportDefinition]). */

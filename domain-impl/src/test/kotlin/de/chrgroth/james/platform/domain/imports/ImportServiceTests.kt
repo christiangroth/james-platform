@@ -330,7 +330,7 @@ class ImportServiceTests {
   fun `list all import jobs returns jobs sorted by newest first`() {
     val older = importJob(createdAt = Instant.now().minusSeconds(60))
     val newer = importJob(createdAt = Instant.now())
-    every { importJobRepository.findAllByUserId("user-1") } returns listOf(older, newer)
+    every { importJobRepository.findHeadersByUserId("user-1") } returns listOf(older, newer)
 
     val result = service.listAllImportJobs("user-1")
 

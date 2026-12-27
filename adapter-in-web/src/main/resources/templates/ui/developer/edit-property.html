@@ -3,24 +3,21 @@
     {#title}{msg:commonAppName()} – {app.name} {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if} – {selectedEntity.name} – {#if selectedProperty}{developer:developerEditPropertyLabel()}{#else}{developer:developerAddPropertyLabel()}{/if}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item"><a href="/ui/developer/dashboard" class="breadcrumb-link" data-testid="breadcrumb-developer">{developer:developerBreadcrumbDevelopment()}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}" class="breadcrumb-link" data-testid="breadcrumb-app-link">{app.name}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="breadcrumb-link" data-testid="breadcrumb-version">{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a></li>
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}" class="breadcrumb-link" data-testid="breadcrumb-entity">{selectedEntity.name}</a></li>
-                {#for segment in breadcrumb}
-                <li class="breadcrumb-item"><a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}?path={segment.path}" class="breadcrumb-link" data-testid="breadcrumb-nested-{segment.id}">{segment.name}</a></li>
-                {/for}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-edit-property">{#if selectedProperty}{developer:developerEditPropertyLabel()}{#else}{developer:developerAddPropertyLabel()}{/if}</li>
-            </ol>
-        </nav>
+        {#if breadcrumb.isEmpty}
+        <a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{selectedEntity.name}</a>
+        {#else}
+        {#for segment in breadcrumb}{#if !segment_hasNext}<a href="/ui/developer/apps/{app.id}/versions/{version.id}/entities/{selectedEntity.id}?path={segment.path}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{segment.name}</a>{/if}{/for}
+        {/if}
+        <div class="head c-{app.effectiveColor.name}">
+            <div class="t">
+                <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name} · {selectedEntity.name}</small>
+                <h1 data-testid="edit-property-title">{#if selectedProperty}{selectedProperty.name}{#else}{developer:developerAddPropertyLabel()}{/if}</h1>
+            </div>
+        </div>
 
         <div id="editPropertyMessage" class="d-none mb-4" role="alert"></div>
 
-        <div class="card app-card p-4" data-testid="edit-property-editor">
-            <h2 class="fs-5 fw-semibold mb-3" data-testid="edit-property-title">{#if selectedProperty}{developer:developerEditPropertyTitleWithName(selectedProperty.name)}{#else}{developer:developerAddPropertyLabel()}{/if}</h2>
+        <div class="editor-block" data-testid="edit-property-editor">
 
             <div id="editPropertyInitialData" class="d-none"
                  {#if selectedProperty}

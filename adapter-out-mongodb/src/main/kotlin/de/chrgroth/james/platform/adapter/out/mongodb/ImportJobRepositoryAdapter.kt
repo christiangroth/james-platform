@@ -1,6 +1,7 @@
 package de.chrgroth.james.platform.adapter.out.mongodb
 
 import com.mongodb.client.model.Filters
+import com.mongodb.client.model.Projections
 import com.mongodb.client.model.ReplaceOptions
 import com.mongodb.client.model.UpdateOptions
 import com.mongodb.client.model.Updates
@@ -25,9 +26,13 @@ class ImportJobRepositoryAdapter(
   private val mongoQueryMetrics: MongoQueryMetrics,
 ) : ImportJobRepositoryPort {
 
-  override fun findAllByUserId(userId: String): List<ImportJob> =
-    mongoQueryMetrics.timed("import_job.findAllByUserId") {
-      importJobDocumentRepository.find(USER_ID_FIELD, userId).list().map { it.toDomain() }
+  override fun findHeadersByUserId(userId: String): List<ImportJob> =
+    mongoQueryMetrics.timed("import_job.findHeadersByUserId") {
+      importJobDocumentRepository.mongoCollection()
+        .find(Filters.eq(USER_ID_FIELD, userId))
+        .projection(Projections.exclude(PAYLOAD_FIELD, DETECTED_SCHEMA_FIELD, FILTERED_SCHEMA_FIELD))
+        .map { it.toHeader() }
+        .toList()
     }
 
   override fun findById(id: ImportJobId): ImportJob? =
@@ -67,16 +72,19 @@ class ImportJobRepositoryAdapter(
     }
   }
 
-  private fun ImportJobDocument.toDomain() = ImportJob(
+  /** A document read with the payload and schemas projected away (see [findHeadersByUserId]). */
+  private fun ImportJobDocument.toHeader() = toDomain(header = true)
+
+  private fun ImportJobDocument.toDomain(header: Boolean = false) = ImportJob(
     id = ImportJobId(id),
     userId = userId,
     installedAppId = InstalledAppId(installedAppId),
     importDefinitionId = ImportDefinitionId(importDefinitionId),
     status = ImportStatus.valueOf(status),
-    payload = payload,
+    payload = if (header) "" else payload,
     detectedDataPaths = detectedDataPaths.map { it.toDomain() },
-    detectedSchema = detectedSchema.map { it.toDomain() },
-    filteredSchema = filteredSchema.map { it.toDomain() },
+    detectedSchema = if (header) emptyList() else detectedSchema.map { it.toDomain() },
+    filteredSchema = if (header) emptyList() else filteredSchema.map { it.toDomain() },
     triggeredBy = ImportTrigger.valueOf(triggeredBy),
     addedCount = addedCount,
     replacedCount = replacedCount,
@@ -143,6 +151,9 @@ class ImportJobRepositoryAdapter(
     internal const val ID_FIELD = "_id"
     internal const val USER_ID_FIELD = "userId"
     internal const val LAST_CHANGED_AT_FIELD = "lastChangedAt"
+    internal const val PAYLOAD_FIELD = "payload"
+    internal const val DETECTED_SCHEMA_FIELD = "detectedSchema"
+    internal const val FILTERED_SCHEMA_FIELD = "filteredSchema"
     internal const val FIELD_MAPPINGS_CONVERSION_FIELD = "mapping.fieldMappings.conversion"
     internal const val FIELD_MAPPINGS_MATCHED_CONVERSION_FIELD = "mapping.fieldMappings.\$[elem].conversion"
     internal const val MATCHED_ELEMENT_CONVERSION_FIELD = "elem.conversion"

@@ -94,6 +94,28 @@ class ImportJobRepositoryTests {
     assertThat(reloaded.discardedCount).isEqualTo(1)
   }
 
+  @Test
+  fun `findHeadersByUserId returns the job without payload and schema, findById keeps them`() {
+    val id = UUID.randomUUID().toString()
+    val userId = "headers-${UUID.randomUUID()}"
+    val document = legacyImportJobDocument(id)
+      .append("userId", userId)
+      .append("payload", """{"items":[{"a":1}]}""")
+      .append("detectedDataPaths", listOf(Document("path", "items").append("size", 1)))
+      .append("detectedSchema", listOf(Document("path", "a").append("typeCounts", Document("STRING", 1)).append("mandatory", true)))
+    importJobDocumentRepository.mongoCollection().withDocumentClass(Document::class.java).insertOne(document)
+
+    val header = importJobRepository.findHeadersByUserId(userId).single()
+    assertThat(header.id.value).isEqualTo(id)
+    assertThat(header.payload).isEmpty()
+    assertThat(header.detectedSchema).isEmpty()
+    assertThat(header.detectedDataPaths.map { it.path }).containsExactly("items")
+
+    val full = importJobRepository.findById(ImportJobId(id))!!
+    assertThat(full.payload).contains("items")
+    assertThat(full.detectedSchema).hasSize(1)
+  }
+
   @Suppress("UNCHECKED_CAST")
   private fun migratedConversion(id: String): String? {
     val document = importJobDocumentRepository.mongoCollection().withDocumentClass(Document::class.java).find(Filters.eq("_id", id)).first()!!
