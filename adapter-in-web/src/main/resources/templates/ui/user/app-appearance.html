@@ -1,7 +1,7 @@
 {#include shell.html}
     {#title}{msg:commonAppName()} – {info.appName}{/title}
     {#content}
-    <a href="/ui/user/apps/{info.installedAppId}" class="back" data-testid="appearance-back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{info.appName}</a>
+    <a href="/ui/user/apps/{info.installedAppId}" class="back" data-testid="appearance-back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>{info.appName}</span></a>
     <div class="head">
         <div class="t"><h1 data-testid="appearance-title">{ui:uiAppAppearance()}</h1></div>
     </div>

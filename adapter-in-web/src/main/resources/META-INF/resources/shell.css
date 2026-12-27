@@ -51,6 +51,8 @@ main { padding: 0 16px 28px; }
 .head .act { font-size: 15px; font-weight: 600; color: var(--accent); padding: 6px 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 16px; padding: calc(env(safe-area-inset-top) + 10px) 0 0; margin-left: -6px; }
 .back .i { width: 20px; height: 20px; }
+.back span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back:has(span) { max-width: calc(100% + 6px); }
 .sec { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .sec a, .sec button { color: var(--accent); font-weight: 600; }
 .muted { color: var(--muted); }
@@ -79,6 +81,7 @@ a.li:hover, button.li:hover { background: var(--bg); }
 .cap:hover { border-color: var(--muted); }
 .tiles { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .tile { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--app, var(--line)); border-radius: 14px; padding: 12px 14px; }
+.tiles > .tile { min-width: 0; }
 .tile h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .tile h3 a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile .links { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -426,7 +429,7 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 /* app appearance: color swatches and icon grid (user override, developer default) */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .swatches, .icons { display: grid; gap: 8px; }
-.swatches { grid-template-columns: repeat(5, 1fr); }
+.swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 420px; }
 .icons { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
 .swatches label, .icons label { position: relative; display: grid; place-items: center; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
 .swatches input, .icons input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -435,5 +438,6 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 .swatches label:has(input:checked), .icons label:has(input:checked) { border: 2px solid var(--text); }
 .swatches label:has(input:focus-visible), .icons label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .appearance-preview { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; padding: 14px; }
+.appearance-preview span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .appearance-preview .ai { width: 28px; height: 28px; }
 .appearance-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
