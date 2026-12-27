@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.adapter.`in`.web.i18n.DeveloperMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.Language
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.UiMessages
 import de.chrgroth.james.platform.adapter.`in`.web.i18n.UserMessages
@@ -76,6 +77,8 @@ class NavLabels {
   fun ui(): UiMessages = bundle(UiMessages::class.java)
 
   fun user(): UserMessages = bundle(UserMessages::class.java)
+
+  fun developer(): DeveloperMessages = bundle(DeveloperMessages::class.java)
 
   private fun <T> bundle(type: Class<T>): T {
     val code = runCatching { templateGlobals.currentLanguage() }.getOrDefault(Language.GERMAN).code

@@ -1217,7 +1217,7 @@ class reference.
 
 **Navigation concept:** Pages below the entry level show a page head (`{#page-head}` tag): a back link to the logical parent page (never the browser history),
 a context line with the levels above the parent (plain text on phones, links from tablet width on, at most three members) and the title. The page hierarchy is built
-per area by small builders (`PageNav.kt`, e.g. `UserNav`) from the models a page loads anyway, so the navigation costs no extra queries. Pages still on `layout.html`
+per area by small builders (`UserNav`, `ImportNav`, `DeveloperNav` for App › Version › Entity › nested objects › Property) from the models a page loads anyway, so the navigation costs no extra queries. Pages still on `layout.html`
 keep the older breadcrumb trail (`{#breadcrumb-home ...}`) until they are moved.
 
 ## Documentation and Release Notes Serving

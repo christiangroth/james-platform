@@ -304,7 +304,7 @@ columns at `md` and up:
 
 Pages below the entry level (the targets of tab bar, rail and sidebar) show a **page head** instead of a breadcrumb trail: a back link `‹ Parent` to the
 logical parent page, a context line with the levels above that parent, and the title. Render it with the `{#page-head}` tag (`tags/page-head.html`) and build
-its `nav` parameter in the resource with the area's builder in `PageNav.kt` (e.g. `UserNav.toEntity(...)`), passed as `.data("nav", ...)`:
+its `nav` parameter in the resource with the area's builder in `PageNav.kt` (`UserNav`, `ImportNav`, `DeveloperNav` with nested object paths, e.g. `UserNav.toEntity(...)`), passed as `.data("nav", ...)`:
 
 ```html
 {#page-head nav=nav title=entity.entityName titleTestid="entity-title" appColor=info.appColor.name actions=true}

@@ -3,13 +3,7 @@
     {#title}{msg:commonAppName()} – {app.name} – {#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if} – {developer:developerPublishButton()}{/title}
     {#content}
     <div class="app-page-container workbench">
-        <a href="/ui/developer/apps/{app.id}/versions/{version.id}" class="back" data-testid="back-link"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>{#if version.versionNumber}{version.versionNumber}{#else}{developer:developerDraftLabel()}{/if}</a>
-        <div class="head c-{app.effectiveColor.name}">
-            <div class="t">
-                <small class="d-flex align-items-center gap-2">{#app-icon icon=app.effectiveIcon.name /}{app.name}</small>
-                <h1 data-testid="publish-version-title">{developer:developerPublishVersionTitle()}</h1>
-            </div>
-        </div>
+        {#page-head nav=nav title=developer:developerPublishVersionTitle() titleTestid="publish-version-title" appColor=app.effectiveColor.name appIcon=app.effectiveIcon.name /}
 
         <div id="publishVersionMessage" class="d-none mb-4" role="alert"></div>
 
