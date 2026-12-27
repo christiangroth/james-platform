@@ -12,11 +12,6 @@ import io.quarkus.qute.i18n.MessageBundle
 @MessageBundle("userImportDefinition")
 interface UserImportDefinitionMessages {
 
-  // shown on the import filter/mapping wizard steps, clarifying that this configuration is saved on the reusable
-  // definition (see docs/adr/0021-import-definition-job-split.md) and can be re-run later from the imports page
-  @Message
-  fun userImportDefinitionReuseHint(): String
-
   @Message
   fun userImportDefinitionColSource(): String
 

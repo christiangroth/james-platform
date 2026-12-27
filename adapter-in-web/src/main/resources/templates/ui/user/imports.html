@@ -1,21 +1,13 @@
-{#include layout.html}
+{#include shell.html}
+    {#head}<link rel="stylesheet" href="/workbench.css?v={assetVersion}">{/head}
     {#title}{msg:commonAppName()} – {user:userImportsTitle()}{/title}
     {#content}
-    <div class="app-page-container py-4 px-3 px-md-4">
-        <nav aria-label="{msg:commonBreadcrumbAriaLabel()}" class="page-breadcrumb mb-4">
-            <ol class="breadcrumb mb-0">
-                {#breadcrumb-home homeUrl="/ui/user/dashboard" homeLabel=user:userBreadcrumbDashboardLabel() /}
-                <li class="breadcrumb-item active" aria-current="page" data-testid="breadcrumb-imports">{user:userImportsTitle()}</li>
-            </ol>
-        </nav>
-
-        <div class="d-flex align-items-center mb-4 gap-2">
-            <h1 class="fs-4 fw-semibold mb-0" data-testid="imports-title">{user:userImportsTitle()}</h1>
-            <div class="d-flex gap-2 ms-auto">
-                <a href="/ui/user/imports/connections"
-                   class="btn btn-app-secondary btn-sm"
-                   data-testid="import-connections-link">
-                    <i class="bi bi-plug me-1" aria-hidden="true"></i>{user:userImportConnectionsNavLabel()}
+    <div class="app-page-container workbench">
+        <div class="head">
+            <div class="t"><h1 data-testid="imports-title">{user:userImportsTitle()}</h1></div>
+            <div class="d-flex gap-2">
+                <a href="/ui/user/imports/connections" class="btn btn-app-secondary btn-sm" title="{user:userImportConnectionsNavLabel()}" data-testid="import-connections-link">
+                    <i class="bi bi-plug" aria-hidden="true"></i><span class="d-none d-sm-inline">{user:userImportConnectionsNavLabel()}</span>
                 </a>
                 {#if !appOptions.isEmpty}
                 <button type="button" class="btn btn-app-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newImportModal" title="{user:userNewImportButtonLabel()}" aria-label="{user:userNewImportButtonLabel()}" data-testid="new-import-button">
@@ -64,7 +56,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="d-flex gap-2 ms-auto">
+                    <div class="d-flex flex-wrap gap-2 ms-auto">
                         {#if definition.inProgressJobs.isEmpty}
                         <button type="button" class="btn btn-app-secondary btn-sm run-definition-button" data-definition-id="{definition.id}" {#if !definition.configured}disabled{/if} title="{#if definition.configured}{userImportDefinition:userImportDefinitionRunButton()}{#else}{userImportDefinition:userImportDefinitionNotConfiguredHint()}{/if}" aria-label="{userImportDefinition:userImportDefinitionRunButton()}" data-testid="run-definition-button">
                             <i class="bi bi-play-fill" aria-hidden="true"></i>

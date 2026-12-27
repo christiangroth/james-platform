@@ -790,7 +790,8 @@ class UserImportResourceTests {
       .statusCode(200)
       .extract().body().asString()
 
-    assertTrue(html.contains("data-testid=\"breadcrumb-imports\""), "Expected a top-level, non-app-scoped Imports breadcrumb")
+    assertTrue(html.contains("data-testid=\"imports-title\"") && !html.contains("data-testid=\"breadcrumb-imports\""), "Expected the imports list as a top-level navigation page without breadcrumb")
+    assertTrue(html.contains("data-tab=\"imports\"") && html.contains("data-tab=\"developer\""), "Expected Import and Entwicklung as own navigation entries")
     assertTrue(!html.contains("data-testid=\"breadcrumb-app\""), "Expected the imports list to no longer be scoped under a single app in the breadcrumbs")
     assertTrue(html.contains("data-testid=\"definition-app\""), "Expected the target app installation column to be rendered on the definition row")
     assertTrue(

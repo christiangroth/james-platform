@@ -203,6 +203,8 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
 
 - **List view** – shows all objects of an Entity; supports deletion, sorting by any column, and user-defined sort parameters. A Developer may configure default sort parameters; the User may override them at runtime.
 - **Navigation (user pages)** – all user pages use the light layout `shell.html`: on phones (< 700 px) a tab bar with *Mein Tag*, *+* (capture), *Reports* and *Mehr*;
+  for users with the import role *Import* and for developers *Entwicklung* are own entries of the rail and the sidebar (on phones as tiles on top of *Mehr*,
+  which stays marked on these pages);
   on tablets the same items as a rail (with the installed Apps as icons); on desktops (>= 1024 px) a sidebar that also lists the installed Apps with icon and accent
   color. Color (`AppColor`, fixed palette) and icon (`AppIcon`, fixed set of inline SVG line icons, symbols `ai-<NAME>` in `tags/app-icon-sprite.html`) are picked by
   the developer as the App's default and can be overridden by every user per installation (page "Farbe und Icon" of the App, stored at the installation, "Auf
@@ -1196,8 +1198,9 @@ Node.js, or build steps are required.
 
 - Templates: Qute (Quarkus SSR)
 - CSS: user pages use the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, icons as inline SVG or CSS masks) and
-  `shell.js` (capture sheet, toasts, and a small stand-in for the Bootstrap modal/collapse/tab/dropdown behaviour the shared page markup relies on); developer, admin,
-  monitoring and import pages keep `layout.html` with Bootstrap 5 via WebJar. echarts and marked load only on report pages.
+  `shell.js` (capture sheet, toasts, and a small stand-in for the Bootstrap modal/collapse/tab/dropdown behaviour the shared page markup relies on); the import pages add `workbench.css`
+  (wizard, tables, filter rules and the other building blocks of the workbench markup); developer, admin and
+  monitoring pages keep `layout.html` with Bootstrap 5 via WebJar. echarts and marked load only on report pages.
 - Interactivity: Vanilla JS (fetch API)
 - Icons: Bootstrap Icons via WebJar
 - Live Updates: Server-Sent Events via native `EventSource` API
