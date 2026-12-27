@@ -20,7 +20,7 @@
         <div class="tile c-{info.appColor.name}" data-testid="installed-app-card">
             <h3>
                 <i class="dot" aria-hidden="true"></i>
-                <a href="/ui/user/apps/{info.installedAppId}" data-testid="installed-app-tile" aria-label="{user:userOpenInstalledAppAriaLabel(info.appName)}"><span data-testid="installed-app-name">{info.appName}</span></a>
+                <a href="/ui/user/apps/{info.installedAppId}" class="tile-link" data-testid="installed-app-tile" aria-label="{user:userOpenInstalledAppAriaLabel(info.appName)}"><span data-testid="installed-app-name">{info.appName}</span></a>
             </h3>
             {#if !info.appActive}
             <span class="muted small" data-testid="installed-app-deactivated-info">{user:userAppDeactivatedBadge()}</span>

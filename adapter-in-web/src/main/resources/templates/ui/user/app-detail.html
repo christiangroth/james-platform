@@ -41,7 +41,7 @@
     <p class="empty muted" data-testid="no-data-message">{user:userNoEntitiesDefinedMessage()}</p>
     {#else}
     <h2 class="sec">{ui:uiAppCapture()}</h2>
-    <div data-testid="entity-tiles">
+    <div data-testid="{#if entityTabs.size > 1}entity-tiles{#else}entity-capture{/if}">
         {#for tab in entityTabs}
         <div class="cap" data-testid="entity-tile-card">
             <a href="/ui/user/apps/{info.installedAppId}/entities/{tab.entityId}" class="t" data-testid="entity-tile" aria-label="{user:userOpenEntityAriaLabel(tab.entityName)}">
