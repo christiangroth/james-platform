@@ -8,11 +8,11 @@ focused libraries with a clear purpose. Your code is as minimal as needed and as
 ## Technology Stack
 
 - **Templates:** Qute (Quarkus SSR)
-- **CSS:** Bootstrap 5 via WebJar
-- **Interactivity:** Vanilla JS with `fetch()` API
-- **Icons:** Font Awesome via WebJar
+- **CSS:** own stylesheets `shell.css` / `workbench.css` (no CSS framework)
+- **Interactivity:** Vanilla JS with `fetch()` API, `shell.js` for the layout (sheet, toasts, picker)
+- **Icons:** inline SVG symbols (layout icons in `shell.html`, app icons in `tags/app-icon-sprite.html`)
 - **Live Updates:** Server-Sent Events via `sse-utils.js` helper
-- **Markdown rendering:** marked via WebJar (used exclusively on docs and release notes pages)
+- **Charts / Markdown:** echarts on report pages, marked on report, docs and release notes pages (WebJars)
 - **Not used:** React, Vue, Angular, TypeScript, Webpack, npm, Node.js, htmx
 
 ## Architecture Principles
@@ -25,12 +25,12 @@ dedicated view model class inside `adapter-in-web`.
 
 ## Coding Principles
 
-- All WebJar includes belong exclusively in `layout.html` – no inline CSS in templates
-- **No inline `style=` on standard UI components** – use the CSS component classes defined in `layout.html` instead; inline styles are only acceptable for truly one-off layout tweaks that are not part of a pattern
-- Interactions and form submissions via `fetch()` API; use `postWithButton` helper from `settings-utils.js` for standard POST actions
+- Stylesheets are `shell.css` (all pages) and `workbench.css` (import and developer pages); WebJar includes (echarts, marked, mermaid) only on the pages that need them
+- **No inline `style=` on standard UI components** – use the CSS component classes instead; inline styles are only acceptable for truly one-off layout tweaks that are not part of a pattern
+- Interactions and form submissions via `fetch()` API
 - Vanilla JS only; kept minimal and commented for non-trivial logic (e.g., SSE handling)
 - Fragments are independently renderable – they work as both SSE push targets and initial page loads
-- WebJar dependencies (Bootstrap, Font Awesome) are managed via the Gradle version catalog (`libs.versions.toml`)
+- WebJar dependencies are managed via the Gradle version catalog (`libs.versions.toml`)
 - The visible application name rendered in HTML is **James Platform**
 - No business logic in templates – domain decisions belong in the backend, presentation transformations belong in the resource class or `adapter-in-web`
 - No literal user-facing text in templates – only i18n message bundle placeholders (see "Internationalization (i18n)" below)
@@ -42,7 +42,7 @@ dedicated view model class inside `adapter-in-web`.
   for a single word or a one-off page; add the key to the appropriate `*Messages` bundle and its `messages/<qualifier>_de.properties` file instead
 - Templates must not contain literal user-facing text – every piece of text is a placeholder resolved via a Qute message bundle, e.g. `{msg:loginTitle()}` or `{developer:developerDraftLabel()}`
 - Message bundles are split by area, each with its own qualifier/prefix, interface file, and properties file – pick the bundle by where the text is used, not by who is logged in:
-  - **Base** (`msg:`) – `AppMessages` / `messages/msg_de.properties`: login, common (`commonCancel`, `commonSave`, …), property types, `layout.html`/navigation, `error.html`, profile, and anything shared across areas
+  - **Base** (`msg:`) – `AppMessages` / `messages/msg_de.properties`: login, common (`commonCancel`, `commonSave`, …), property types, navigation, `error.html`, profile, and anything shared across areas
   - **Developer** (`developer:`) – `DeveloperMessages` / `messages/developer_de.properties`: everything under `ui/developer/**` plus `DeveloperAppResource`
   - **User** (`user:`) – `UserMessages` / `messages/user_de.properties`: everything under `ui/user/**` (dashboard, app store, app data) plus the backing resource classes
   - **Admin** (`admin:`) – `AdminMessages` / `messages/admin_de.properties`: `ui/admin/**` plus `AdminUserManagementResource`
@@ -58,9 +58,7 @@ dedicated view model class inside `adapter-in-web`.
   `*_xx.properties` file; it is a build artifact, not source
 - Error codes passed from the backend (e.g. `LoginError`) are still mapped to human-readable text in the resource class, but that text must come from the appropriate `*Messages` bundle, not a hardcoded string
 - The application name **James Platform** is a brand name and its text never actually changes between locales, but it is still resolved via `{msg:commonAppName()}` like any other
-  text – never hardcoded – so it is included in every page `<title>`, the login heading, the navbar logo's `aria-label`, and the `<meta name="application-name">` tag in
-  `layout.html`
-- Parametrized message methods (e.g. `fun developerEntityHeading(name: String): String`) work because `adapter-in-web`'s Kotlin compilation enables the `javaParameters` compiler
+  text – never hardcoded – so it is included in every page `<title>`, the login heading, the navigation brand and the `<meta name="application-name">` tag
   option (see `adapter-in-web/build.gradle.kts`) – without it, Qute cannot resolve `{name}`-style placeholders via reflection on Kotlin-compiled methods
 - Reuse existing keys across pages wherever the text is identical (e.g. `commonCancel`, `commonSave`, `commonDelete`, `developerBreadcrumbDevelopment`, `developerDraftLabel`) instead
   of adding near-duplicate keys
@@ -89,48 +87,38 @@ SSE streams deliver named string events (e.g. `refresh-playback-data`) from the 
 5. The fragment template must be independently renderable (no dependency on page-level context)
 ## Design Principles
 
-Dark, technical appearance – fitting a developer tool. No generic Bootstrap default styling.
+Plain, warm and calm, mobile first (phones from 320 px to desktop).
 
-- Dark backgrounds (#121212 page, #1e1e1e cards, #000000 navbar) with light text (#e0e0e0)
-- **Blue** (`--color-action: #0d6efd`) for primary action buttons (OK, Save, Submit, general actions) → use `.btn-app-primary`
-- **Red** (`--color-danger: #dc3545`) for destructive action buttons (Delete, Remove, irreversible actions) → use `.btn-app-danger`
-- **Muted/secondary** buttons for navigation and non-critical actions (Logout, Pagination) → use `.btn-app-secondary`
+- Warm paper-like page color (`--bg`) with opaque surfaces (`--surface`) and soft dividers (`--line`); the accent color (`--accent`) marks primary actions → `.btn-app-primary`
+- Destructive actions use `--bad` → `.btn-app-danger`; navigation and non-critical actions → `.btn-app-secondary`
 - Cards have a subtle border, no heavy shadow stack
-- Borders/dividers (`--color-border`, `--color-border-muted`) must stay visibly lighter than card/page backgrounds – this is a dark theme, not a low-contrast one. Tables, card outlines, and dividers must remain easy to scan; re-check contrast whenever a new dark-themed component is added
-- Monospace font for technical values (track IDs, timestamps, queue numbers)
-- Live indicators (●) in green with subtle CSS pulse animation
-- No clutter – whitespace is a design element
-- Empty states are designed – no raw "No data found" text; include a descriptive message and context
-- Error states are designed – Bootstrap toast notifications with clear, user-friendly messages
+- Monospace or tabular figures (`.num`) for technical values and numbers
+- No clutter – whitespace is a design element; no explanatory hint texts
+- Empty states are designed (`.empty`), errors are shown as a toast or alert with a clear, user-friendly message
 
-Both a dark and a light theme are implemented. All colors are defined as CSS custom properties in `layout.html` under `:root` (dark, default) and `[data-theme="light"]`
-(light override) – **never hardcode a hex color in a template**; always reference the existing variable (e.g. `var(--color-text-muted)`) so both themes stay correct
-automatically.
+Both a light and a dark theme are implemented. All colors are CSS custom properties in `shell.css` under `:root` (light, default) and `[data-theme="dark"]` – **never hardcode
+a hex color in a template**; always reference a variable (e.g. `var(--muted)`) so both themes stay correct automatically.
 
-Icons are the [Bootstrap Icons](https://icons.getbootstrap.com/) webfont (`org.webjars.npm:bootstrap-icons`, linked in `layout.html`) rendered as `<i class="bi bi-name"></i>`. The only remaining hand-drawn SVGs are genuine brand logos that aren't in that icon set: the app's own gradient logo (`#icon-nav-app` in the shared SVG sprite, also embedded standalone in `favicon.svg`), the Grafana logo (`#icon-nav-grafana`), and the MongoDB logo (`#icon-nav-mongodb`).
+The app logo is the inline symbol `#i-logo` in `shell.html` (also standalone in `favicon.svg`); the login page draws it in the accent color.
 
 ### Theme switching
 
-- The active theme is controlled by a `data-theme="dark"|"light"` attribute on `<html>`, set by an inline script at the very top of `<head>` in `layout.html` (before any
-  stylesheet) to avoid a flash of the wrong theme on page load.
-- Default (no stored preference): the OS/browser `prefers-color-scheme` setting is detected via `matchMedia` and followed live if it changes later.
-- Manual override: the sun/moon toggle button in the navbar (`#theme-toggle`, wired up in `theme-utils.js`) flips `data-theme` and persists the choice to `localStorage` under
-  the `theme` key; once a manual choice exists, OS theme changes are no longer followed.
-- The toggle button is rendered directly in `layout.html`'s navbar markup (outside any `{#insert}` block) so it is present on every page, including the login page.
+- The active theme is controlled by a `data-theme="dark"|"light"` attribute on `<html>`, set by an inline script at the very top of `<head>` in `shell.html` and `login.html`
+  (before any stylesheet) to avoid a flash of the wrong theme on page load.
+- Default (no stored preference): the OS/browser `prefers-color-scheme` setting.
+- Manual override: the "Dunkles Design" switch on the "Mehr" page (`#theme-switch`, wired up in `shell.js`) sets `data-theme` and persists the choice to `localStorage` under
+  the `theme` key.
 
 ### Language switching
 
-Unlike the theme toggle, the language choice must be known **server-side** before a page is rendered, since text is resolved by Qute message bundles during SSR (not via CSS). The
-mechanism therefore differs from the client-only theme toggle:
+Unlike the theme, the language choice must be known **server-side** before a page is rendered, since text is resolved by Qute message bundles during SSR (not via CSS):
 
-- The active language is a `lang` cookie (`de` or `xx`, default `de`), persisted client-side – this is the "client persistent" option; there is no server-side/profile persistence.
+- The active language is a `lang` cookie (`de` or `xx`, default `de`), persisted client-side; there is no server-side/profile persistence.
 - `AppTemplateGlobals` (`adapter-in-web/.../adapter/in/web/AppTemplateGlobals.kt`) reads the `lang` cookie once per request via the injected `RoutingContext` and calls
   `TemplateInstance.setLocale(...)` inside the global `addTemplateInstanceInitializer` hook – this is the **single, central** place locale resolution happens; individual resource
   classes and templates never need to handle it themselves.
-- The `de`/`xx` toggle button in the navbar (`#language-toggle`, wired up in `language-utils.js`) sets the `lang` cookie and reloads the page so the new locale takes effect
-  immediately; it is rendered next to the theme toggle, outside any `{#insert}` block, so it is present on every page including the login page.
-- `<html lang="{currentLanguage}">` in `layout.html` reflects the resolved language (also exposed as the `currentLanguage` template global) and drives which toggle label
-  (`.language-toggle-label-de` / `.language-toggle-label-xx`) is visible via CSS, the same pattern as the theme toggle's sun/moon icons.
+- The `DE`/`_` button on the "Mehr" page (`#language-toggle`, wired up in `language-utils.js`, monitoring users only) sets the `lang` cookie and reloads the page.
+- `<html lang="{currentLanguage}">` reflects the resolved language (also exposed as the `currentLanguage` template global).
 - **`xx` ("Underscore") is an artificial test locale**, not a real translation: it is generated automatically at build time (`generatePseudoLocaleMessages` task in
   `adapter-in-web/build.gradle.kts`) from every `messages/<qualifier>_de.properties` file by replacing each letter/digit with `_` while keeping whitespace, punctuation and other
   special characters, and preserving `{param}` placeholders untouched. Its purpose is to make any template text that is **not** routed through a message bundle immediately obvious
@@ -140,11 +128,12 @@ mechanism therefore differs from the client-only theme toggle:
 
 ## User Layout (shell.html)
 
-User pages include `shell.html`, not `layout.html`. Rules for these pages:
+All pages except the login page include `shell.html`. Rules for these pages:
 
-- No Bootstrap, no icon font, no marked: system font, icons as inline SVG (`<svg class="i"><use href="#i-plus"/></svg>`, symbols in `shell.html`) or as
-  `<i class="bi bi-...">` (rendered as CSS masks by `shell.css`). echarts and marked only on report pages.
+- No Bootstrap, no icon font: system font, icons as inline SVG (`<svg class="i"><use href="#i-plus"/></svg>`, symbols in `shell.html`) or as
+  `<i class="bi bi-...">` (rendered as CSS masks by `shell.css`). echarts only on report pages, marked only on report, documentation and release notes pages.
 - No explanatory hint texts; every text comes from a message bundle (new texts of the layout in `ui_de.properties` / `UiMessages`).
+- The page background is the page color with two soft, viewport-fixed glows (`body::before`, `--glow-a`/`--glow-b`); cards, sheets and bars stay opaque.
 - Every element works in light and dark mode: use the variables of `shell.css` (`--bg`, `--surface`, `--line`, `--text`, `--muted`, `--accent`, ...), never fixed colors.
   App accents use the class `c-<AppColor>` which sets `--app`; the App icon is `{#app-icon icon=... /}` (`<svg class="ai">`, stroked in `--app`).
 - Building blocks: `.head` (page title), `.sec` (section label), `.group` + `.li` (list rows), `.cap` (capture row), `.tile`, `.chips`, `.pill`, `.banner`, `.empty`.
@@ -152,37 +141,14 @@ User pages include `shell.html`, not `layout.html`. Rules for these pages:
   `JamesShell.openForm(url, title, subtitle)` does the same from script. Embedded form pages call `JamesShell.saved(message)` / `JamesShell.requestDelete(url, id)`.
 - Import and developer pages additionally load `workbench.css` in `{#head}`; it holds the wizard, table, filter rule and editor building blocks.
 - A page query costs a database round trip each: load what a page needs in batch queries, never per App or per object.
+- The login page `login.html` is standalone (no navigation, no session data): it links `shell.css` and uses the `body.login` / `.login-*` classes.
 
 ## CSS Component Classes
 
-All app-specific CSS classes are defined in the `<style>` block in `layout.html`. Use these instead of inline styles or Bootstrap utility-class combinations.
-
-| Class | Purpose |
-|---|---|
-| `.app-card` | Dark card with app border – use on `<div class="card">` |
-| `.app-table` | Transparent table for use inside dark cards |
-| `.app-section-label` | Muted small subtitle / section label inside cards |
-| `.app-section-header` | Muted uppercase header label (e.g. "ENTITIES", "REPORTS") |
-| `.app-tile-title` | Tile title inside a Bootstrap `.stretched-link` that makes the whole tile clickable |
-| `.app-tile-link` | Link or button inside a stretched-link tile, kept above the stretched link (e.g. the report links on dashboard app tiles); `.app-tile-links` styles a list of them |
-| `.app-navbar` | Navbar background |
-| `.app-form-control` | Dark-themed form input – add alongside Bootstrap `.form-control` |
-| `.app-select` | Dark-themed select dropdown – add alongside Bootstrap `.form-select` |
-| `.app-modal-content` | Dark-themed modal dialog – use on `<div class="modal-content">` |
-| `.app-accordion-item` | Dark-themed accordion item – use on `<div class="accordion-item">` |
-| `.app-readonly-banner` | Muted alert banner for published/read-only content – use on `<div class="alert">` |
-| `.app-alert-success` | Theme-aware success alert banner – use on `<div class="alert">` |
-| `.app-alert-danger` | Theme-aware danger alert banner – use on `<div class="alert">` |
-| `.btn-app-primary` | **Blue** primary action button (OK, Save, Submit) – add alongside Bootstrap `.btn` |
-| `.btn-app-danger` | **Red** destructive button (Delete, Remove) – add alongside Bootstrap `.btn` |
-| `.btn-app-secondary` | Muted secondary button (navigation, cancel, pagination) – add alongside Bootstrap `.btn` |
-| `.app-badge-processing` | Blue status badge (`PROCESSING`) – add alongside Bootstrap `.badge` |
-| `.app-badge-failed` | Red status badge (`FAILED`) – add alongside Bootstrap `.badge` |
-| `.app-badge-high` | Red priority badge (`HIGH`) – add alongside Bootstrap `.badge` |
-| `.app-badge-muted` | Grey status/label badge – add alongside Bootstrap `.badge` |
-| `.docs-content` | Markdown-rendered documentation pages |
-| `.app-compare-tabs` | Wraps a two-column source/target comparison (`row` + `col-md-6`) so it renders as Bootstrap `nav-tabs` below `md` and side-by-side columns at `md` and up |
-
+There is no Bootstrap. `shell.css` holds the layout building blocks (see "User Layout") plus a small set of classes with familiar names that the shared page markup still
+uses (`.card`, `.btn`, `.btn-app-primary`/`-secondary`/`-danger`, `.form-control`, `.form-select`, `.form-label`, `.alert-*`, `.badge`, `.table`, `.modal`, `.collapse`,
+`.dropdown`, a few spacing/flex utilities, and `<i class="bi bi-...">` icons rendered as CSS masks). `workbench.css` (import and developer pages) adds the wizard, table,
+filter rule, diff and editor blocks (e.g. `.app-compare-tabs`, `.app-table`). Use these classes instead of inline styles; only add a class when a pattern repeats.
 ## Button Placement Rules
 
 These rules apply to all pages and modals:
@@ -260,7 +226,7 @@ The primary target device is a small smartphone (e.g. iPhone SE) – screen widt
 </a>
 ```
 
-- Use Bootstrap's existing `d-none d-sm-inline` (or `d-sm-inline-block`) utility classes on the label `<span>` – no custom CSS needed.
+- Use the existing `d-none d-sm-inline` (or `d-sm-inline-block`) utility classes on the label `<span>` – no custom CSS needed.
 - `{#btn-icon-*}` tags are already icon-only and need no change.
 - Every button affected by this rule must always have a visible icon and a `title`/`aria-label` so icon-only mode stays accessible.
 - Apply this pattern when touching a page for other reasons, or when a button's label is causing wrapping/overflow on narrow screens; it does not need to be retrofitted everywhere in one pass.
@@ -268,7 +234,7 @@ The primary target device is a small smartphone (e.g. iPhone SE) – screen widt
 ### Responsive Comparison Panels
 
 A source/target comparison (e.g. raw import data vs. the mapped result) uses `row` + `col-md-6` columns, which already stack on narrow screens by default – but stacking still
-forces a long scroll to compare the two sides. Use the `.app-compare-tabs` wrapper instead so it becomes Bootstrap `nav-tabs` below the `md` breakpoint and stays side-by-side
+forces a long scroll to compare the two sides. Use the `.app-compare-tabs` wrapper instead so it becomes `nav-tabs` below the `md` breakpoint and stays side-by-side
 columns at `md` and up:
 
 ```html
@@ -296,8 +262,8 @@ columns at `md` and up:
 
 - The `nav-tabs` are `d-md-none` (mobile-only); the `.app-section-label` heading repeats the same text so it is `d-none d-md-block` (desktop-only) to avoid showing the label twice.
 - IDs must be unique per usage – suffix them (e.g. with a loop index) when the pattern repeats inside a `{#for}` loop.
-- No extra JS is needed: Bootstrap's bundled `Tab` plugin (already loaded site-wide) handles the `data-bs-toggle="tab"` switching; `.app-compare-tabs` CSS in `layout.html` forces
-  both panes visible at `md` and up regardless of which one is `.active`.
+- No extra JS is needed: the small modal/collapse/tab/dropdown stand-in in `shell.js` handles the `data-bs-toggle="tab"` switching; `.app-compare-tabs` CSS in `workbench.css`
+  forces both panes visible at `md` and up regardless of which one is `.active`.
 
 ## Navigation Concept
 
@@ -324,7 +290,7 @@ its `nav` parameter in the resource with the area's builder (`UserNav`, `ImportN
   The hierarchy lives in the builders, not in the templates; building it must not cost extra database queries.
 - **Test ids**: `back-link`, `page-context`, `page-context-link`, `page-title` (or the page's own title test id via `titleTestid`).
 
-`layout.html` is only used by the login page. Every other page, including the monitoring pages (health, configuration, logs, MongoDB viewer, docs) and the error page, includes `shell.html` and shows a page head; there is no breadcrumb trail anywhere. The monitoring pages go back to Technik (`TechnicalNav`), the other documents go back to the arc42 document, the error page back to Mein Tag (admins: Technik). Nested OBJECT fields in record forms show their own path line (`.object-path`, built by `object-property-fields.js`, styled with the context line classes).
+Every page except the login page (`login.html`, see "User Layout"), including the monitoring pages (health, configuration, logs, MongoDB viewer, docs) and the error page, includes `shell.html` and shows a page head; there is no breadcrumb trail anywhere. The monitoring pages go back to Technik (`TechnicalNav`), the other documents go back to the arc42 document, the error page back to Mein Tag (admins: Technik). Nested OBJECT fields in record forms show their own path line (`.object-path`, built by `object-property-fields.js`, styled with the context line classes).
 
 Lists use `.group` with `.li` rows, section heads `.sec` (with an optional text action), status labels `.pill`, hints `.banner`. Page-level forms and editors sit
 directly on the page (no enclosing card).
@@ -370,7 +336,7 @@ All data tables must follow this structure. See also the CSS classes table above
 ### Table rules
 
 - Always use `<div class="table-responsive">` as the outer wrapper.
-- Always add `app-table` alongside Bootstrap's `table` and `table-sm` classes.
+- Always add `app-table` alongside the `table` and `table-sm` classes.
 - Add `mb-0` when the table is the last element inside a card; use `mb-3` when followed by additional content.
 - Use `table-striped` for long read-only tables (e.g. health, config); omit it for interactive tables.
 - The **Actions** column header must be `class="text-end"` and each actions cell must be `class="text-end"`.
@@ -382,7 +348,7 @@ All data tables must follow this structure. See also the CSS classes table above
 ### Wide / Interactive Tables (card layout below `md`)
 
 For tables with many columns of form controls (e.g. the import filter rule table), `table-responsive` alone still forces horizontal scrolling on narrow screens. Give the
-`<table>` a dedicated class (e.g. `filter-rules-table`) and add a matching `@media (max-width: 767.98px)` block in `layout.html` that turns each `<tr>` into a bordered card and
+`<table>` a dedicated class (e.g. `filter-rules-table`) and add a matching `@media (max-width: 767.98px)` block in `workbench.css` that turns each `<tr>` into a bordered card and
 each `<td>` into a stacked field, labelled via a `data-label` attribute that mirrors the column's `<th>` text:
 
 ```html
@@ -539,31 +505,12 @@ Create a new tag in `templates/tags/` when:
 
 ## Shared JavaScript Utilities
 
-The utility files below are available on the login page (`layout.html`); `shell.html` pages load `sse-utils.js` themselves in `{#scripts}` when they need live updates (health):
+`shell.html` loads `shell.js`, `sw-register.js` and `notification-badge.js` on every page. The utilities below are loaded only by the pages that need them, in `{#scripts}`:
 
-| File | Included via |
+| File | Loaded by |
 |---|---|
-| `/META-INF/resources/settings-utils.js` | `layout.html` |
-| `/META-INF/resources/sse-utils.js` | `layout.html` |
-| `/META-INF/resources/theme-utils.js` | `layout.html` |
-| `/META-INF/resources/language-utils.js` | `layout.html` |
-
-### `settings-utils.js`
-
-| Function | Signature | Description |
-|---|---|---|
-| `postWithButton` | `(btn, url, successMsg, errorPrefix, onSuccess)` | Disables `btn`, POSTs to `url`, shows a banner on success/error, then re-enables the button. Use for simple one-shot POST actions (no form body needed). |
-| `showBanner` | `(message, type, elementId?)` | Shows a Bootstrap alert inside the element with id `elementId` (defaults to `'status-banner'`) and auto-hides it after 5 seconds. `type` is a Bootstrap alert type (`'success'`, `'danger'`, etc.). |
-
-```js
-// Simple one-shot action button
-var btn = document.getElementById('sync-btn');
-btn.addEventListener('click', function () {
-    postWithButton(btn, '/ui/admin/sync', 'Synced successfully.', 'Sync failed', function () {
-        window.location.reload();
-    });
-});
-```
+| `/META-INF/resources/sse-utils.js` | `health.html` (live updates) |
+| `/META-INF/resources/language-utils.js` | `ui/user/more.html` (monitoring users only) |
 
 ### `sse-utils.js`
 
@@ -574,40 +521,16 @@ btn.addEventListener('click', function () {
 | `formatCountdown` | `(ms)` | Formats a duration in milliseconds as `HH:MM:SS`. Returns `'now'` for zero or negative values. |
 | `formatBlockedUntil` | `(epochMs)` | Formats an epoch timestamp as `HH:MM` (or `DD.MM.YYYY HH:MM` when more than 24 hours in the future). |
 
-```js
-// Live-update a fragment via SSE
-connectSse('/dashboard/events', function (event) {
-    if (event.data === 'refresh-playback-data') {
-        fadeUpdate('playback-container', '/ui/user/dashboard/playback');
-    }
-});
-```
-
-### `theme-utils.js`
-
-| Function | Signature | Description |
-|---|---|---|
-| `initThemeToggle` | `()` | Wires up the `#theme-toggle` navbar button (click to flip `data-theme` and persist to `localStorage`) and, when no manual preference is stored, follows live OS `prefers-color-scheme` changes. Called automatically on `DOMContentLoaded`. |
-
-The initial theme (before this file even loads) is set by a small inline script at the top of `<head>` in `layout.html`, reading `localStorage.theme` or falling back to
-`prefers-color-scheme`, so there is no flash of the wrong theme on page load.
-
 ### `language-utils.js`
 
 | Function | Signature | Description |
 |---|---|---|
-| `initLanguageToggle` | `()` | Wires up the `#language-toggle` navbar button (click to flip the `lang` cookie between `de` and `xx`, then reload the page so SSR re-renders in the new locale). Called automatically on `DOMContentLoaded`. |
-
-Unlike the theme toggle, the language must be known server-side before rendering (see "Language switching" above), so this reloads the page rather than only updating an attribute.
+| `initLanguageToggle` | `()` | Wires up the `#language-toggle` button (click to flip the `lang` cookie between `de` and `xx`, then reload the page so SSR re-renders in the new locale). Called automatically on `DOMContentLoaded`. |
 
 ### When to use which utility
 
-- Use `postWithButton` for simple action buttons where no form data is sent and no modal is involved.
-- Use the `fetch()` + `showMessage` pattern directly (documented in "Form Submissions and Action Results") for form submissions and modal-based actions.
-- Use `showBanner` for pages that already use `settings-utils.js` and have a dedicated `#status-banner` element.
 - Use `connectSse` + `fadeUpdate` for any page that needs live push updates from the backend.
-
-> **`showBanner` vs `showMessage`:** `showBanner` (from `settings-utils.js`) writes to a page-level `#status-banner` element and is suited to simple action feedback outside of modals. `showMessage` is a per-page JS function (defined inline in the page `<script>` block; see "Form Submissions and Action Results") that writes to `#page-message` and is used for form submissions and modal-based actions. Use whichever matches the page's existing feedback element.
+- Form submissions and actions use `fetch()` directly (see "Form Submissions and Action Results"); feedback goes to the shell toast (`JamesShell.toast`) or the page message element.
 
 ## Property Units Form Pattern
 
@@ -650,7 +573,7 @@ messages.
 
 - Read the `error` query parameter on the login page template.
 - Map the code to a human-readable message via `AppMessages` (mapping lives in `LoginResource`, see "Internationalization (i18n)" above).
-- Display the message as a Bootstrap alert (`.alert-danger`) at the top of the login form.
+- Display the message as an alert (`.alert-danger`) at the top of the login form.
 - Do **not** expose the raw error code to the user.
 
 > **Note:** This query-parameter pattern applies **only to the login page**, where a browser-level redirect is required after form POST. All other form submissions and actions must
@@ -727,4 +650,4 @@ The message panel element must be present in the page HTML (hidden by default wi
 - No blocking resources; critical CSS inline where needed
 - Accessibility: semantic HTML, aria-labels where interactive controls lack visible text labels
 - Page load must not flash unstyled content – layout template is the single source of truth for global styles and scripts
-- **No dark text on unclear backgrounds** – always use defined CSS color variables (`--color-text-primary`, `--color-text-muted`) to ensure text is visible on dark backgrounds; never use undefined custom properties (e.g. `--color-text`) or hard-coded color values outside of `layout.html`
+- **No dark text on unclear backgrounds** – always use defined CSS color variables (`--text`, `--muted`, ...) so text stays readable in light and dark mode; never use undefined custom properties or hard-coded color values outside of `shell.css` / `workbench.css`

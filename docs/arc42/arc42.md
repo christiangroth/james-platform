@@ -1199,12 +1199,13 @@ Node.js, or build steps are required.
 **Technology stack:**
 
 - Templates: Qute (Quarkus SSR)
-- CSS: user pages use the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, icons as inline SVG or CSS masks) and
-  `shell.js` (capture sheet, toasts, and a small stand-in for the Bootstrap modal/collapse/tab/dropdown behaviour the shared page markup relies on); the import and developer pages add
-  `workbench.css` (wizard, tables, filter rules, editor and the other building blocks of the workbench markup); the technical overview, user management, release notes and the monitoring pages use it as well; only the login page keeps
-  `layout.html` with Bootstrap 5 via WebJar. echarts loads only on report pages, marked on documentation and release notes pages.
+- CSS: every page uses the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, a soft viewport-fixed background glow, icons as
+  inline SVG or CSS masks) and `shell.js` (capture sheet, toasts, and a small stand-in for the modal/collapse/tab/dropdown behaviour the shared page markup relies on); the import
+  and developer pages add `workbench.css` (wizard, tables, filter rules, editor and the other building blocks of the workbench markup); the technical overview, user management,
+  release notes and the monitoring pages use it as well. The login page is a standalone template on `shell.css`. No CSS framework or icon font is loaded; echarts loads only on
+  report pages, marked on documentation and release notes pages.
 - Interactivity: Vanilla JS (fetch API)
-- Icons: Bootstrap Icons via WebJar
+- Icons: inline SVG symbols (layout icons in `shell.html`, app icons in `tags/app-icon-sprite.html`)
 - Live Updates: Server-Sent Events via native `EventSource` API
 - Markdown rendering: marked via WebJar (docs and release notes pages)
 - Diagram rendering: Mermaid via WebJar (Docs page only; GitHub renders the same `​```mermaid` blocks natively)

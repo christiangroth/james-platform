@@ -23,8 +23,6 @@ dependencies {
   api("io.quarkus:quarkus-web-dependency-locator")
   implementation("io.quarkus:quarkus-micrometer")
 
-  implementation(libs.bootstrap)
-  implementation(libs.bootstrapIcons)
   implementation(libs.marked)
   implementation(libs.mermaid)
   implementation(libs.echartsWebjar)

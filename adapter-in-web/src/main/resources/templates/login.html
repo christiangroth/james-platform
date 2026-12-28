@@ -1,48 +1,59 @@
-{#include layout.html}
-    {#content}
-    <div class="login-shell d-flex flex-column flex-md-row">
-        <div class="login-hero d-flex flex-column justify-content-center flex-fill px-4 px-md-5 py-4 py-md-0">
-            <div class="login-hero-content">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 32 32" class="mb-3" aria-hidden="true"><use href="#icon-nav-app"/></svg>
-                <h1 class="fs-2 fw-semibold mb-2">{msg:commonAppName()}</h1>
-                <p class="login-hero-tagline mb-4">{msg:loginHeroTagline()}</p>
-                <div class="d-flex flex-column gap-3">
-                    <div class="login-hero-feature">
-                        <i class="bi bi-gear" style="font-size:18px;" aria-hidden="true"></i>
-                        <span>{msg:loginHeroFeatureDataModels()}</span>
-                    </div>
-                    <div class="login-hero-feature">
-                        <i class="bi bi-cart" style="font-size:18px;" aria-hidden="true"></i>
-                        <span>{msg:loginHeroFeatureInstallApps()}</span>
-                    </div>
-                    <div class="login-hero-feature">
-                        <i class="bi bi-activity" style="font-size:18px;" aria-hidden="true"></i>
-                        <span>{msg:loginHeroFeatureDocsHealth()}</span>
-                    </div>
-                </div>
+<!DOCTYPE html>
+<html lang="{currentLanguage}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="application-name" content="{msg:commonAppName()}">
+    <meta name="description" content="{msg:commonAppDescription()}">
+    <title>{msg:loginTitle()} · {msg:commonAppName()}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-title" content="James">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('theme');
+                var theme = (stored === 'light' || stored === 'dark')
+                    ? stored
+                    : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/shell.css?v={assetVersion}">
+</head>
+<body class="login">
+    <main>
+        <div class="login-box">
+            <div class="login-brand">
+                <svg class="login-logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9"/><path d="M19 8v11.6c0 3.1-2 5-5 5-2.3 0-4.1-1.1-5.2-3"/><circle cx="23.2" cy="8.4" r="1.8"/></svg>
+                <h1>{msg:commonAppName()}</h1>
             </div>
-        </div>
-        <div class="d-flex justify-content-center align-items-center flex-fill p-4">
-            <div style="max-width: 360px; width: 100%;">
-                {#if errorMessage}
-                <div class="alert alert-danger mb-4 text-start" role="alert">{errorMessage}</div>
-                {/if}
-                <div class="card app-card p-4">
-                    <h2 class="fs-6 fw-semibold mb-3">{msg:loginTitle()}</h2>
-                    <form method="post" action="/login">
-                        <div class="mb-3">
-                            <label for="username" class="form-label">{msg:loginUsernameLabel()}</label>
-                            <input type="text" class="form-control app-form-control" id="username" name="username" autocomplete="username" required>
-                        </div>
-                        <div class="mb-4">
-                            <label for="password" class="form-label">{msg:loginPasswordLabel()}</label>
-                            <input type="password" class="form-control app-form-control" id="password" name="password" autocomplete="current-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-app-primary w-100" data-testid="login-button">{msg:loginSubmitButton()}</button>
-                    </form>
+            {#if errorMessage}
+            <div class="alert alert-danger" role="alert" data-testid="login-error">{errorMessage}</div>
+            {/if}
+            <form method="post" action="/login" class="card login-card">
+                <h2>{msg:loginTitle()}</h2>
+                <div>
+                    <label for="username" class="form-label">{msg:loginUsernameLabel()}</label>
+                    <input type="text" class="form-control" id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
                 </div>
-            </div>
+                <div>
+                    <label for="password" class="form-label">{msg:loginPasswordLabel()}</label>
+                    <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-app-primary" data-testid="login-button">{msg:loginSubmitButton()}</button>
+            </form>
+            <small class="app-version num">{appBuildVersion}</small>
         </div>
-    </div>
-    {/content}
-{/include}
+    </main>
+    <script src="/sw-register.js?v={assetVersion}"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@
   --color-bg-page: var(--bg); --color-bg-card: var(--surface); --color-bg-nested: var(--sunk); --color-border: var(--line); --color-border-muted: var(--muted);
   --color-text-primary: var(--text); --color-text-muted: var(--muted); --color-action: var(--accent); --color-danger: var(--bad); --color-required: var(--bad);
   --color-warning-text: var(--warn); --color-row-hover-overlay: rgba(0, 0, 0, .04);
+  --glow-a: rgba(61, 90, 153, .10); --glow-b: rgba(63, 122, 74, .10);
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -19,6 +20,7 @@
   --app-RED: #ef8a80; --app-ORANGE: #f0a060; --app-AMBER: #e0b85a; --app-OLIVE: #a8c770; --app-GREEN: #86c890;
   --app-TEAL: #6cc4b0; --app-BLUE: #8aa8e8; --app-INDIGO: #a99ae8; --app-PURPLE: #d09ae0; --app-PINK: #e08aac;
   --color-row-hover-overlay: rgba(255, 255, 255, .05);
+  --glow-a: rgba(138, 168, 232, .06); --glow-b: rgba(134, 200, 144, .05);
 }
 .c-RED { --app: var(--app-RED); } .c-ORANGE { --app: var(--app-ORANGE); } .c-AMBER { --app: var(--app-AMBER); } .c-OLIVE { --app: var(--app-OLIVE); }
 .c-GREEN { --app: var(--app-GREEN); } .c-TEAL { --app: var(--app-TEAL); } .c-BLUE { --app: var(--app-BLUE); } .c-INDIGO { --app: var(--app-INDIGO); }
@@ -27,11 +29,32 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
-  margin: 0; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg);
+  margin: 0; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: transparent;
   min-height: 100vh; padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+/* two soft glows over the page color, fixed to the viewport so they do not end while scrolling; cards stay opaque */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 15% 20%, var(--glow-a), transparent 45%), radial-gradient(circle at 85% 80%, var(--glow-b), transparent 45%);
 }
 body.locked { overflow: hidden; }
 body.embed { padding: 0; background: var(--surface); }
+body.embed::before { content: none; }
+/* login page (login.html): no navigation, centered form */
+body.login { padding: 0; }
+body.login main { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; max-width: none; margin: 0;
+  padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.login-box { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
+.login-brand { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.login-brand h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.login-logo { width: 44px; height: 44px; flex: none; }
+.login-logo rect { fill: var(--accent); }
+.login-logo path { fill: none; stroke: var(--accent-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.login-logo circle { fill: var(--accent-ink); }
+.login-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 28px -18px var(--shadow); }
+.login-card h2 { font-size: 18px; font-weight: 700; }
+.login-card .btn { width: 100%; margin-top: 4px; }
+.login .app-version { text-align: center; font-size: 13px; color: var(--muted); }
 h1, h2, h3, h4, h5, h6, p, ul, ol, figure { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

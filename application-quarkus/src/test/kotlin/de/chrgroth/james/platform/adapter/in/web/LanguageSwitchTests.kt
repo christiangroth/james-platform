@@ -48,25 +48,13 @@ class LanguageSwitchTests {
   }
 
   @Test
-  fun `language toggle button is present with both language labels`() {
+  fun `login page shows no language toggle`() {
     given()
       .`when`()
       .get("/")
       .then()
       .statusCode(200)
-      .body(containsString("""data-testid="language-toggle-button""""))
-      .body(containsString("""class="language-toggle-label-de""""))
-      .body(containsString("""class="language-toggle-label-xx""""))
-  }
-
-  @Test
-  fun `language toggle button is disabled for anonymous users without monitoring permission`() {
-    given()
-      .`when`()
-      .get("/")
-      .then()
-      .statusCode(200)
-      .body(containsString("""data-testid="language-toggle-button" title="Sprache wechseln" aria-label="Sprache wechseln" disabled>"""))
+      .body(not(containsString("""data-testid="language-toggle-button"""")))
   }
 }
 
