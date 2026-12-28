@@ -34,10 +34,8 @@ import de.chrgroth.james.platform.domain.port.out.readmodel.AggregationRepositor
 import de.chrgroth.james.platform.domain.port.out.user.UserRepositoryPort
 import jakarta.enterprise.context.ApplicationScoped
 import mu.KLogging
-import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 @ApplicationScoped
 @Suppress("Unused")
@@ -51,6 +49,7 @@ class UserAppStoreService(
   private val appVersionMigration: AppVersionMigrationPort,
   private val outbox: OutboxPort,
   private val appConfiguration: AppConfigurationPort,
+  private val navigationCache: NavigationAppCache,
 ) : UserAppStorePort {
 
   private fun latestPublishedVersion(appId: AppId) =
@@ -108,12 +107,9 @@ class UserAppStoreService(
     ).right()
   }
 
-  // The navigation of every page lists the installed Apps; cached per user so a page view costs no extra database round trips.
-  private val navigationCache = ConcurrentHashMap<String, Pair<Instant, List<NavigationApp>>>()
-
   override fun getNavigationApps(userId: String): List<NavigationApp> {
     val now = Instant.now()
-    navigationCache[userId]?.let { (loadedAt, apps) -> if (loadedAt.plus(NAVIGATION_CACHE_TTL).isAfter(now)) return apps }
+    navigationCache.get(userId, now)?.let { return it }
     val installed = installedAppRepository.findAllByUserId(userId).filter { !it.isTest }
     val appsById = if (installed.isEmpty()) emptyMap() else appRepository.findAllByIds(installed.map { it.appId }.distinct()).associateBy { it.id }
     val apps = installed.mapNotNull { installedApp ->
@@ -122,12 +118,12 @@ class UserAppStoreService(
         NavigationApp(installedApp.id.value, app.name.value, appearance.color, appearance.icon)
       }
     }.sortedBy { it.name.lowercase() }
-    navigationCache[userId] = now to apps
+    navigationCache.put(userId, now, apps)
     return apps
   }
 
   private fun invalidateNavigation(userId: String) {
-    navigationCache.remove(userId)
+    navigationCache.invalidate(userId)
   }
 
   override fun getInstalledApps(userId: String): List<InstalledAppInfo> {
@@ -307,7 +303,5 @@ class UserAppStoreService(
     }
   }
 
-  companion object : KLogging() {
-    private val NAVIGATION_CACHE_TTL: Duration = Duration.ofMinutes(5)
-  }
+  companion object : KLogging()
 }

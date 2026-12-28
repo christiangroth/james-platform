@@ -26,6 +26,12 @@ data class ApiAppRequest @JsonCreator constructor(
   @param:JsonProperty("icon") val icon: String? = null,
 )
 
+/** The user's own color and icon of an installation; a missing or `null` field uses the App's own. Names as in `AppColor` / `AppIcon`. */
+data class ApiAppearanceRequest @JsonCreator constructor(
+  @param:JsonProperty("color") val color: String? = null,
+  @param:JsonProperty("icon") val icon: String? = null,
+)
+
 data class ApiIdsRequest @JsonCreator constructor(
   @param:JsonProperty("ids") val ids: List<String>?,
   @param:JsonProperty("path") val path: List<String>?,

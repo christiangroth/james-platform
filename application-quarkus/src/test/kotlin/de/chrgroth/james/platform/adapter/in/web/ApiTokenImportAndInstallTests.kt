@@ -1,6 +1,7 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
 import arrow.core.right
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.PropertyConstraint
 import de.chrgroth.james.platform.domain.model.user.ApiTokenScope
 import de.chrgroth.james.platform.domain.model.user.User
@@ -192,6 +193,42 @@ class ApiTokenImportAndInstallTests {
     bearer(token).`when`().get("/api/v1/user/app-store/${other.appId}").then().statusCode(404)
     bearer(token).`when`().post("/api/v1/user/app-store/${other.appId}/install").then().statusCode(404)
     bearer(token).`when`().post("/api/v1/user/app-store/${allowed.appId}/install").then().statusCode(201)
+  }
+
+  @Test
+  fun `install scope sets and resets the own color and icon of an installation`() {
+    val developer = createUser(UserRole.DEVELOPER)
+    val app = createPublishedApp(developer)
+    val user = createUser(UserRole.USER)
+    val installedAppId = install(user, app.appId)
+    val readToken = createToken(user, ApiTokenScope.USER_READ)
+    val installToken = createToken(user, ApiTokenScope.USER_INSTALL)
+    val appColor = bearer(readToken).`when`().get("/api/v1/user/apps/$installedAppId").then().statusCode(200)
+      .body("installedApp.icon", equalTo("GRID"))
+      .body("installedApp.customColor", nullValue())
+      .body("installedApp.customIcon", nullValue())
+      .extract().jsonPath().getString("installedApp.color")
+    val ownColor = if (appColor == "PURPLE") "TEAL" else "PURPLE"
+
+    json(readToken).body("""{"color":"$ownColor"}""").`when`().put("/api/v1/user/apps/$installedAppId/appearance").then().statusCode(403)
+    json(installToken).body("""{"color":"NOPE"}""").`when`().put("/api/v1/user/apps/$installedAppId/appearance").then().statusCode(400)
+    json(installToken).body("""{"color":"$ownColor","icon":"HEART"}""").`when`().put("/api/v1/user/apps/$installedAppId/appearance")
+      .then().log().ifValidationFails().statusCode(200)
+      .body("color", equalTo(ownColor))
+      .body("customColor", equalTo(ownColor))
+      .body("icon", equalTo("HEART"))
+      .body("customIcon", equalTo("HEART"))
+    assertThat(userAppStore.getNavigationApps(user.username.value).single().icon).isEqualTo(AppIcon.HEART)
+    bearer(readToken).`when`().get("/api/v1/user/apps").then().statusCode(200).body("customIcon", hasItem("HEART"))
+
+    bearer(readToken).`when`().delete("/api/v1/user/apps/$installedAppId/appearance").then().statusCode(403)
+    bearer(installToken).`when`().delete("/api/v1/user/apps/$installedAppId/appearance")
+      .then().statusCode(200)
+      .body("color", equalTo(appColor))
+      .body("icon", equalTo("GRID"))
+      .body("customColor", nullValue())
+      .body("customIcon", nullValue())
+    bearer(installToken).`when`().delete("/api/v1/user/apps/unknown/appearance").then().statusCode(404)
   }
 
   // endregion

@@ -95,7 +95,7 @@ class AppVersionManagementServiceTests {
     justRun { enqueue(any()) }
   }
   private val service: AppVersionManagementService =
-    AppVersionManagementService(appRepository, appVersionRepository, propertyConstraintPort, installedAppRepository, appVersionMigration, outbox, mockk(relaxed = true))
+    AppVersionManagementService(appRepository, appVersionRepository, propertyConstraintPort, installedAppRepository, appVersionMigration, outbox, mockk(relaxed = true), NavigationAppCache())
 
   /** A migration step for property `p-1`, making an entity carry a (compensating) migration. */
   private val fillStep = MigrationStep.FillEmptyValue(MigrationStepId("m-fill"), PropertyId("p-1"), "x")

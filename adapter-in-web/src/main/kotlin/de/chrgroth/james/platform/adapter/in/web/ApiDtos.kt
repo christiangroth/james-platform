@@ -199,6 +199,12 @@ data class ApiInstalledAppDto(
   val installedVersionNumber: String?,
   val latestVersionNumber: String?,
   val installedAt: Instant,
+  /** Effective accent color and icon: the user's own if set, else the App's. */
+  val color: String,
+  val icon: String,
+  /** The user's own color and icon for this installation, `null` when the App's is used. */
+  val customColor: String?,
+  val customIcon: String?,
 )
 
 data class ApiPublishedAppDto(
@@ -286,6 +292,10 @@ object ApiDtoMapper {
     installedVersionNumber = info.installedVersion.versionNumber?.value,
     latestVersionNumber = info.latestVersion.versionNumber?.value,
     installedAt = info.installedApp.installedAt,
+    color = info.appColor.name,
+    icon = info.appIcon.name,
+    customColor = info.installedApp.color?.name,
+    customIcon = info.installedApp.icon?.name,
   )
 
   fun appData(data: AppData, entity: EntityDefinition?) = ApiAppDataDto(

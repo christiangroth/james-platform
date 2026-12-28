@@ -69,7 +69,7 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   changed data and passwords set by an admin end up there and, per notification type, also as push notification on the phone (home screen app) or in
   the browser, including a test button.
 - **Personal Access Tokens & JSON API** – Users create deactivatable, scoped tokens on their profile for scripts and AI agents: read/write the data of all or
-  selected installed Apps, install Apps, prepare and dry-run imports, and (as Developer) create Apps, read all Apps, Versions and drafts, edit drafts, or
+  selected installed Apps, install Apps and set their own color and icon, prepare and dry-run imports, and (as Developer) create Apps, read all Apps, Versions and drafts, edit drafts, or
   release them via the `/api/v1` JSON API.
 - **Reliability** – Long-running operations (import accept, uninstall, app/user deletion, version auto-upgrade) run through a persistent outbox for at-least-once execution.
 - **In-App Documentation** – Architecture docs, ADRs, and release notes are served and rendered directly in the UI.
