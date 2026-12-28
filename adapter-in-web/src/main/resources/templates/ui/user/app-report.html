@@ -51,6 +51,8 @@
              data-text-empty="{report:reportTableEmpty()}"
              data-text-truncated="{report:reportTableTruncated()}"
              data-text-no-content="{report:reportNoContent()}"
+             data-text-calendar-months="{report:reportCalendarMonths()}"
+             data-text-calendar-weekdays="{report:reportCalendarWeekdays()}"
              data-text-stat-previous="{report:reportStatPreviousPeriod()}"
              data-text-stat-goal="{reportAdvanced:reportStatGoal()}"
              data-text-chart-unavailable="{report:reportChartUnavailable()}"
@@ -89,6 +91,8 @@
                 empty: container.getAttribute('data-text-empty'),
                 truncated: container.getAttribute('data-text-truncated'),
                 noContent: container.getAttribute('data-text-no-content'),
+                months: container.getAttribute('data-text-calendar-months'),
+                weekdays: container.getAttribute('data-text-calendar-weekdays'),
                 statPrevious: container.getAttribute('data-text-stat-previous'),
                 statGoal: container.getAttribute('data-text-stat-goal'),
                 chartUnavailable: container.getAttribute('data-text-chart-unavailable'),

@@ -42,9 +42,6 @@ interface AppConfigMessages {
   fun appConfigSettingsButtonLabel(): String
 
   @Message
-  fun appConfigSettingsHeading(): String
-
-  @Message
   fun appConfigNotDefinedError(): String
 
   @Message

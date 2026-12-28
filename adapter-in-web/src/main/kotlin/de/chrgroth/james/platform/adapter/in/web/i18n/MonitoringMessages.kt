@@ -47,6 +47,9 @@ interface MonitoringMessages {
   fun monitoringTotalLabel(): String
 
   @Message
+  fun monitoringSizeKb(size: String): String
+
+  @Message
   fun monitoringQueriesSectionLabel(): String
 
   @Message

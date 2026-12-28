@@ -10,7 +10,7 @@
   --color-bg-page: var(--bg); --color-bg-card: var(--surface); --color-bg-nested: var(--sunk); --color-border: var(--line); --color-border-muted: var(--muted);
   --color-text-primary: var(--text); --color-text-muted: var(--muted); --color-action: var(--accent); --color-danger: var(--bad); --color-required: var(--bad);
   --color-warning-text: var(--warn); --color-row-hover-overlay: rgba(0, 0, 0, .04);
-  --glow-a: rgba(61, 90, 153, .10); --glow-b: rgba(63, 122, 74, .10);
+  --glow-a: rgba(179, 71, 29, .09); --glow-b: rgba(154, 90, 0, .08);
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -20,7 +20,7 @@
   --app-RED: #ef8a80; --app-ORANGE: #f0a060; --app-AMBER: #e0b85a; --app-OLIVE: #a8c770; --app-GREEN: #86c890;
   --app-TEAL: #6cc4b0; --app-BLUE: #8aa8e8; --app-INDIGO: #a99ae8; --app-PURPLE: #d09ae0; --app-PINK: #e08aac;
   --color-row-hover-overlay: rgba(255, 255, 255, .05);
-  --glow-a: rgba(138, 168, 232, .06); --glow-b: rgba(134, 200, 144, .05);
+  --glow-a: rgba(238, 138, 95, .06); --glow-b: rgba(233, 178, 92, .045);
 }
 .c-RED { --app: var(--app-RED); } .c-ORANGE { --app: var(--app-ORANGE); } .c-AMBER { --app: var(--app-AMBER); } .c-OLIVE { --app: var(--app-OLIVE); }
 .c-GREEN { --app: var(--app-GREEN); } .c-TEAL { --app: var(--app-TEAL); } .c-BLUE { --app: var(--app-BLUE); } .c-INDIGO { --app: var(--app-INDIGO); }
@@ -32,7 +32,7 @@ body {
   margin: 0; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: transparent;
   min-height: 100vh; padding-bottom: calc(60px + env(safe-area-inset-bottom));
 }
-/* two soft glows over the page color, fixed to the viewport so they do not end while scrolling; cards stay opaque */
+/* two soft glows in the accent and amber tone of the palette over the page color, fixed to the viewport so they do not end while scrolling; cards stay opaque */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(circle at 15% 20%, var(--glow-a), transparent 45%), radial-gradient(circle at 85% 80%, var(--glow-b), transparent 45%);

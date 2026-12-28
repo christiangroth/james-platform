@@ -117,9 +117,6 @@ interface NotificationMessages {
   @Message
   fun notificationTypeTest(): String
 
-  @Message
-  fun notificationBellLabel(): String
-
   // Title and body per NotificationType, rendered by NotificationTextAdapter. Placeholders come from the notification's
   // params (see NotificationParams), e.g. `notificationImportFailedTitle=Import fehlgeschlagen: {name}`.
 

@@ -13,9 +13,6 @@ import io.quarkus.qute.i18n.MessageBundle
 interface UserImportDefinitionMessages {
 
   @Message
-  fun userImportDefinitionColSource(): String
-
-  @Message
   fun userImportDefinitionColSchedule(): String
 
   @Message
@@ -23,9 +20,6 @@ interface UserImportDefinitionMessages {
 
   @Message
   fun userImportDefinitionColLastRun(): String
-
-  @Message
-  fun userImportDefinitionColActions(): String
 
   @Message
   fun userImportDefinitionScheduleManualLabel(): String
@@ -65,6 +59,12 @@ interface UserImportDefinitionMessages {
 
   @Message
   fun userImportDefinitionScheduleDescEveryHours(hours: Int): String
+
+  @Message
+  fun userImportDefinitionScheduleIntervalMinutes(minutes: Int): String
+
+  @Message
+  fun userImportDefinitionScheduleIntervalHours(hours: Int): String
 
   @Message
   fun userImportDefinitionScheduleDescHourly(): String

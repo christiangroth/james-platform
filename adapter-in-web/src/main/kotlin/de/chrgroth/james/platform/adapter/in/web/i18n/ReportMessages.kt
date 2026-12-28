@@ -38,9 +38,6 @@ interface ReportMessages {
   fun reportValidationErrorsHeading(): String
 
   @Message
-  fun reportDefinitionValid(): String
-
-  @Message
   fun reportInvalidReportsError(names: String): String
 
   // endregion
@@ -54,6 +51,12 @@ interface ReportMessages {
   fun reportNoContent(): String
 
   @Message
+  fun reportCalendarMonths(): String
+
+  @Message
+  fun reportCalendarWeekdays(): String
+
+  @Message
   fun reportNotRenderable(): String
 
   @Message
@@ -61,9 +64,6 @@ interface ReportMessages {
 
   @Message
   fun reportTableTruncated(): String
-
-  @Message
-  fun reportLoadingFailed(): String
 
   @Message
   fun reportStatPreviousPeriod(): String
