@@ -308,6 +308,17 @@ var JamesReports = (function (global) {
         option.color = [accent, style.getPropertyValue('--app-TEAL').trim(), style.getPropertyValue('--app-BLUE').trim(), style.getPropertyValue('--app-AMBER').trim(),
             style.getPropertyValue('--app-PURPLE').trim(), style.getPropertyValue('--app-GREEN').trim(), muted];
         option.textStyle = { color: muted, fontFamily: 'inherit' };
+        // the main series' bars carry the brand gradient (from --g1 at the base to --g2 at the top), all other series keep their flat colors
+        var g1 = style.getPropertyValue('--g1').trim();
+        var g2 = style.getPropertyValue('--g2').trim();
+        var main = [].concat(option.series || [])[0];
+        if (g1 && g2 && main && main.type === 'bar') {
+            var horizontal = [].concat(option.yAxis || []).some(function (axis) { return axis.type === 'category'; });
+            var stops = [{ offset: 0, color: g1 }, { offset: 1, color: g2 }];
+            main.itemStyle = Object.assign({}, main.itemStyle, {
+                color: horizontal ? { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: stops } : { type: 'linear', x: 0, y: 1, x2: 0, y2: 0, colorStops: stops }
+            });
+        }
         ['xAxis', 'yAxis'].forEach(function (key) {
             [].concat(option[key] || []).forEach(function (axis) {
                 axis.axisLabel = Object.assign({ color: muted }, axis.axisLabel);

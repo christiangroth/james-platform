@@ -1209,7 +1209,7 @@ Node.js, or build steps are required.
 **Technology stack:**
 
 - Templates: Qute (Quarkus SSR)
-- CSS: every page uses the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, a soft viewport-fixed background glow, icons as
+- CSS: every page uses the light layout `shell.html` with `shell.css` (system font, CSS variables for light and dark mode, the brand gradient `--grad`/`--grad-btn` only on surfaces and marks (text uses the fixed `--accent`), a soft viewport-fixed background glow, icons as
   inline SVG or CSS masks) and `shell.js` (capture sheet, toasts, and a small stand-in for the modal/collapse/tab/dropdown behaviour the shared page markup relies on); the import
   and developer pages add `workbench.css` (wizard, tables, filter rules, editor and the other building blocks of the workbench markup); the technical overview, user management,
   release notes and the monitoring pages use it as well. The login page is a standalone template on `shell.css`. No CSS framework or icon font is loaded; echarts loads only on

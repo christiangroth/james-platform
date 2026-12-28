@@ -6,10 +6,10 @@
     <meta name="application-name" content="{msg:commonAppName()}">
     <meta name="description" content="{msg:commonAppDescription()}">
     <title>{#insert title}{msg:commonAppName()}{/insert}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
-    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v={assetVersion}" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon-32.png?v={assetVersion}" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={assetVersion}">
+    <link rel="manifest" href="/manifest.json?v={assetVersion}">
     <meta name="apple-mobile-web-app-title" content="James">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
@@ -45,7 +45,11 @@
         <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14v6h16v-6"/></symbol>
         <symbol id="i-tech" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
         <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
-        <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" stroke="none"/><path d="M19 8v11.6c0 3.1-2 5-5 5-2.3 0-4.1-1.1-5.2-3" style="stroke:var(--bg)" stroke-width="3.2"/><circle cx="23.2" cy="8.4" r="1.8" style="fill:var(--bg)" stroke="none"/></symbol>
+        <defs>
+            <linearGradient id="g-icon" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a63f1a"/><stop offset="1" stop-color="#e0a24f"/></linearGradient>
+            <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>
+        </defs>
+        <symbol id="i-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="url(#g-icon)" stroke="none"/><circle cx="32" cy="32" r="16" fill="none" stroke="#fffdf8" stroke-opacity=".3" stroke-width="10"/><circle cx="32" cy="32" r="16" fill="none" stroke="#fffdf8" stroke-width="10" stroke-linecap="round" stroke-dasharray="76 101" transform="rotate(-90 32 32)"/></symbol>
     </svg>
     {#app-icon-sprite /}
     {#if !embed}

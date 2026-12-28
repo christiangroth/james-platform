@@ -89,7 +89,7 @@ SSE streams deliver named string events (e.g. `refresh-playback-data`) from the 
 
 Plain, warm and calm, mobile first (phones from 320 px to desktop).
 
-- Warm paper-like page color (`--bg`) with opaque surfaces (`--surface`) and soft dividers (`--line`); the accent color (`--accent`) marks primary actions → `.btn-app-primary`
+- Warm paper-like page color (`--bg`) with opaque surfaces (`--surface`) and soft dividers (`--line`); primary actions carry the brand gradient → `.btn-app-primary`
 - Destructive actions use `--bad` → `.btn-app-danger`; navigation and non-critical actions → `.btn-app-secondary`
 - Cards have a subtle border, no heavy shadow stack
 - Monospace or tabular figures (`.num`) for technical values and numbers
@@ -99,7 +99,21 @@ Plain, warm and calm, mobile first (phones from 320 px to desktop).
 Both a light and a dark theme are implemented. All colors are CSS custom properties in `shell.css` under `:root` (light, default) and `[data-theme="dark"]` – **never hardcode
 a hex color in a template**; always reference a variable (e.g. `var(--muted)`) so both themes stay correct automatically.
 
-The app logo is the inline symbol `#i-logo` in `shell.html` (also standalone in `favicon.svg`); the login page draws it in the accent color.
+The app logo is the "Tagesring" (a three-quarter ring on the brand gradient): the inline symbol `#i-logo` in `shell.html`, inline in `login.html`, standalone in
+`favicon.svg`; the PNG icons (`favicon-16/32`, `apple-touch-icon`, `icon-192/512`, the ring stays inside the maskable safe zone) are rendered from that SVG.
+Icons and the manifest are linked with `?v={assetVersion}`; the icons in `manifest.json` and the notification icon in `sw.js` carry the first 10 hex
+chars of the file's SHA-256 (checked by `AppIconTests`), update them when an icon changes.
+
+### Color concept "warm gradient"
+
+- **The gradient is the brand mark, only on surfaces and marks, never on text:** logo, "+" button of the tab bar, primary buttons (`.btn-app-primary`, `.cta`),
+  progress rings and bars, done/check marks, the main series of bar charts (`report-renderer.js` reads `--g1`/`--g2`).
+- Tokens: `--grad` (light `#a63f1a → #e0a24f`, dark `#c4552a → #e9b25c`) for marks, `--grad-btn` for surfaces carrying text (starts darker in light, lighter in
+  dark, so button texts keep WCAG AA), `--grad-ink` for text and glyphs on the gradient (light `#fffdf8`, dark `#2a1206`), `--g1`/`--g2` for SVG
+  (`url(#g-brand)` in `shell.html`) and charts.
+- **Text and small elements use the fixed accent** (`--accent`, light `#b3471d`, dark `#ee8a5f`): links, active tab, values.
+- Background: two soft glows in terracotta and amber (`--glow-a`/`--glow-b`); cards stay opaque. App colors (`--app-*`) stay as they are: they tell Apps apart,
+  the gradient stands for James itself.
 
 ### Theme switching
 
@@ -154,9 +168,9 @@ filter rule, diff and editor blocks (e.g. `.app-compare-tabs`, `.app-table`). Us
 These rules apply to all pages and modals:
 
 ### Button Colors
-- **Save / Publish / positive actions** → blue (`.btn-app-primary`)
-- **Delete / Remove / destructive actions** → red (`.btn-app-danger`)
-- **Cancel / Back / neutral actions** → gray (`.btn-app-secondary`)
+- **Save / Publish / positive actions** → brand gradient (`.btn-app-primary`)
+- **Delete / Remove / destructive actions** → red tone (`.btn-app-danger`)
+- **Cancel / Back / neutral actions** → neutral surface (`.btn-app-secondary`)
 
 ### Button Order and Alignment
 
