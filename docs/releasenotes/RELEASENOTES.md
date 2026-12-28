@@ -1,3 +1,15 @@
+# 0.156.1 (2026.12.28)
+
+## Bugfixes / Chore
+* Restliche feste Texte (Kalendermonate in Reports, Import-Intervalle, Größenangaben) kommen jetzt aus den Textbündeln, ungenutzte Texte entfernt.
+* Ja/Nein-Auswahlen in Listen zeigen jetzt Ja und Nein statt true und false.
+* Der Hintergrundverlauf nutzt jetzt die warmen Farben des neuen Layouts.
+* Reports and "Mein Tag" open faster: report results are computed in the background after a restart, after midnight and shortly after new entries.
+
+
+
+---
+
 # 0.156.0 (2026.12.28)
 
 ## New Features
