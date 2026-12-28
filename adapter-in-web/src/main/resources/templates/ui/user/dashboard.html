@@ -9,7 +9,7 @@
         <a href="/ui/user/dashboard/customize" class="act" data-testid="customize-link">{ui:uiTodayCustomize()}</a>
     </div>
     {#if !today.captures.isEmpty}
-    <p class="lede" data-testid="today-summary"><b>{ui:uiTodayCaptured(today.done, today.captures.size)}</b></p>
+    <p class="lede sum" data-testid="today-summary"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="track"/>{#if today.donePercent > 0}<circle cx="20" cy="20" r="16" class="arc" stroke-dasharray="{today.donePercent} 101" transform="rotate(-90 20 20)"/>{/if}</svg><b>{ui:uiTodayCaptured(today.done, today.captures.size)}</b></p>
     {/if}
 
     {#if !today.captures.isEmpty || !today.pins.isEmpty || !today.notices.isEmpty}

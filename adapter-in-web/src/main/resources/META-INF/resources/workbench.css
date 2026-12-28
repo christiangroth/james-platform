@@ -89,7 +89,7 @@ a.app-wizard-link:hover { color: var(--text); }
 .app-wizard-step-disabled { opacity: .5; cursor: not-allowed; }
 .app-wizard-index { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 12px; flex: none; }
 .app-wizard-step.active .app-wizard-link { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px var(--shadow); }
-.app-wizard-step.active .app-wizard-index { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.app-wizard-step.active .app-wizard-index { background: var(--grad); border-color: transparent; color: var(--grad-ink); }
 .app-wizard-index .bi { width: 12px; height: 12px; }
 
 /* import pages: dry-run counts, data path structure, source/target comparison, filter rules */

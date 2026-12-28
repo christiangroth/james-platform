@@ -2,7 +2,7 @@
 // It caches static assets so repeat visits do not download them again, shows web push notifications and opens the app when one is tapped.
 // Pages, API calls, SSE streams and everything that is not a static asset keep going straight to the server.
 
-var ASSET_CACHE = 'james-assets-v1';
+var ASSET_CACHE = 'james-assets-v2';
 
 self.addEventListener('install', function () {
   self.skipWaiting();

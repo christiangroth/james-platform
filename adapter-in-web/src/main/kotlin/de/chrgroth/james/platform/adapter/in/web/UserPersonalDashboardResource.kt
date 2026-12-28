@@ -66,7 +66,10 @@ data class TodayView(
   val captures: List<TodayCaptureRow>,
   val pins: List<TodayPinRow>,
   val notices: List<TodayNoticeRow>,
-)
+) {
+  /** Share of the regular captures already done today, 0..100, drawn as the progress ring of the summary. */
+  val donePercent: Int get() = if (captures.isEmpty()) 0 else (done * 100 / captures.size).coerceIn(0, 100)
+}
 
 /**
  * "Mein Tag", the user's personal dashboard (ADR 0030): the start page and its customizing page. The page reads everything through
