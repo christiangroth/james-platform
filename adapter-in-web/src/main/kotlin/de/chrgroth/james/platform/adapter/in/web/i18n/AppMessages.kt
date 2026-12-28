@@ -7,18 +7,6 @@ import io.quarkus.qute.i18n.MessageBundle
 interface AppMessages {
 
   @Message
-  fun loginHeroTagline(): String
-
-  @Message
-  fun loginHeroFeatureDataModels(): String
-
-  @Message
-  fun loginHeroFeatureInstallApps(): String
-
-  @Message
-  fun loginHeroFeatureDocsHealth(): String
-
-  @Message
   fun loginTitle(): String
 
   @Message
@@ -305,25 +293,10 @@ interface AppMessages {
 
   // layout / navigation
   @Message
-  fun layoutLogoLabel(): String
-
-  @Message
-  fun layoutThemeToggleLabel(): String
-
-  @Message
   fun layoutLanguageToggleLabel(): String
 
   @Message
-  fun layoutNavProfileTitle(): String
-
-  @Message
-  fun layoutNavProfileAriaLabel(): String
-
-  @Message
   fun layoutNavAppStoreTitle(): String
-
-  @Message
-  fun layoutNavAppStoreAriaLabel(): String
 
   @Message
   fun layoutNavTechnicalTitle(): String
@@ -338,15 +311,6 @@ interface AppMessages {
   fun layoutNavLogsUiLabel(): String
 
   @Message
-  fun layoutNavGrafanaLogsLabel(): String
-
-  @Message
-  fun layoutNavGrafanaOverviewLabel(): String
-
-  @Message
-  fun layoutNavGrafanaTechnicalLabel(): String
-
-  @Message
   fun layoutNavMongodbViewerLabel(): String
 
   @Message
@@ -354,9 +318,6 @@ interface AppMessages {
 
   @Message
   fun layoutNavDocsLabel(): String
-
-  @Message
-  fun layoutNavReleaseNotesLabel(): String
 
   @Message
   fun layoutNavGithubLabel(): String

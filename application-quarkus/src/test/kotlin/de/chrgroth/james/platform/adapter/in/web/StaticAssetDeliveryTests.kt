@@ -13,7 +13,7 @@ class StaticAssetDeliveryTests {
 
   @Test
   fun `text assets are delivered gzip compressed when the client accepts it`() {
-    listOf("/webjars/bootstrap/css/bootstrap.min.css", "/theme-utils.js").forEach { asset ->
+    listOf("/shell.css", "/shell.js").forEach { asset ->
       given()
         .config(RestAssuredConfig.config().decoderConfig(DecoderConfig.decoderConfig().noContentDecoders()))
         .header("Accept-Encoding", "gzip")

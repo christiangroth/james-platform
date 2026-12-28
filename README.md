@@ -11,7 +11,7 @@ single-developer tool on a personal VPS and provides a web UI for managing users
   day (lane length + lanes), entered with "+ add" in the form. Numeric properties can carry a unit (time, distance, currency, mass, energy, volume) and accept
   unit-suffixed input such as `15km 400m` or `75,3kg`; a unit's largest display unit can be capped, e.g. hours: `55h 15min` instead of `2d 7h 15min`.
   Lists of dates, times and numbers are kept in ascending order.
-- **Mobile-first user UI** – A light layout without Bootstrap for all user pages: tab bar with "+" on phones, a rail on tablets, a sidebar with the installed
+- **Mobile-first user UI** – A light layout without a CSS framework for all pages including the login page: tab bar with "+" on phones, a rail on tablets, a sidebar with the installed
   Apps in their colors on desktops; Import and Entwicklung are own menu entries (on phones as tiles on top of "Mehr"), and the import pages and the developer area use the same layout. Deeper pages show a back link to their parent page and a short context line instead of breadcrumbs. Admins start on "Technik" (user management, system status, configuration, logs, docs) in the same layout; monitoring users find "Technik" under "Mehr", release notes are under "Mehr" for everybody. "+" opens a picker (grouped by App, with search); capturing and editing happen in a sheet, deletions can be undone.
   A reports overview lists the reports of all installed Apps. Apps carry an accent color and an icon from fixed sets; the developer picks the
   App's default, every user can pick their own per installation (or reset it). New objects start "like last time"
@@ -80,7 +80,7 @@ single-developer tool on a personal VPS and provides a web UI for managing users
 | Layer      | Technology                                                      |
 |------------|-----------------------------------------------------------------|
 | Backend    | Kotlin · Quarkus · Gradle                                       |
-| Frontend   | Quarkus Qute (SSR) · Vanilla JS (fetch API) · Bootstrap 5 · SSE |
+| Frontend   | Quarkus Qute (SSR) · Vanilla JS (fetch API) · own CSS (light/dark) · SSE |
 | Database   | MongoDB Atlas                                                   |
 | Deployment | Docker Swarm · Traefik · VPS                                    |
 | Monitoring | Grafana Cloud (Prometheus metrics + Loki logs)                  |

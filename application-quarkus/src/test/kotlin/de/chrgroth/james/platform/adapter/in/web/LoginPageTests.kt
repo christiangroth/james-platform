@@ -56,7 +56,7 @@ class LoginPageTests {
   }
 
   @Test
-  fun `login page displays German hero tagline resolved from message bundle`() {
+  fun `login page displays German app description resolved from message bundle`() {
     given()
       .`when`()
       .get("/")
