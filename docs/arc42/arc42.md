@@ -657,6 +657,14 @@ editor, and executed backend-side; no Developer-authored code runs in the browse
 - **Execution** (`ReportService` / `ReportExecutor`): only the data of the one installation asked for is loaded (sandbox boundary). Filters reuse the
   import filter rule model and `FilterEvaluator`, evaluated on a JSON view of each object (numbers as numbers, dates as ISO strings, references as
   display text, a `ref` hop as nested object). Computed properties are evaluated only when a query uses them. Each query runs once per report.
+- **Result cache and warmup:** the default selection (no variables) of a report is cached in memory per installation and report, valid while its
+  fingerprint holds (version, data stamp = object count + last change, day, definition hash); report pages and "Mein Tag" share it.
+  `ReportCacheWarmer` keeps it warm in the background with a pool of two threads, so no page view pays for the first computation: at startup (after
+  `StartupEvent`, without delaying the start) and one minute after each local midnight (the day is part of the fingerprint) it computes all reports of
+  all non-test installations, loading installations, versions and data stamps in four batch queries; a few seconds after a capture, an edit, a delete, an
+  accepted import or an upgrade it recomputes the reports of that one installation, several changes within the window merged into one run. Errors
+  of single reports are only logged. `app.reports.cache-warmup.enabled` switches it off (off in tests). Metrics: `report.cache.requests`
+  (`result=hit|miss`) and `report.cache.warmup` (`outcome=computed|failed`).
 - **Panel spec:** the result is a renderer-neutral `ReportView` (tabs → rows → panels; a table panel carries columns with property type and unit and
   cells with raw and formatted value; a chart panel an x axis (`category` with labels, or `time`), y axes with unit symbol and series of points with
   plotted value and formatted text; a stat panel the value, its text, threshold color and the comparison; a pie panel its slices (label, value,

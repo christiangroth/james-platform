@@ -35,7 +35,7 @@ class AppDataServiceReferenceLookupTests {
   private val appVersionRepository: AppVersionRepositoryPort = mockk()
   private val appDataRepository: AppDataRepositoryPort = mockk()
   private val aggregationInlineUpdate: AggregationInlineUpdateService = mockk(relaxed = true)
-  private val service = AppDataService(installedAppRepository, appVersionRepository, appDataRepository, PropertyConstraintService(), aggregationInlineUpdate)
+  private val service = AppDataService(installedAppRepository, appVersionRepository, appDataRepository, PropertyConstraintService(), aggregationInlineUpdate, mockk(relaxed = true))
 
   private val installedAppId = InstalledAppId("installed-1")
   private val appId = AppId("app-1")

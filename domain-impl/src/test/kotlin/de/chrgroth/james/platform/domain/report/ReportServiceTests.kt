@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.report
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import de.chrgroth.james.platform.domain.model.app.DataStamp
 import de.chrgroth.james.platform.domain.error.InvalidReportDefinitionError
 import de.chrgroth.james.platform.domain.error.ReportError
@@ -49,7 +50,8 @@ class ReportServiceTests {
     every { computeValues(any(), any(), any(), any(), any()) } answers { mapOf("c-jahr" to secondArg<Map<String, String?>>()["p-datum"]?.take(4)) }
   }
   private val appConfiguration: AppConfigurationPort = mockk()
-  private val service = ReportService(installedAppRepository, appVersionRepository, appDataRepository, computedProperty, appConfiguration).apply {
+  private val meterRegistry = SimpleMeterRegistry()
+  private val service = ReportService(installedAppRepository, appVersionRepository, appDataRepository, computedProperty, appConfiguration, meterRegistry).apply {
     clock = Clock.fixed(Instant.parse("2026-06-15T10:00:00Z"), ZoneOffset.UTC)
   }
 
@@ -327,5 +329,26 @@ class ReportServiceTests {
     assertThat(preview.name).isEqualTo("Entwurf")
     assertThat(preview.tabs.single().name).isEqualTo("Neu")
     assertThat(invalid).isInstanceOf(InvalidReportDefinitionError::class.java)
+  }
+
+  @Test
+  fun `cached report counts cache hits and misses`() {
+    withReport(
+      """
+      tabs:
+        - name: T
+          rows:
+            - - { text: Hinweis, markdown: "x" }
+      """,
+    )
+    val version = appVersionRepository.findByAppIdAndVersionNumber(AppId("app-1"), VersionNumber("1.0.0"))!!
+    val stamp = DataStamp(1, null)
+
+    service.cachedReport(installedApp, version, "r-1", stamp)
+    service.cachedReport(installedApp, version, "r-1", stamp)
+    service.cachedReport(installedApp, version, "r-1", DataStamp(2, null))
+
+    assertThat(meterRegistry.counter("report.cache.requests", "result", "hit").count()).isEqualTo(1.0)
+    assertThat(meterRegistry.counter("report.cache.requests", "result", "miss").count()).isEqualTo(2.0)
   }
 }

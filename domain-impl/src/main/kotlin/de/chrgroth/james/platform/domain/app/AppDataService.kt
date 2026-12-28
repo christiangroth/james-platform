@@ -30,6 +30,7 @@ import de.chrgroth.james.platform.domain.model.app.isObjectList
 import de.chrgroth.james.platform.domain.model.app.parseUnitValue
 import de.chrgroth.james.platform.domain.model.app.uniqueKeyComparisonValues
 import de.chrgroth.james.platform.domain.model.app.uniqueKeyProperties
+import de.chrgroth.james.platform.domain.port.`in`.app.ReportCacheWarmupPort
 import de.chrgroth.james.platform.domain.port.`in`.app.AppDataPort
 import de.chrgroth.james.platform.domain.port.`in`.app.PropertyConstraintPort
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
@@ -49,6 +50,7 @@ class AppDataService(
   private val appDataRepository: AppDataRepositoryPort,
   private val propertyConstraint: PropertyConstraintPort,
   private val aggregationInlineUpdate: AggregationInlineUpdateService,
+  private val reportCacheWarmup: ReportCacheWarmupPort,
 ) : AppDataPort {
 
   override fun prefillValues(installedApp: InstalledApp, entity: EntityDefinition): Map<String, String> {
@@ -106,6 +108,7 @@ class AppDataService(
     val appData = newAppData(installedApp, entityDef, validated.data)
     appDataRepository.save(appData)
     aggregationInlineUpdate.onAppDataCreated(InstalledAppId(installedAppId), appVersion.entityDefinitions, entityDef, appData)
+    reportCacheWarmup.scheduleRefresh(installedApp.id)
     logger.info { "App data created: ${appData.id.value} for installed app: $installedAppId entity: $entityTypeId" }
     return appData.right()
   }
@@ -197,6 +200,7 @@ class AppDataService(
     )
     appDataRepository.save(updatedAppData)
     aggregationInlineUpdate.onAppDataUpdated(InstalledAppId(installedAppId), appVersion.entityDefinitions, entityDef, existingAppData, updatedAppData)
+    reportCacheWarmup.scheduleRefresh(InstalledAppId(installedAppId))
     logger.info { "App data updated: ${updatedAppData.id.value} for installed app: $installedAppId" }
     return updatedAppData.right()
   }
@@ -262,6 +266,7 @@ class AppDataService(
     entityDefsById[appDataItem.entityType]?.let { deletedEntityDef ->
       aggregationInlineUpdate.onAppDataDeleted(InstalledAppId(installedAppId), appVersion.entityDefinitions, deletedEntityDef, appDataItem)
     }
+    reportCacheWarmup.scheduleRefresh(InstalledAppId(installedAppId))
     logger.info { "App data deleted: $dataId for installed app: $installedAppId (${references.size} reference(s) cleared)" }
     return references.size.right()
   }
