@@ -18,9 +18,10 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-// Own scripts and styles are referenced with ?v=<asset version>, so a cached response for exactly that URL never goes stale (cache first).
+// Own scripts, styles, icons and the manifest are referenced with ?v=<asset version or content hash>, so a cached response for exactly that URL never goes
+// stale (cache first).
 function isVersionedAsset(url) {
-  return url.searchParams.has('v') && /\.(?:js|mjs|css)$/.test(url.pathname);
+  return url.searchParams.has('v') && /\.(?:js|mjs|css|png|svg|ico|json)$/.test(url.pathname);
 }
 
 // Library files (webjars, no version in the URL), images and fonts: answer from the cache and refresh it in the background.
@@ -75,8 +76,8 @@ self.addEventListener('push', function (event) {
     self.registration.showNotification(data.title || 'James', {
       body: data.body || '',
       tag: data.tag || undefined,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/icon-192.png?v=500847d729',
+      badge: '/icon-192.png?v=500847d729',
       data: { url: url }
     })
   ];

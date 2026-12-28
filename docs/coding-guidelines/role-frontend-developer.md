@@ -101,7 +101,8 @@ a hex color in a template**; always reference a variable (e.g. `var(--muted)`) s
 
 The app logo is the "Tagesring" (a three-quarter ring on the brand gradient): the inline symbol `#i-logo` in `shell.html`, inline in `login.html`, standalone in
 `favicon.svg`; the PNG icons (`favicon-16/32`, `apple-touch-icon`, `icon-192/512`, the ring stays inside the maskable safe zone) are rendered from that SVG.
-After changing an icon, bump `ASSET_CACHE` in `sw.js` so installed clients drop the cached files.
+Icons and the manifest are linked with `?v={assetVersion}`; the icons in `manifest.json` and the notification icon in `sw.js` carry the first 10 hex
+chars of the file's SHA-256 (checked by `AppIconTests`), update them when an icon changes.
 
 ### Color concept "warm gradient"
 
