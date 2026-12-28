@@ -66,8 +66,8 @@
                                 </select>
                                 {#else if prop.itemHtmlInputType == "checkbox"}
                                 <select class="form-select app-form-control form-select-sm" name="prop_{prop.id}">
-                                    <option value="true">true</option>
-                                    <option value="false">false</option>
+                                    <option value="true">{user:userBooleanYes()}</option>
+                                    <option value="false">{user:userBooleanNo()}</option>
                                 </select>
                                 {#else}
                                 <input type="{prop.itemHtmlInputType}" class="form-control app-form-control form-control-sm" name="prop_{prop.id}" {#if prop.listItemType == "DOUBLE"}step="any"{/if}>
@@ -183,6 +183,8 @@
                 decreaseValueAriaLabel: '{user:userDecreaseValueAriaLabel()}',
                 increaseValueAriaLabel: '{user:userIncreaseValueAriaLabel()}',
                 removeValueAriaLabel: '{user:userRemoveValueAriaLabel()}',
+                yesLabel: '{user:userBooleanYes()}',
+                noLabel: '{user:userBooleanNo()}',
                 addValueButton: '{user:userAddValueButton()}',
                 descendNoPropertiesLabel: '{user:userObjectDescendNoPropertiesLabel()}',
                 descendPropertyCountTemplate: '{user:userObjectDescendPropertyCountLabel()}',

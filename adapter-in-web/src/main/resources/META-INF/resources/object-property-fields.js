@@ -26,7 +26,7 @@ function objectFieldScalarInput(field, name, value) {
         ['false', 'true'].forEach(function (option) {
             var opt = document.createElement('option');
             opt.value = option;
-            opt.textContent = option === 'true' ? (objectFieldMessages.yesLabel || 'true') : (objectFieldMessages.noLabel || 'false');
+            opt.textContent = option === 'true' ? objectFieldMessages.yesLabel : objectFieldMessages.noLabel;
             if (String(value) === option) opt.selected = true;
             booleanSelect.appendChild(opt);
         });

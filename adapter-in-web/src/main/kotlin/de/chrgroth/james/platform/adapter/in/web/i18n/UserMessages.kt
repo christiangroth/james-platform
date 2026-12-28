@@ -667,6 +667,12 @@ interface UserMessages {
   fun userRemoveValueAriaLabel(): String
 
   @Message
+  fun userBooleanYes(): String
+
+  @Message
+  fun userBooleanNo(): String
+
+  @Message
   fun userAddValueButton(): String
 
   @Message
