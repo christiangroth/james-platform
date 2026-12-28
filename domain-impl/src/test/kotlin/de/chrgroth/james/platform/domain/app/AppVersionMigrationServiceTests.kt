@@ -41,7 +41,7 @@ class AppVersionMigrationServiceTests {
   private val appVersionRepository: AppVersionRepositoryPort = mockk()
   private val appDataRepository: AppDataRepositoryPort = mockk()
   private val installedAppRepository: InstalledAppRepositoryPort = mockk()
-  private val appDataPort: AppDataPort = AppDataService(mockk(), appVersionRepository, appDataRepository, PropertyConstraintService(), mockk(relaxed = true))
+  private val appDataPort: AppDataPort = AppDataService(mockk(), appVersionRepository, appDataRepository, PropertyConstraintService(), mockk(relaxed = true), mockk(relaxed = true))
   private val service = AppVersionMigrationService(appVersionRepository, appDataRepository, appDataPort, installedAppRepository)
 
   private fun fill(property: Property, value: String) = listOf(MigrationStep.FillEmptyValue(MigrationStepId("step-fill"), property.id, value))

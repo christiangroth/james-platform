@@ -31,6 +31,7 @@ import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.InstalledAppRepositoryPort
 import io.mockk.every
 import io.mockk.justRun
+import de.chrgroth.james.platform.domain.port.`in`.app.ReportCacheWarmupPort
 import io.mockk.mockk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
@@ -44,7 +45,8 @@ class AppDataServiceTests {
   private val appDataRepository: AppDataRepositoryPort = mockk()
   private val propertyConstraint: PropertyConstraintPort = mockk()
   private val aggregationInlineUpdate: AggregationInlineUpdateService = mockk(relaxed = true)
-  private val service = AppDataService(installedAppRepository, appVersionRepository, appDataRepository, propertyConstraint, aggregationInlineUpdate)
+  private val reportCacheWarmup: ReportCacheWarmupPort = mockk(relaxed = true)
+  private val service = AppDataService(installedAppRepository, appVersionRepository, appDataRepository, propertyConstraint, aggregationInlineUpdate, reportCacheWarmup)
 
   private val installedAppId = InstalledAppId("installed-app-1")
   private val appId = AppId("app-1")
@@ -789,6 +791,7 @@ class AppDataServiceTests {
     verify {
       aggregationInlineUpdate.onAppDataCreated(installedAppId, appVersion.entityDefinitions, entityDef, match { it.data[prop1Id.value] == "value" })
     }
+    verify { reportCacheWarmup.scheduleRefresh(installedAppId) }
   }
 
   @Test

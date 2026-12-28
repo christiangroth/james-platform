@@ -44,6 +44,7 @@ import de.chrgroth.james.platform.domain.model.user.UserId
 import de.chrgroth.james.platform.domain.notification.UserNotificationService
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxPartition
+import de.chrgroth.james.platform.domain.port.`in`.app.ReportCacheWarmupPort
 import de.chrgroth.james.platform.domain.port.`in`.app.PropertyConstraintPort
 import de.chrgroth.james.platform.domain.port.`in`.imports.ImportPort
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
@@ -74,6 +75,7 @@ class ImportService(
   private val propertyConstraint: PropertyConstraintPort,
   private val outbox: OutboxPort,
   private val notifications: UserNotificationService,
+  private val reportCacheWarmup: ReportCacheWarmupPort,
 ) : ImportPort {
 
   override fun listAllImportJobs(userId: String): List<ImportJob> =
@@ -868,6 +870,7 @@ class ImportService(
     }
 
     importJobRepository.save(existing.copy(status = ImportStatus.ACCEPTED, addedCount = savedCount, replacedCount = replacedCount, discardedCount = discardedCount, lastChangedAt = now))
+    reportCacheWarmup.scheduleRefresh(installedApp.id)
     logger.info { "Dry run accepted: importJobId=${event.importJobId} saved=$savedCount discarded=$discardedCount" }
     if (existing.triggeredBy == ImportTrigger.SYSTEM && changedData(event.replaceExisting, savedCount, replacedCount)) {
       val counts = mapOf(NotificationParams.SAVED to savedCount.toString(), NotificationParams.DISCARDED to discardedCount.toString())

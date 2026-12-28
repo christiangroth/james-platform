@@ -9,6 +9,9 @@ interface InstalledAppRepositoryPort {
   fun findByUserIdAndAppId(userId: String, appId: AppId): InstalledApp?
   fun findAllByUserId(userId: String): List<InstalledApp>
   fun findAllByAppId(appId: AppId): List<InstalledApp>
+
+  /** All installations except Developer test installations, in one query. */
+  fun findAllNonTest(): List<InstalledApp>
   fun save(installedApp: InstalledApp)
   fun delete(id: InstalledAppId)
 }

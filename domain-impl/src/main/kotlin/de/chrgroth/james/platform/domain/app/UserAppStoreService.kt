@@ -1,5 +1,6 @@
 package de.chrgroth.james.platform.domain.app
 
+import de.chrgroth.james.platform.domain.port.`in`.app.ReportCacheWarmupPort
 import de.chrgroth.james.platform.domain.port.`in`.app.NavigationApp
 import arrow.core.Either
 import arrow.core.left
@@ -50,6 +51,7 @@ class UserAppStoreService(
   private val outbox: OutboxPort,
   private val appConfiguration: AppConfigurationPort,
   private val navigationCache: NavigationAppCache,
+  private val reportCacheWarmup: ReportCacheWarmupPort,
 ) : UserAppStorePort {
 
   private fun latestPublishedVersion(appId: AppId) =
@@ -240,6 +242,7 @@ class UserAppStoreService(
     installedAppRepository.save(upgraded)
     appConfiguration.ensureConfiguration(upgraded.id)
     enqueueAggregationRecompute(upgraded.id, latestVersion.entityDefinitions.flatMap { it.aggregations }.map { it.id }.distinct())
+    reportCacheWarmup.scheduleRefresh(upgraded.id)
     logger.info { "App upgraded: installedAppId=$installedAppId to version ${latestVersion.versionNumber!!.value}" }
     return upgraded.right()
   }

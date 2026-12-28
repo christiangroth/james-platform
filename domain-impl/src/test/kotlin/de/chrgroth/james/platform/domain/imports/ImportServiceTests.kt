@@ -93,6 +93,7 @@ class ImportServiceTests {
     propertyConstraint,
     outboxPort,
     notifications,
+    mockk(relaxed = true),
   )
 
   private val installedApp = InstalledApp(

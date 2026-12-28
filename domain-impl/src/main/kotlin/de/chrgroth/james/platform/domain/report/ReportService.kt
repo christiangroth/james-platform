@@ -27,6 +27,7 @@ import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.InstalledAppRepositoryPort
 import jakarta.enterprise.context.ApplicationScoped
+import io.micrometer.core.instrument.MeterRegistry
 import mu.KLogging
 import java.time.Clock
 import java.time.Instant
@@ -40,7 +41,7 @@ class ReportService(
   private val appDataRepository: AppDataRepositoryPort,
   private val computedProperty: ComputedPropertyPort,
   private val appConfiguration: AppConfigurationPort,
-
+  meterRegistry: MeterRegistry,
 ) : ReportPort {
 
   /** Source of "today" for relative time ranges; replaceable in tests. */
@@ -66,12 +67,18 @@ class ReportService(
 
   // Report results with default variables per installation and report, valid while the fingerprint (version, data stamp, day, definition) holds.
   private val resultCache = ConcurrentHashMap<String, Pair<String, ReportView>>()
+  private val cacheHits = meterRegistry.counter("report.cache.requests", "result", "hit")
+  private val cacheMisses = meterRegistry.counter("report.cache.requests", "result", "miss")
 
   override fun cachedReport(installedApp: InstalledApp, version: AppVersion, reportId: String, stamp: DataStamp): Either<DomainError, ReportView> {
     val report = version.reports.find { it.id.value == reportId } ?: return ReportError.REPORT_NOT_FOUND.left()
     val key = "${installedApp.id.value}|$reportId"
     val fingerprint = "${version.id.value}|${stamp.count}|${stamp.lastChangedAt}|${LocalDate.now(clock)}|${report.definition.hashCode()}"
-    resultCache[key]?.takeIf { it.first == fingerprint }?.let { return it.second.right() }
+    resultCache[key]?.takeIf { it.first == fingerprint }?.let {
+      cacheHits.increment()
+      return it.second.right()
+    }
+    cacheMisses.increment()
     return execute(installedApp, version, report.id.value, report.name, report.definition, emptyMap()).onRight { view ->
       if (resultCache.size >= MAX_CACHED_RESULTS) resultCache.clear()
       resultCache[key] = fingerprint to view
