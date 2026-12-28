@@ -34,6 +34,7 @@ class AppManagementService(
   private val appDataRepository: AppDataRepositoryPort,
   private val aggregationRepository: AggregationRepositoryPort,
   private val outbox: OutboxPort,
+  private val navigationCache: NavigationAppCache,
 ) : AppManagementPort {
 
   override fun listApps(developerId: String): List<App> = appRepository.findAllByDeveloperId(developerId)
@@ -104,6 +105,7 @@ class AppManagementService(
       updatedAt = Instant.now(),
     )
     appRepository.save(updatedApp)
+    navigationCache.invalidateAll()
     logger.info { "App updated: $name (${app.id.value})" }
     return updatedApp.right()
   }
@@ -180,6 +182,7 @@ class AppManagementService(
     }
     appVersionRepository.findAllByAppId(app.id).forEach { version -> appVersionRepository.delete(version.id) }
     appRepository.delete(app.id)
+    navigationCache.invalidateAll()
     logger.info { "App deleted: ${event.appId}" }
     return Unit.right()
   }

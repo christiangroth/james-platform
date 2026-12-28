@@ -1,5 +1,7 @@
 package de.chrgroth.james.platform.adapter.`in`.web
 
+import de.chrgroth.james.platform.domain.model.app.AppColor
+import de.chrgroth.james.platform.domain.model.app.AppIcon
 import de.chrgroth.james.platform.domain.model.app.EntityDefinition
 import de.chrgroth.james.platform.domain.model.user.ApiTokenScope
 import de.chrgroth.james.platform.domain.port.`in`.app.AppDataPort
@@ -208,6 +210,41 @@ class ApiUserResource(
       )
     }
   }
+
+  /** Sets the user's own color and icon of the installation (a missing field uses the App's), like the page "Farbe und Icon". Scope `USER_INSTALL`. */
+  @PUT
+  @Path("/{installedAppId}/appearance")
+  @Consumes(MediaType.APPLICATION_JSON)
+  @Produces(MediaType.APPLICATION_JSON)
+  @RolesAllowed(ApiTokenRoles.USER_INSTALL)
+  fun customizeAppearance(
+    @PathParam("installedAppId") installedAppId: String,
+    request: ApiAppearanceRequest?,
+  ): Response = httpResponseMetrics.timed("api.user.app-appearance-set") {
+    val color = request?.color?.takeIf { it.isNotBlank() }?.let { AppColor.fromName(it) ?: return@timed ApiResponses.badRequest("Unknown color: $it") }
+    val icon = request?.icon?.takeIf { it.isNotBlank() }?.let { AppIcon.fromName(it) ?: return@timed ApiResponses.badRequest("Unknown icon: $it") }
+    withInstalledApp(installedAppId) { appearanceResponse(installedAppId, color, icon) }
+  }
+
+  /** Resets the installation to the App's own color and icon. Scope `USER_INSTALL`. */
+  @DELETE
+  @Path("/{installedAppId}/appearance")
+  @Produces(MediaType.APPLICATION_JSON)
+  @RolesAllowed(ApiTokenRoles.USER_INSTALL)
+  fun resetAppearance(@PathParam("installedAppId") installedAppId: String): Response = httpResponseMetrics.timed("api.user.app-appearance-reset") {
+    withInstalledApp(installedAppId) { appearanceResponse(installedAppId, null, null) }
+  }
+
+  private fun appearanceResponse(installedAppId: String, color: AppColor?, icon: AppIcon?): Response =
+    userAppStore.customizeAppearance(apiRequest.username(), installedAppId, color, icon).fold(
+      ifLeft = { ApiResponses.domainError(it) },
+      ifRight = {
+        userAppStore.getInstalledApp(apiRequest.username(), installedAppId).fold(
+          ifLeft = { ApiResponses.domainError(it) },
+          ifRight = { ApiResponses.ok(ApiDtoMapper.installedApp(it)) },
+        )
+      },
+    )
 
   private fun withInstalledApp(installedAppId: String, block: (InstalledAppInfo) -> Response): Response =
     userAppStore.getInstalledApp(apiRequest.username(), installedAppId).fold(

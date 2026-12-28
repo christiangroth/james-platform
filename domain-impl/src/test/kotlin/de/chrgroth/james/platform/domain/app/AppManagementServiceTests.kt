@@ -14,6 +14,7 @@ import de.chrgroth.james.platform.domain.model.app.InstalledApp
 import de.chrgroth.james.platform.domain.model.app.InstalledAppId
 import de.chrgroth.james.platform.domain.model.app.VersionNumber
 import de.chrgroth.james.platform.domain.outbox.DomainOutboxEvent
+import de.chrgroth.james.platform.domain.port.`in`.app.NavigationApp
 import de.chrgroth.james.platform.domain.port.out.app.AppDataRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.AppRepositoryPort
 import de.chrgroth.james.platform.domain.port.out.app.AppVersionRepositoryPort
@@ -36,7 +37,9 @@ class AppManagementServiceTests {
   private val appDataRepository: AppDataRepositoryPort = mockk()
   private val aggregationRepository: AggregationRepositoryPort = mockk()
   private val outbox: OutboxPort = mockk()
-  private val service: AppManagementService = AppManagementService(appRepository, appVersionRepository, installedAppRepository, appDataRepository, aggregationRepository, outbox)
+  private val navigationCache = NavigationAppCache()
+  private val service: AppManagementService =
+    AppManagementService(appRepository, appVersionRepository, installedAppRepository, appDataRepository, aggregationRepository, outbox, navigationCache)
 
   private val existingApp = app(id = "app-1", name = "My App", developerId = "dev-1")
 
@@ -191,6 +194,21 @@ class AppManagementServiceTests {
     assertThat(result.isRight()).isTrue()
     assertThat(result.getOrNull()?.name).isEqualTo(AppName("Updated App"))
     assertThat(result.getOrNull()?.description).isEqualTo("New description")
+  }
+
+  @Test
+  fun `updateApp drops the cached navigation of every user`() {
+    val now = Instant.now()
+    navigationCache.put("user-1", now, listOf(NavigationApp("inst-1", "My App", AppColor.BLUE, AppIcon.GRID)))
+    navigationCache.put("user-2", now, emptyList())
+    every { appRepository.findById(AppId("app-1")) } returns existingApp
+    every { appRepository.findByName(AppName("Updated App")) } returns null
+    justRun { appRepository.save(any()) }
+
+    service.updateApp("app-1", "Updated App", null, "dev-1", AppColor.GREEN, AppIcon.HEART)
+
+    assertThat(navigationCache.get("user-1", now)).isNull()
+    assertThat(navigationCache.get("user-2", now)).isNull()
   }
 
   @Test

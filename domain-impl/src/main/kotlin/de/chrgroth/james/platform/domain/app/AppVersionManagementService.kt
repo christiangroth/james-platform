@@ -92,6 +92,7 @@ class AppVersionManagementService(
   private val appVersionMigration: AppVersionMigrationPort,
   private val outbox: OutboxPort,
   private val appConfiguration: AppConfigurationPort,
+  private val navigationCache: NavigationAppCache,
 ) : AppVersionManagementPort {
 
   override fun listVersions(appId: String): Either<DomainError, List<AppVersion>> {
@@ -285,6 +286,7 @@ class AppVersionManagementService(
     if (latestPublished != null && !hasBreaking) {
       autoUpgradeInstallations(AppId(appId), latestPublished.versionNumber, versionNumber)
     }
+    navigationCache.invalidateAll()
     return publishedVersion.right()
   }
 

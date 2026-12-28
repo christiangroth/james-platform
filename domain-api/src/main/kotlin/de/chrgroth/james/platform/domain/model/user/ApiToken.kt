@@ -17,7 +17,7 @@ enum class ApiTokenScope(val requiredRole: UserRole, val isUserScope: Boolean) {
   /** Create, update and delete data of the owner's installed Apps - all Apps, or only those in [ApiToken.appIds]. Implies [USER_READ]. */
   USER_WRITE(UserRole.USER, isUserScope = true),
 
-  /** Install Apps from the App store and upgrade installations - all Apps, or only those in [ApiToken.appIds]. Implies [USER_READ]. */
+  /** Install Apps from the App store, upgrade installations and set their own color and icon - all Apps, or only those in [ApiToken.appIds]. Implies [USER_READ]. */
   USER_INSTALL(UserRole.USER, isUserScope = true),
 
   /**

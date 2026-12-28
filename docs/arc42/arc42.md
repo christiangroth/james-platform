@@ -210,9 +210,10 @@ Additional per-type constraints are supported: `min`/`max`/`step` for `long` and
   on tablets the same items as a rail (with the installed Apps as icons); on desktops (>= 1024 px) a sidebar that also lists the installed Apps with icon and accent
   color. Color (`AppColor`, fixed palette) and icon (`AppIcon`, fixed set of inline SVG line icons, symbols `ai-<NAME>` in `tags/app-icon-sprite.html`) are picked by
   the developer as the App's default and can be overridden by every user per installation (page "Farbe und Icon" of the App, stored at the installation, "Auf
-  App-Standard zurücksetzen" clears it). `AppAppearance` resolves the effective values: user override, else developer pick, else default (color derived
+  App-Standard zurücksetzen" clears it; also via the token API). `AppAppearance` resolves the effective values: user override, else developer pick, else default (color derived
   deterministically from the App id, the neutral icon `GRID`). The values come with the existing batch loads of the installed Apps; the App list of the navigation
-  is cached per user (invalidated on install/uninstall and on the user's own change), so a page view costs no extra queries.
+  is cached per user in memory (`NavigationAppCache`, 5 min; dropped for the user on install/uninstall and their own change, for all users when a developer changes,
+  publishes or deletes an App), so a page view costs no extra queries.
 - **Capture sheet** – "+" opens a picker of all data Entities of the installed Apps (grouped by App, searchable; loaded only when opened). Creating and editing an
   object open the regular form page with `embed=1` in a sheet (dialog from tablet width on); the form keeps its endpoints and validation and reports back to the page
   instead of navigating. Deleting from the sheet is deferred for a few seconds so it can be undone.
@@ -1121,7 +1122,8 @@ Scripts and agents use personal access tokens instead of a session (see ADR [002
 - Endpoints (all JSON, errors as `{code, message, details}` with 404 for "not found" and 400 for other domain errors):
   - `GET /api/v1/token` - token owner and effective scopes.
   - `/api/v1/user/apps` - installed Apps (`GET`), one installation incl. its Version structure (`GET /{installedAppId}`) and its data
-    (`GET`/`POST /{installedAppId}/data`, `GET`/`PUT`/`DELETE /{installedAppId}/data/{dataId}`), upgrade (`POST /{installedAppId}/upgrade`).
+    (`GET`/`POST /{installedAppId}/data`, `GET`/`PUT`/`DELETE /{installedAppId}/data/{dataId}`), upgrade (`POST /{installedAppId}/upgrade`) and the own color and
+    icon (`PUT`/`DELETE /{installedAppId}/appearance`, scope `USER_INSTALL`; installations carry the effective `color`/`icon` and the own `customColor`/`customIcon`).
   - `/api/v1/user/app-store` - published Apps (`GET`, `GET /{appId}`) and installing them (`POST /{appId}/install`).
   - `/api/v1/user/import-connections` - import connections (`GET`, `POST`, `PUT`/`DELETE /{connectionId}`, `POST /{connectionId}/test`); the bearer
     token of a connection is write-only.
