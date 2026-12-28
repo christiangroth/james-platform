@@ -467,6 +467,8 @@
                      data-text-empty="{report:reportTableEmpty()}"
                      data-text-truncated="{report:reportTableTruncated()}"
                      data-text-no-content="{report:reportNoContent()}"
+                     data-text-calendar-months="{report:reportCalendarMonths()}"
+                     data-text-calendar-weekdays="{report:reportCalendarWeekdays()}"
                      data-text-stat-previous="{report:reportStatPreviousPeriod()}"
                      data-text-stat-goal="{reportAdvanced:reportStatGoal()}"
                      data-text-chart-unavailable="{report:reportChartUnavailable()}"
@@ -1815,6 +1817,8 @@
                                 empty: reportPreview.getAttribute('data-text-empty'),
                                 truncated: reportPreview.getAttribute('data-text-truncated'),
                                 noContent: reportPreview.getAttribute('data-text-no-content'),
+                                months: reportPreview.getAttribute('data-text-calendar-months'),
+                                weekdays: reportPreview.getAttribute('data-text-calendar-weekdays'),
                                 statPrevious: reportPreview.getAttribute('data-text-stat-previous'),
                                 statGoal: reportPreview.getAttribute('data-text-stat-goal'),
                                 chartUnavailable: reportPreview.getAttribute('data-text-chart-unavailable'),

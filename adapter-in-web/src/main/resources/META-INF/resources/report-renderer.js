@@ -46,6 +46,8 @@ var JamesReports = (function (global) {
 
     function render(container, view, texts) {
         texts = texts || {};
+        if (texts.months) { MONTHS = texts.months.split(','); }
+        if (texts.weekdays) { WEEKDAYS = texts.weekdays.split(','); }
         instanceCounter += 1;
         disposeCharts(container);
         var context = { track: function (handle) { container.__jamesReportCharts.push(handle); } };
@@ -451,8 +453,9 @@ var JamesReports = (function (global) {
         };
     }
 
-    var MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-    var WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    // Short month and weekday names of calendar heatmaps (Sunday first), from the message bundle via texts.months / texts.weekdays.
+    var MONTHS = null;
+    var WEEKDAYS = null;
     var CALENDAR_HEIGHT = 150;
 
     /** The years a calendar heatmap spans (one calendar each). */
@@ -507,8 +510,8 @@ var JamesReports = (function (global) {
                     top: 24 + index * CALENDAR_HEIGHT, left: 36, right: 12, cellSize: ['auto', 14],
                     range: [heatmap.from > start ? heatmap.from : start, heatmap.to < end ? heatmap.to : end],
                     yearLabel: { show: years.length > 1, position: 'left' },
-                    dayLabel: { firstDay: 1, nameMap: WEEKDAYS },
-                    monthLabel: { nameMap: MONTHS },
+                    dayLabel: { firstDay: 1, nameMap: WEEKDAYS || 'en' },
+                    monthLabel: { nameMap: MONTHS || 'en' },
                     splitLine: { show: false },
                     itemStyle: { borderWidth: 2, borderColor: 'transparent' }
                 };

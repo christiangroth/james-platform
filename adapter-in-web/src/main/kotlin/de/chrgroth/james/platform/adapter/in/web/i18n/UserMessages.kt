@@ -9,12 +9,6 @@ interface UserMessages {
   // shared across ui/user pages
   // user dashboard
   @Message
-  fun userMyAppsHeading(): String
-
-  @Message
-  fun userDeveloperDashboardAriaLabel(): String
-
-  @Message
   fun userDevelopmentLinkLabel(): String
 
   @Message
@@ -190,31 +184,16 @@ interface UserMessages {
   fun userImportColLastAction(): String
 
   @Message
-  fun userImportColStatus(): String
-
-  @Message
   fun userImportColTargetEntity(): String
 
   @Message
   fun userImportColTargetAppInstallation(): String
 
   @Message
-  fun userImportColActions(): String
-
-  @Message
-  fun userImportTableColSource(): String
-
-  @Message
   fun userImportTableColApp(): String
 
   @Message
   fun userImportTableColEntity(): String
-
-  @Message
-  fun userImportTableColCreated(): String
-
-  @Message
-  fun userImportTableColUpdated(): String
 
   @Message
   fun userImportStepDataPathLabel(): String
@@ -254,9 +233,6 @@ interface UserMessages {
 
   @Message
   fun userImportDataPathManualHint(): String
-
-  @Message
-  fun userImportSelectedDataPathLabel(): String
 
   @Message
   fun userImportDataPathStructureHeading(): String

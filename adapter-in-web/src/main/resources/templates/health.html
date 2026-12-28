@@ -63,7 +63,7 @@
                                         <tr>
                                             <td>{c.name}</td>
                                             <td class="text-end">{c.documentCount.formatted}</td>
-                                            <td class="text-end">{c.sizeKb.formatted} kb</td>
+                                            <td class="text-end">{monitoring:monitoringSizeKb(c.sizeKb.formatted)}</td>
                                         </tr>
                                         {/for}
                                     </tbody>
@@ -71,7 +71,7 @@
                                         <tr style="border-top:2px solid var(--color-border);">
                                             <td style="color:var(--color-text-muted);">{monitoring:monitoringTotalLabel()}</td>
                                             <td class="text-end" style="color:var(--color-text-muted);">{stats.mongoCollectionDocumentTotal.formatted}</td>
-                                            <td class="text-end" style="color:var(--color-text-muted);">{stats.mongoCollectionSizeTotalKb.formatted} kb</td>
+                                            <td class="text-end" style="color:var(--color-text-muted);">{monitoring:monitoringSizeKb(stats.mongoCollectionSizeTotalKb.formatted)}</td>
                                         </tr>
                                     </tfoot>
                                 </table>

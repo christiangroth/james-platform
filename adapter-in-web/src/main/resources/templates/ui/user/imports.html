@@ -244,14 +244,14 @@
                             <input class="form-check-input mt-0" type="radio" name="mode" id="scheduleModeInterval" value="INTERVAL" data-testid="schedule-mode-interval">
                             <label class="form-check-label" for="scheduleModeInterval">{userImportDefinition:userImportDefinitionScheduleModeInterval()}</label>
                             <select class="form-select form-select-sm app-form-control w-auto" id="scheduleInterval" name="intervalMinutes" data-testid="schedule-interval-select">
-                                <option value="15">15 Min</option>
-                                <option value="30">30 Min</option>
-                                <option value="60">1 Std</option>
-                                <option value="120">2 Std</option>
-                                <option value="180">3 Std</option>
-                                <option value="240">4 Std</option>
-                                <option value="360">6 Std</option>
-                                <option value="720">12 Std</option>
+                                <option value="15">{userImportDefinition:userImportDefinitionScheduleIntervalMinutes(15)}</option>
+                                <option value="30">{userImportDefinition:userImportDefinitionScheduleIntervalMinutes(30)}</option>
+                                <option value="60">{userImportDefinition:userImportDefinitionScheduleIntervalHours(1)}</option>
+                                <option value="120">{userImportDefinition:userImportDefinitionScheduleIntervalHours(2)}</option>
+                                <option value="180">{userImportDefinition:userImportDefinitionScheduleIntervalHours(3)}</option>
+                                <option value="240">{userImportDefinition:userImportDefinitionScheduleIntervalHours(4)}</option>
+                                <option value="360">{userImportDefinition:userImportDefinitionScheduleIntervalHours(6)}</option>
+                                <option value="720">{userImportDefinition:userImportDefinitionScheduleIntervalHours(12)}</option>
                             </select>
                         </div>
                         <div class="form-text">{userImportDefinition:userImportDefinitionScheduleTimeZoneHint()}</div>

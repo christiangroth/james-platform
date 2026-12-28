@@ -44,9 +44,6 @@ interface DeveloperMessages {
   fun developerColProperties(): String
 
   @Message
-  fun developerExpressionBadge(): String
-
-  @Message
   fun developerEntitiesHeading(): String
 
   @Message
