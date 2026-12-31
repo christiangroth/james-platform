@@ -1215,6 +1215,11 @@ Node.js, or build steps are required.
   release notes and the monitoring pages use it as well. The login page is a standalone template on `shell.css`. No CSS framework or icon font is loaded; echarts loads only on
   report pages, marked on documentation and release notes pages.
 - Interactivity: Vanilla JS (fetch API)
+- Loading feedback: `loading.js` (loaded synchronously in the head, `window.JamesLoading` with `start`/`done`/`track`/`ready`) shows a thin bar at the top after 150 ms for
+  running work and navigations (link click, form submit, `beforeunload`, reset on a back-forward cache return); `fetch` is not wrapped, pages track their reloads with
+  `track()` and mark the area with `aria-busy`. Pages that render their content client side (reports, documentation, release notes) include `shell.html` with `boot=...`:
+  the content stays hidden by opacity only behind a pulsing app icon with a spinning ring until the page calls `ready()`, then fades in; all other pages fade in once.
+  `prefers-reduced-motion` switches all of it off.
 - Icons: inline SVG symbols (layout icons in `shell.html`, app icons in `tags/app-icon-sprite.html`)
 - Live Updates: Server-Sent Events via native `EventSource` API
 - Markdown rendering: marked via WebJar (docs and release notes pages)

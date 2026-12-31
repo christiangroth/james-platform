@@ -1,4 +1,4 @@
-{#include shell.html}
+{#include shell.html boot=errors.isEmpty}
     {#title}{msg:commonAppName()} – {info.appName} – {reportName}{/title}
     {#content}
     <div class="app-page-container">
@@ -123,6 +123,8 @@
             });
         })();
     </script>
+    {! a separate script, so the loader also ends when rendering failed !}
+    <script>JamesLoading.ready();</script>
     {/if}
     {/scripts}
 {/include}

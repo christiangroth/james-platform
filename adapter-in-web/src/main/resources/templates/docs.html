@@ -1,4 +1,4 @@
-{#include shell.html}
+{#include shell.html boot=true}
     {#title}{msg:commonAppName()} – {title}{/title}
     {#content}
     <div class="app-page-container">
@@ -14,6 +14,7 @@
         document.getElementById('docs-rendered').innerHTML =
             marked.parse(document.getElementById('docs-raw').value);
     </script>
+    <script>JamesLoading.ready();</script>
     <script type="module">
         // GitHub renders ```mermaid fenced blocks natively; marked.js (used above) does not, so it
         // leaves them as <pre><code class="language-mermaid">...</code></pre>. This module finds those

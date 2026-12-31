@@ -19,7 +19,7 @@
 
         <div id="imports-message" class="d-none mb-4" role="alert"></div>
 
-        <div id="imports-table-container">
+        <div id="imports-table-container" class="load-fresh">
             {#fragment id="imports_table"}
             {#if definitions.isEmpty}
             <div class="card app-card p-4">
@@ -211,7 +211,7 @@
                     <h5 class="modal-title" id="historyModalLabel">{userImportDefinition:userImportDefinitionHistoryModalTitle()}</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{msg:commonClose()}"></button>
                 </div>
-                <div class="modal-body" id="historyModalBody" data-testid="history-modal-body"></div>
+                <div class="modal-body load-fresh" id="historyModalBody" data-testid="history-modal-body"></div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-app-secondary" data-bs-dismiss="modal">{msg:commonClose()}</button>
                 </div>
@@ -376,12 +376,16 @@
             }
 
             async function refreshTable() {
+                var container = document.getElementById('imports-table-container');
+                container.setAttribute('aria-busy', 'true');
                 try {
-                    var response = await fetch(basePath + '/table', { cache: 'no-store' });
+                    var response = await JamesLoading.track(fetch(basePath + '/table', { cache: 'no-store' }));
                     var html = await response.text();
-                    document.getElementById('imports-table-container').innerHTML = html;
+                    container.innerHTML = html;
                 } catch (e) {
                     showMessage(false, networkErrorMessage);
+                } finally {
+                    container.setAttribute('aria-busy', 'false');
                 }
             }
 
@@ -551,7 +555,7 @@
                     var definitionId = trigger ? trigger.getAttribute('data-definition-id') : '';
                     historyModalBody.innerHTML = '';
                     try {
-                        var response = await fetch(definitionsBasePath + '/' + encodeURIComponent(definitionId) + '/history', { cache: 'no-store' });
+                        var response = await JamesLoading.track(fetch(definitionsBasePath + '/' + encodeURIComponent(definitionId) + '/history', { cache: 'no-store' }));
                         historyModalBody.innerHTML = await response.text();
                     } catch (e) {
                         showMessage(false, networkErrorMessage);

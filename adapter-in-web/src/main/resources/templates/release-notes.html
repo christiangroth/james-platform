@@ -1,4 +1,4 @@
-{#include shell.html}
+{#include shell.html boot=true}
     {#title}{msg:commonAppName()} – {monitoring:monitoringReleaseNotesTitle()}{/title}
     {#content}
     <div class="app-page-container">
@@ -71,5 +71,6 @@
             }
         });
     </script>
+    <script>JamesLoading.ready();</script>
     {/scripts}
 {/include}

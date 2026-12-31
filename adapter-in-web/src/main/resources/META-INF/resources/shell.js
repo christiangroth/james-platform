@@ -391,7 +391,11 @@
             frame.title = title;
             frame.setAttribute('data-testid', 'sheet-frame');
             container.appendChild(frame);
+            // the bar runs until the form in the sheet has loaded
+            var loaded = null;
+            if (global.JamesLoading) { global.JamesLoading.track(new Promise(function (resolve) { loaded = resolve; })); }
             frame.addEventListener('load', function () {
+                if (loaded) { loaded(); loaded = null; }
                 try {
                     var field = frame.contentDocument.querySelector('form input:not([type=hidden]), form select, form textarea');
                     if (field && global.matchMedia('(min-width: 700px)').matches) { field.focus(); }
@@ -407,6 +411,7 @@
             optionsPromise = fetch('/ui/user/capture/options', { headers: { 'Accept': 'application/json' } })
                 .then(function (response) { return response.ok ? response.json() : []; })
                 .catch(function () { optionsPromise = null; return []; });
+            if (global.JamesLoading) { global.JamesLoading.track(optionsPromise); }
         }
         return optionsPromise;
     }

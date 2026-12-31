@@ -55,6 +55,9 @@ interface UiMessages {
   fun uiSheetClose(): String
 
   @Message
+  fun uiLoading(): String
+
+  @Message
   fun uiSaved(): String
 
   @Message

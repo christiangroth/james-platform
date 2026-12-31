@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{currentLanguage}">
+<html lang="{currentLanguage}"{#if boot??} data-boot data-loading{/if}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -28,6 +28,7 @@
         })();
     </script>
     <link rel="stylesheet" href="/shell.css?v={assetVersion}">
+    <script src="/loading.js?v={assetVersion}"></script>
     {#insert head}{/insert}
 </head>
 <body{#if embed} class="embed"{/if}>
@@ -77,6 +78,9 @@
             {#if !isAdmin}<a href="/ui/user/app-store" data-testid="app-store-link">{msg:layoutNavAppStoreTitle()}</a>{/if}
         </div>
     </nav>
+    {/if}
+    {#if boot??}
+    <div class="boot-loader" role="status" data-testid="boot-loader"><span class="boot-loader-mark" aria-hidden="true"><svg><use href="#i-logo"/></svg></span><span class="sr-only">{ui:uiLoading()}</span></div>
     {/if}
     <main>
         {#insert content /}

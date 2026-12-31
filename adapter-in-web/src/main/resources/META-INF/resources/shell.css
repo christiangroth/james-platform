@@ -512,3 +512,42 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 .appearance-preview span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .appearance-preview .ai { width: 28px; height: 28px; }
 .appearance-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+
+/* Loading feedback (loading.js): top bar, boot loader of html[data-loading] pages, fade-ins, busy areas. Tokens only, so light and dark both work. */
+.load-bar { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; height: 3px; z-index: 2000; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.load-bar.on { opacity: 1; }
+.load-bar::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 0 3px 3px 0; background: var(--accent); box-shadow: 0 0 8px var(--grad-shadow);
+  animation: load-bar 1.1s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes load-bar { from { transform: translateX(-100%) scaleX(.4); } 50% { transform: translateX(60%) scaleX(1); } to { transform: translateX(250%) scaleX(.4); } }
+@keyframes load-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes load-fade { from { opacity: 0; } }
+@keyframes load-spin { to { transform: rotate(360deg); } }
+@keyframes load-pulse { 50% { transform: scale(.92); opacity: .8; } }
+/* server-rendered pages: the content fades in once; pages with a boot loader (html[data-boot]) do it after loading */
+html:not([data-boot]) body > main { animation: load-in .25s ease-out backwards; }
+.boot-loader { position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; pointer-events: none; transition: opacity .2s; animation: load-fade .3s ease-out .15s backwards; }
+.boot-loader-mark { position: relative; display: grid; place-items: center; width: 5.5rem; height: 5.5rem; }
+.boot-loader-mark svg { display: block; width: 3rem; height: 3rem; border-radius: .85rem; box-shadow: 0 4px 14px var(--grad-shadow); animation: load-pulse 1.6s ease-in-out infinite; }
+.boot-loader-mark::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--bar); border-top-color: var(--accent); animation: load-spin .9s linear infinite; }
+.boot-loader .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* opacity only (no display/visibility): layout and scripts keep working on the hidden content; the navigation is rendered on the server and stays visible */
+html[data-loading] body > main { opacity: 0; }
+html[data-loaded] .boot-loader { opacity: 0; animation: none; }
+html[data-loaded] body > main { animation: load-fade .25s ease-out backwards; }
+html[data-loaded] .report-tab > .row { animation: load-in .25s ease-out backwards; }
+html[data-loaded] .report-tab > .row:nth-child(2) { animation-delay: 40ms; }
+html[data-loaded] .report-tab > .row:nth-child(3) { animation-delay: 80ms; }
+html[data-loaded] .report-tab > .row:nth-child(n+4) { animation-delay: 120ms; }
+/* areas that reload in place: dimmed while busy, the new content fades in */
+[aria-busy] { transition: opacity .2s; }
+[aria-busy=true] { opacity: .55; }
+.load-fresh > * { animation: load-fade .2s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .load-bar, .boot-loader, [aria-busy] { transition: none !important; }
+  .load-bar::before { width: 100%; opacity: .7; }
+  .load-bar::before, .boot-loader, .boot-loader-mark svg, .boot-loader-mark::after, body > main, html[data-loaded] body > main, html[data-loaded] .report-tab > .row, .load-fresh > * {
+    animation: none !important;
+  }
+}
